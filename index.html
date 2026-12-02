@@ -8,6 +8,7 @@
 
 
 
+
 <script>try{window.SX_PREV=localStorage.getItem('sx.boot');localStorage.setItem('sx.boot','page')}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>StudioXel</title>
@@ -902,7 +903,7 @@ html.xi-wait::after{content:'';position:fixed;inset:0;background:#000;z-index:99
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.10.4 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.10.5 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -986,7 +987,7 @@ html.xi-wait::after{content:'';position:fixed;inset:0;background:#000;z-index:99
 
 <!-- MIXAGE -->
 <section class="card view" id="vMix" aria-label="Mixage" hidden>
-  <div class="cardhead"><h2>Mixage</h2><span class="spacer"></span><button class="sbtn" id="bLevel">Rééquilibrer les niveaux</button><button class="sbtn setmini" data-openset aria-label="Réglages">⚙️</button><button class="qhelp" data-help="vMix" aria-label="Aide de cet onglet">?</button></div>
+  <div class="cardhead"><h2>Mixage</h2><span class="spacer"></span><button class="sbtn" id="bMixAB" aria-pressed="false">Écouter sans effets</button><button class="sbtn" id="bLevel">Rééquilibrer les niveaux</button><button class="sbtn setmini" data-openset aria-label="Réglages">⚙️</button><button class="qhelp" data-help="vMix" aria-label="Aide de cet onglet">?</button></div>
   <div class="pad">
     <div id="oneClick"></div>
     <div class="chips" id="mixChips"></div>
@@ -1379,7 +1380,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.10.4';
+const APP_PUB = '2.10.5';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -2039,8 +2040,14 @@ function audible(t){ const solo = S.tracks.some(x => x.solo); return !t.mute && 
 /* au départ tout est brut (guidé ou pas) : pas de reverb ni d'écho sur tes prises tant que tu n'es pas passé dans Mix pour l'habillage */
 function rawPhase(){ try{ const f = flowGet(); return !f.mixed && !(guided() && f.arrInit); }catch(e){ return false; } }
 /* une piste vide (sans prise ni retour voix) n'a pas besoin d'effets qui tournent : ça économise le téléphone */
-function fxOff(t){ if(t.preset === 'instru') return false; if(rawPhase()) return true; try{ return (!t.buffer || !audible(t)) && !(S.mon && monTrack() === t); }catch(e){ return false; } }
+let mixAB = false;
+function fxOff(t){ if(t.preset === 'instru') return false; if(mixAB || rawPhase()) return true; try{ return (!t.buffer || !audible(t)) && !(S.mon && monTrack() === t); }catch(e){ return false; } }
 function applyMix(){ S.tracks.forEach(t => t.chain.set(t, audible(t), true)); }
+/* avant / après : les voix sans aucun effet de Mix, l'instru et les volumes ne bougent pas ; rien n'est modifié dans tes réglages */
+function setMixAB(on){
+  mixAB = !!on; try{ applyMix(); }catch(e){}
+  const b = $('#bMixAB'); if(b){ b.setAttribute('aria-pressed', String(mixAB)); b.textContent = mixAB ? 'Remettre les effets' : 'Écouter sans effets'; }
+}
 function setBypass(on){
   M.bypass = on;
   chainOut.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, 0.01);
@@ -6428,6 +6435,7 @@ $('#mTarget').addEventListener('click', e => {
   toast('Volume ' + b.textContent.trim() + ' choisi.');
 });
 $('#bAB').onclick = () => { ensureCtx(); setBypass(!M.bypass); };
+$('#bMixAB').onclick = () => { ensureCtx(); setMixAB(!mixAB); toast(mixAB ? '🎧 Tes voix sans effets : compare avec et sans.' : '✨ Effets remis.'); };
 
 async function renderRaw(withMaster){
   const end = trackEnd(), sr = ctx.sampleRate;
@@ -7695,14 +7703,14 @@ function showWelcome(){
     <div class="wsub">Reprendre une session</div>
     ${list.map(x => `<button class="witem" data-w="${x.id}"><b data-noi18n>${esc(x.name)}</b><span>${esc(linkLabel(x.link) || 'Pas liée à un projet')} · ${fmt(x.dur || 0, true)} · ${new Date(x.updated).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}</span></button>`).join('')}
     ${sessIndex.length > 4 ? '<button class="wlink" data-w="all">Voir toutes mes sessions</button>' : ''}
-    ${AUTO.bk && (backupAge() == null ? sessIndex.length >= 2 : backupAge() >= 7) ? `<div class="wbk">💾 ${backupAge() == null ? 'Tes sons ne sont gardés que dans ce téléphone.' : 'Dernière sauvegarde il y a ' + backupAge() + ' jours.'}<button class="sbtn" data-w="bk">Sauvegarder maintenant</button><button class="wlink" data-w="bkno">Ne plus me le rappeler</button></div>` : ''}
+    ${bkDue() ? `<div class="wbk">💾 ${esc(bkMsg())}<button class="sbtn" data-w="bk">Sauvegarder maintenant</button><button class="wlink" data-w="bklater">Pas maintenant</button></div>` : ''}
   </div>`;
   document.body.appendChild(w);
   w.querySelector('.wbig').focus();
   w.addEventListener('click', async e => {
     const b = e.target.closest('[data-w]'); if(!b && e.target !== w) return;
     const v = b ? b.dataset.w : 'new';
-    if(v === 'bkno'){ store.set('bkRemind', false); AUTO.bk = false; b.closest('.wbk')?.remove(); toast('C\'est noté : plus de rappel de sauvegarde. Elle reste dans Réglages.'); return; }
+    if(v === 'bklater'){ store.set('bkSnooze', Date.now()); b.closest('.wbk')?.remove(); toast('OK, je te le rappelle dans 3 jours. 💾'); return; }
     w.remove();
     if(v === 'bk'){ makeBackup().then(() => showWelcome()); return; }
     if(v === 'all'){ $('#plusMenu').hidden = false; $('#plusBtn').setAttribute('aria-expanded', 'true'); renderSessBar(); $('#sessList').hidden = false; renderSessList(); return; }
@@ -8088,7 +8096,7 @@ $('#bMaster').onclick = async () => {
       try{ toast('Compression en MP3…'); lastMp3 = new File([await toMp3(out)], baseName() + '.mp3', { type: 'audio/mpeg' }); }catch(e){ lastMp3 = null; }
       $('#shareRow').hidden = false;
       $('#bShareMp3').textContent = lastMp3 ? 'Partager (MP3)' : 'Partager (WAV)';
-      toast('Ton son est prêt : partage-le ou enregistre-le.'); askFromLater();
+      toast('Ton son est prêt : partage-le ou enregistre-le.'); askFromLater(); bkNudge();
     }
   }catch(e){ toast('Export impossible : ' + e.message); }
   setBusy(false);
@@ -10094,6 +10102,7 @@ const HELP = {
     { sel: ['#mxTarget'], t: 'À qui s\'appliquent tes réglages', b: 'Ici c\'est écrit : toute la piste, ou ta sélection. Le ✕ enlève la sélection.' },
     { sel: ['[data-mt=clean]', '#strip'], t: '🧽 Nettoyage', b: 'En touchant la tuile Nettoyage, j\'écoute ta piste et je te dis ce que je trouve. Les bruits : souffle de fond, bourdonnement, « P » et « B » qui claquent, « S » qui sifflent, respirations. L\'atmosphère de la prise : pièce qui résonne, son de boîte, voix étouffée, trop fine, qualité téléphone ou manque d\'air (micro qui s\'arrête vers 10 kHz). Le souffle et le bruit de fond sont retirés par une IA (DeepFilterNet, logiciel libre) qui tourne sur ton téléphone : rien n\'est envoyé. La première fois, elle se télécharge (18 Mo, une seule fois). Coche ce que tu veux, choisis la force, touche « Nettoyer et comparer », puis bascule Avant / Après pendant la lecture. Tu gardes si ça te plaît, ↶ annule. « Nettoyer toutes les voix » fait tout d\'un coup. Sur une prise longue (plus d\'une minute et demie), j\'écoute seulement quand tu ouvres Nettoyage, et jamais pendant la lecture : ta musique part tout de suite.' },
     { sel: ['#strip'], t: '3 · Règle', b: 'Tous les effets sont ici, chacun dans sa tuile qui montre son état d\'un coup d\'œil : Nettoyage, ✂️ Blancs, Volume, Égaliseur, Compression, Reverb, Écho, Doublage, Auto-tune, Harmonies, Saturation, Radio. Un appui sur la tuile l\'allume ou l\'éteint ; ⚙️ ouvre tous ses réglages dans un panneau qui monte d\'en bas (l\'onde reste visible, la musique continue) ; « ✓ OK » le referme. L\'onglet Pistes, lui, sert juste à enregistrer. ✂️ Blancs : après chaque prise, le silence avant et après ta voix est coupé tout seul (↶ le remet) ; dans la tuile, tu glisses les poignées du début et de la fin, et « Tout remettre » rend la prise entière. Ta voix reste toujours calée au même endroit sur l\'instru. 🎭 Transformation : voix de 😈 diable, 👹 monstre, 👩 femme, 👨 homme, 🧒 enfant ou 🐿️ cartoon (hauteur et timbre changés séparément, moteur Signalsmith Stretch, logiciel libre) ; « ⚙️ Réglages avancés » pour régler toi-même la hauteur et le timbre ; « Sans » remet ta voix naturelle, et l\'auto-tune reste. Sur un bout choisi, « ⬇️ Extraire » en fait un fichier WAV, ta voix seule ou avec l\'instru et tout, effets compris. Auto-tune : en haut, l\'effet de style du rap d\'aujourd\'hui (🤖 Robot, la note collée net ; 🛸 Planant, avec les petits sauts de note ; 💎 Cristal, voix plus claire ; 🌑 Grave, voix plus sombre ; 🎹 Vocodeur, un synthé qui chante tes mots façon Daft Punk, avec ta voix auto-tunée Robot dessous en Léger et Moyen (synthé seul en À fond), d\'après le vocodeur libre de Chris Wilson), avec sa dose (Léger, Moyen, À fond) et les Harmonies, qui marchent aussi sans auto-tune (ta voix reste alors naturelle, seules les voix ajoutées sont calées sur la gamme) : Sans, Tierce : une 2e voix juste au-dessus ; Accord : deux voix en plus, à gauche et à droite ; Octave grave : ta voix doublée une octave plus bas) ; en dessous, la simple correction (Naturel, Marqué), qui garde le timbre de ta voix (moteur Signalsmith Stretch, logiciel libre). Avec 🎧 Retour, tu t\'entends auto-tuné pendant que tu poses (le Vocodeur et les Harmonies s\'ajoutent à la fin de la prise). Dans Auto-tune, « 🔄 Reprendre la note de ma voix » réécoute ta prise et recale la tonalité ; elle est reprise toute seule à chaque nouvelle prise. La reverb et l\'écho ont des réglages simples (Pièce, Studio, Salle…) ; Studio est une vraie plaque de studio (algorithme de Dattorro, logiciel libre) ; en bas du panneau de chaque effet (reverb, écho, doublage, saturation, radio, auto-tune, harmonies, égaliseur, compression, et aussi sur un bout choisi), le même bouton « ⚙️ Réglages avancés » donne tous ses réglages : durée et pré-délai de la reverb, rythme et répétitions de l\'écho, vitesse et tonalité de l\'auto-tune, attaque et anti-« S » de la compression… La tuile 🔁 Bégaiement est toujours là : touchée sans sélection, elle choisit ta partie enregistrée et tu cales les poignées sur le mot. Sur une sélection, toutes les tuiles de la piste restent visibles (🎚️ Toute la piste) et celles du bout s\'ajoutent en haut (🎯 Rien que pour ce bout) : volume, reverb, écho, égaliseur, et aussi 🤖 auto-tune, 🎭 transformation, 👥 doublage, 🔥 saturation et 📻 radio, rien que pour ce bout (l\'interrupteur les enlève, même après avoir fermé l\'appli) ; et 🔁 Bégaiement (2, 4 ou 8 fois) : le début du mot se répète en rythme, « ma-ma-ma-mais ». « ▶ Écouter le bout » pour entendre, « ↺ Remettre » pour annuler ce bout. Une prise abîmée ? « 🛟 Retrouver une ancienne prise » (sous les tuiles, ou dans Partager) liste les anciens sons gardés dans ton téléphone : « Essayer » pose le son sur une piste d\'essai « 🛟 Essai » (ta piste est coupée le temps de l\'essai) et le joue avec l\'instru, là où ta voix commence ; pas le bon, essaie le suivant ; le bon, « ✓ Garder cette prise » : il remplace la prise de ta piste et la piste d\'essai disparaît. « Annuler et fermer » remet ta piste comme avant.' },
+    { sel: ['#bMixAB'], t: 'Avant / après', b: 'Écoute tes voix sans aucun effet de Mix, puis remets-les : tu entends tout de suite ce que l\'habillage apporte. Tes réglages ne bougent pas.' },
     { sel: ['#bLevel'], t: 'Rééquilibrer', b: 'Remet tous les niveaux d\'aplomb d\'un coup : l\'instru, le lead, les backs et l\'ambiance à leur juste place.' }
   ],
   vMaster: [
@@ -10328,6 +10337,25 @@ document.querySelectorAll('[data-bk]').forEach(b => b.addEventListener('click', 
   if(b.dataset.bk === 'save') makeBackup(); else { $('#bkFile').value = ''; $('#bkFile').click(); }
 }));
 $('#bkFile').addEventListener('change', e => restoreBackup(e.target.files[0]));
+/* 2.10.5 : rappel dès le premier son, tous les 3 jours s'il y a du neuf depuis la dernière sauvegarde ; « Pas maintenant » = 3 jours de répit */
+function bkDirty(){ const lb = store.get('lastBackup', 0); return sessIndex.some(x => (x.updated || 0) > lb); }
+function bkDue(){
+  if(!AUTO.bk || !sessIndex.length || !bkDirty()) return false;
+  if(Date.now() - store.get('bkSnooze', 0) < 3 * 864e5) return false;
+  const lb = store.get('lastBackup', 0); return !lb || Date.now() - lb >= 3 * 864e5;
+}
+function bkMsg(){ const a = backupAge(); return a == null ? '⚠️ Tes sons ne sont gardés que dans ce téléphone : si tu supprimes l\'appli, ils disparaissent.' : 'Nouvelles prises depuis ta dernière sauvegarde (il y a ' + a + ' jour' + (a > 1 ? 's' : '') + ').'; }
+/* juste après un export : petite carte en bas, sans bloquer */
+function bkNudge(){
+  if(!AUTO.bk || !bkDirty() || Date.now() - store.get('bkSnooze', 0) < 864e5) return;
+  setTimeout(() => {
+    if(document.querySelector('.welcome,.tour') || $('#bkBar')) return;
+    const b = document.createElement('div'); b.className = 'instb'; b.id = 'bkBar'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Sauvegarde');
+    b.innerHTML = `<div class="instx"><b>💾 Mets ton son à l'abri</b><span>${esc(bkMsg())}</span></div><button class="sbtn primary" data-k="go">Sauvegarder</button><button class="sbtn" data-k="later" aria-label="Pas maintenant">✕</button>`;
+    document.body.appendChild(b); try{ $('#instBar').hidden = true; }catch(e){}
+    b.addEventListener('click', e => { const k = e.target.closest('[data-k]')?.dataset.k; if(!k) return; b.remove(); if(k === 'later') store.set('bkSnooze', Date.now()); else makeBackup(); });
+  }, 4500);
+}
 function backupAge(){ const t = store.get('lastBackup', 0); return t ? Math.floor((Date.now() - t) / 86400000) : null; }
 
 
@@ -10705,6 +10733,7 @@ document.querySelectorAll('[data-auto]').forEach(b => {
   b.setAttribute('aria-pressed', String(!!AUTO[b.dataset.auto]));
   b.onclick = () => {
     const k = b.dataset.auto; AUTO[k] = !AUTO[k]; store.set('auto', AUTO); b.setAttribute('aria-pressed', String(AUTO[k]));
+    if(k === 'bk'){ store.set('bkRemind', AUTO.bk); if(!AUTO.bk){ toast('✋ Plus de rappel de sauvegarde. Attention : si tu supprimes l\'appli, tes sons disparaissent. Pense à sauvegarder (Partager → Ta sauvegarde).'); return; } }
     toast((AUTO[k] ? '✅ Automatique : ' : '✋ Manuel : ') + { mon: 'retour voix avec les écouteurs.', lyr: 'texte pendant la prise.', sync: 'calage du texte.', level: 'niveaux et réglages de voix.', bk: 'rappel de sauvegarde.' }[k]);
   };
 });
@@ -10749,6 +10778,7 @@ showSessTitle();
 /* ---------- Vues & interface ---------- */
 document.querySelector('.nav').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
+  if(mixAB && b.dataset.view !== 'vMix') setMixAB(false);
   const was = document.querySelector('.nav [aria-selected=true]')?.dataset.view;
   if(was === 'vTexte' && b.dataset.view !== 'vTexte' && !S.recording){ if(S.playing) pause(); if(tap){ tap = null; tapShow(); } S.pos = 0; }
   document.querySelectorAll('.nav button').forEach(x => x.setAttribute('aria-selected', x === b));
@@ -11047,7 +11077,9 @@ async function askMicEarly(){
 /* Le son de l'appli ne prend la main que pendant lecture, enregistrement ou retour voix.
    Le reste du temps (appli ouverte au repos, ou en arrière-plan) : ta musique d'ailleurs continue. */
 const firstTouch = () => {};
-const audioActive = () => !!(S.calib || S.playing || S.recording || S.mon || S.reelRec || (typeof rsPlaying !== 'undefined' && rsPlaying) || (typeof rescueSrc !== 'undefined' && rescueSrc) || (rec && rec.state === 'recording'));
+/* l'intro (sa bande son) compte comme du son actif : sinon le repos repasse en « ambient » et le mode silencieux de l'iPhone la coupe */
+const introOn = () => { try{ const v = document.querySelector('#xi video'); return !!(v && !v.paused && !v.ended); }catch(e){ return false; } };
+const audioActive = () => !!(introOn() || S.calib || S.playing || S.recording || S.mon || S.reelRec || (typeof rsPlaying !== 'undefined' && rsPlaying) || (typeof rescueSrc !== 'undefined' && rescueSrc) || (rec && rec.state === 'recording'));
 let audioLastActive = 0, audioIdle = false;
 function audioRest(){
   try{ if(silentEl && !silentEl.paused) silentEl.pause(); }catch(e){}
@@ -11231,6 +11263,8 @@ function intro(){
   s.addEventListener('click',()=>{
     if(go){ fin(); return; }
     go=true; t.classList.add('hit');
+    /* la bande son de l'intro joue toujours, même iPhone en mode silencieux : on la déclare comme lecture média (Audio Session API, Safari) */
+    try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
     try{ v.muted=false; const p=v.play(); if(p&&p.catch) p.catch(()=>{ v.muted=true; v.play().catch(()=>fin()); }); }catch(e){ fin(); return; }
     setTimeout(()=>{ t.remove(); sk.hidden=false; },380);
     setTimeout(()=>{ if(!started) fin(); },5000);
