@@ -7,6 +7,7 @@
 
 
 
+
 <script>try{window.SX_PREV=localStorage.getItem('sx.boot');localStorage.setItem('sx.boot','page')}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>StudioXel</title>
@@ -462,6 +463,15 @@ body.has-selbar .toast{bottom:calc(250px + env(safe-area-inset-bottom,0px))}
 .legal details{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--raise)}.legal summary{padding:12px 14px;font-weight:800;cursor:pointer}
 .legal details>p,.legal details>ul{margin:0 14px 10px;font-size:14px;line-height:1.5;color:var(--fg)}.legal ul{padding-left:18px}.legal li{margin-bottom:8px}
 .legalnote{text-align:center;margin-top:18px}.legalnote .wlink{font-size:13px}
+.hello .wpanel{align-items:stretch;text-align:center;gap:12px}.hello .hxel{width:120px;height:auto;align-self:center;margin:-4px 0 0}.hello .hxel:not([src]){display:none}
+.hello h2{margin:0}.hello .hsub{margin:0;color:var(--muted,#9CA3AF);line-height:1.45}
+.hello #hName{height:50px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:inherit;padding:0 14px;font-size:17px;text-align:center}
+.hello .hgo{display:flex;flex-direction:column;align-items:center;gap:2px}.hello .hgo small{font-size:12px;font-weight:500;opacity:.85}.hello .hgo:disabled{opacity:.45}
+.hello .hman{min-height:56px;font-size:16px;font-weight:800}
+.hello .hmore{text-align:left;font-size:13px;line-height:1.5;color:var(--muted,#9CA3AF);background:var(--raise);border-radius:10px;padding:8px 12px}.hello .hmore summary{cursor:pointer;color:inherit;font-weight:700}
+.hello .hmore p{margin:8px 0 0}.hello .hmore .wlink{display:inline;padding:0;margin:0}.hello .bfoot{font-size:12px;opacity:.7}
+.gtips{text-align:left;font-size:13px;line-height:1.5;background:var(--raise);border-radius:10px;padding:8px 12px;margin:2px 0}.gtips summary{cursor:pointer;font-weight:700}.gtips p{margin:6px 0 0}
+#sessTitle{cursor:pointer}
 .wpanel{width:100%;max-width:440px;max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .wpanel h2{margin:0 0 6px;font:800 22px/1.2 var(--display)}
 .wbig{height:60px;border-radius:12px;border:0;background:var(--accent);color:#1a1405;font:800 19px var(--display)}
@@ -892,7 +902,7 @@ html.xi-wait::after{content:'';position:fixed;inset:0;background:#000;z-index:99
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.10.3 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.10.4 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -1085,7 +1095,7 @@ html.xi-wait::after{content:'';position:fixed;inset:0;background:#000;z-index:99
     </div>
     <p class="note">Ta vidéo est toujours signée StudioXel : un bandeau en bas, et le QR code de l'appli en grand sur la fin, pendant que ton son tourne.</p>
     <div class="sec">Fais tourner l'appli</div>
-    <p class="note">Envoie le lien de StudioXel à tes potes kickeurs.</p>
+    <p class="note">Envoie le lien de StudioXel à tes potes qui font du son.</p>
     <div class="nets" id="linkList" role="group" aria-label="Partager le lien"></div>
     <div class="sec">Ton avis</div>
     <p class="note">Un bug, une idée, un kif ? Dis-le au Xel, il lit tout.</p>
@@ -1369,7 +1379,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.10.3';
+const APP_PUB = '2.10.4';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -2923,16 +2933,24 @@ function forceCal(changed){
   return calLock;
 }
 /* Nouvelle session : un nom obligatoire */
-function nameAsk(){
+function autoName(){
+  const b = 'Mon son du ' + new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }), used = new Set(sessIndex.map(x => x.name));
+  if(!used.has(b)) return b;
+  for(let i = 2; ; i++) if(!used.has(b + ' (' + i + ')')) return b + ' (' + i + ')';
+}
+function nameAsk(init){
   return new Promise(res => {
     const w = document.createElement('div');
-    w.className = 'welcome'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', '📝 Nomme ta session');
+    w.className = 'welcome'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', init ? '📝 Renomme ta session' : '📝 Nomme ta session');
     w.innerHTML = `<div class="wpanel">
-      <h2>📝 Nomme ta session</h2>
-      <p class="note">Le nom de ton son. Tu pourras le changer plus tard.</p>
+      <h2>📝 ${init ? 'Renomme' : 'Nomme'} ta session</h2>
+      <p class="note">Le nom de ton son.${init ? '' : ' Tu pourras le changer plus tard.'}</p>
       <input id="sxNewName" maxlength="60" autocomplete="off" placeholder="Ex : Freestyle du lundi" style="height:48px;border-radius:10px;border:1px solid var(--line);background:var(--raise);color:inherit;padding:0 12px;font-size:17px">
-      <button class="wbig" data-c="ok" disabled>Continuer →</button>
+      <button class="wbig" data-c="ok" disabled>${init ? 'Valider' : 'Continuer →'}</button>
+      ${init ? '<button class="wlink" data-c="no">Annuler</button>' : ''}
     </div>`;
+    if(init) w.querySelector('#sxNewName').value = init;
+    w.addEventListener('click', e => { if(e.target.closest('[data-c=no]')){ w.remove(); res(null); } });
     document.body.appendChild(w);
     const inp = w.querySelector('#sxNewName'), ok = w.querySelector('[data-c=ok]');
     const upd = () => { ok.disabled = !inp.value.trim(); ok.style.opacity = ok.disabled ? '.45' : '1'; }; upd();
@@ -2978,6 +2996,7 @@ function gearAsk(){
       w.innerHTML = `<div class="wpanel gearw">
       <h2>🎙️ Avec quoi tu enregistres ?</h2>
       <p class="note">Les deux comptent : ce que t'écoutes et ce qui capte ta voix.</p>
+      <details class="gtips"><summary>Mes conseils pour un bon son</summary><p>Une pièce calme avec du tissu (rideaux, lit, vêtements), pas la salle de bain. Ta bouche à 15–20 cm du micro. Le tél en mode avion pendant la prise.</p></details>
       <div class="gsec">🎧 Tu écoutes l'instru avec</div>
       <div class="gearl">${Object.keys(EARS).map(k => `<button class="gearo${e === k ? ' on' : ''}" data-e="${k}"><span>${EARS[k].ic}</span>${EARS[k].t}</button>`).join('')}</div>
       <div class="gsec">🎙️ Ta voix passe par</div>
@@ -2999,12 +3018,13 @@ function gearAsk(){
 }
 async function setupNew(){
   sessOn = false;
-  const n = await nameAsk();
+  const n = autoName();
   sess.name = n; try{ $('#sessName').value = n; showSessTitle(); }catch(e){}
   const g = await gearAsk(); track('materiel-' + g.e + '-' + g.v);
   S.outMode = g.e; await detectHeadset('force');
   await forceCal(false);
   calDev = devKey(); sessOn = true;
+  if(!store.get('recTip', false)){ store.set('recTip', true); setTimeout(() => { if(!S.recording) toast('Avant ta première prise : écouteurs sur les oreilles, tél en mode avion. C\'est parti 🎤'); }, 3800); }
 }
 /* pendant la session : dès que le matériel change (écouteurs branchés, AirPods, enceinte…), on refait le test, tout de suite */
 async function devCheck(){
@@ -3977,7 +3997,7 @@ function mxBody(k, cur){
           <p class="mxnote atlab">Correction : juste remettre la voix sur la note, sans que ça s'entende</p>
           <div class="notch" role="group" aria-label="Correction">${AT_CH.filter(c => !c.st).map(c => `<button data-atch="${c.k}" aria-pressed="${tuned && atChoice(cur) === c.k}">${c.n}</button>`).join('')}</div>
           ${tuned ? atKeyHTML(cur) : ''}
-          <p class="mxnote">💡 Avec 🎧 Retour, tu t'entends déjà auto-tuné pendant que tu kickes.</p>
+          <p class="mxnote">💡 Avec 🎧 Retour, tu t'entends déjà auto-tuné pendant que tu poses.</p>
         </div></div>`;
   return '';
 }
@@ -7529,7 +7549,6 @@ async function newSession(){
   renderTracks(); renderMix(); renderSessBar(); renderLoopUI(); setSessState('Nouvelle session');
   await setupNew();
   toast('Nouvelle session. Elle se sauvegarde toute seule dès le premier son.');
-  startTour();
 }
 async function deleteSession(id){
   await dbDo('sessions', 'readwrite', st => st.delete(id));
@@ -7618,11 +7637,52 @@ function blazeAsk(){
   });
 }
 /* À l'ouverture : on choisit, rien n'est rouvert d'office */
+/* Premier lancement : un seul écran. Le Xel, ton blaze, et comment tu veux bosser (ta ville viendra après ton premier son) */
+function helloAsk(){
+  return new Promise(res => {
+    const w = document.createElement('div');
+    w.className = 'welcome hello'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Bienvenue sur StudioXel');
+    w.innerHTML = `<div class="wpanel">
+      <img class="hxel" alt="" aria-hidden="true">
+      <h2>Salut, moi c'est le Xel</h2>
+      <p class="hsub">Ton studio dans ta poche. Écris, enregistre, mixe et partage tes sons.</p>
+      <input id="hName" maxlength="30" autocomplete="nickname" placeholder="Ton blaze" aria-label="Ton blaze">
+      <button class="wbig hgo" data-h="auto" disabled>🧭 Guide-moi<small>Je t'emmène étape par étape</small></button>
+      <button class="sbtn hgo hman" data-h="manual" disabled>✋ Je gère moi-même<small>Direct au studio</small></button>
+      <details class="hmore"><summary>Bêta · En savoir plus</summary>
+        <p>StudioXel est en test : des choses bougent encore. Tes sons restent dans ce téléphone, pense à les sauvegarder (Réglages → Ta sauvegarde). Un bug, une idée ? <button class="wlink" data-h="avis">💬 Donner mon avis</button> Chaque avis est lu.</p>
+        <p>StudioXel, c'est ton carnet de brouillon : tu maquettes ici, le son final se fait chez un ingé son. Tu arrives préparé, tout le monde gagne du temps.</p>
+      </details>
+      <div class="bfoot">Version ${APP_PUB} · Bêta · Pense à sauvegarder tes sessions</div>
+    </div>`;
+    document.body.appendChild(w);
+    try{ if(window.XEL_POSE) window.XEL_POSE('salue').then(r => { const i = w.querySelector('.hxel'); if(i && r) i.src = r.url; }).catch(() => {}); }catch(e){}
+    const inp = w.querySelector('#hName'), bs = w.querySelectorAll('.hgo');
+    const upd = () => bs.forEach(b => { b.disabled = !inp.value.trim(); });
+    inp.addEventListener('input', upd);
+    w.addEventListener('click', e => {
+      const b = e.target.closest('[data-h]'); if(!b || b.disabled) return;
+      if(b.dataset.h === 'avis'){ openAvis(); return; }
+      const n = inp.value.trim(); if(!n){ inp.focus(); return; }
+      ME.name = n; store.set('me', ME); try{ $('#meName').value = n; }catch(e){}
+      S.tracks.forEach(t => { if(t.owner === ME.id) t.ownerName = n; });
+      store.set('guide', b.dataset.h); try{ syncGuide(); }catch(e){}
+      store.set('betaSeen', APP_VER); track('accueil-' + b.dataset.h);
+      w.remove(); res();
+    });
+    setTimeout(() => inp.focus(), 60);
+  });
+}
+/* ta ville et ton département : demandés une fois ton premier son prêt, pas avant */
+function askFromLater(){
+  if(ME.from && ME.dep) return;
+  const go = (n = 0) => { if(ME.from && ME.dep) return; if(tourEl || document.querySelector('.welcome') || busy){ if(n < 40) setTimeout(() => go(n + 1), 1500); return; } startTour(true, [WHO, HELLO]); };
+  setTimeout(go, 4200);
+}
 function showWelcome(){
-  if(!ME.name){ startTour(true, null, showWelcome); return; }
+  if(!ME.name){ helloAsk().then(showWelcome); return; }
   /* déjà présenté avec une ville connue : le département se retrouve tout seul ; sinon on te le demande une fois */
   if(ME.from && !ME.dep){ const c = cityDep(ME.from), d = c && depParse(c); if(d){ ME.dep = d.code; ME.city = ME.city || ME.from; store.set('me', ME); try{ $('#meDep').value = d.code; }catch(e){} } }
-  if(!ME.from || !ME.dep){ startTour(true, [WHO, HELLO], showWelcome); return; }
   /* le Xel te salue (une fois toutes les 4 h au plus) */
   try{ const last = +localStorage.getItem('sx.hyOpen') || 0; if(Date.now() - last > 4 * 3600e3){ localStorage.setItem('sx.hyOpen', String(Date.now())); setTimeout(() => toast(hyLine('open')), 900); } }catch(e){}
   if(!sessIndex.length){ newSession(); return; }
@@ -8028,7 +8088,7 @@ $('#bMaster').onclick = async () => {
       try{ toast('Compression en MP3…'); lastMp3 = new File([await toMp3(out)], baseName() + '.mp3', { type: 'audio/mpeg' }); }catch(e){ lastMp3 = null; }
       $('#shareRow').hidden = false;
       $('#bShareMp3').textContent = lastMp3 ? 'Partager (MP3)' : 'Partager (WAV)';
-      toast('Ton son est prêt : partage-le ou enregistre-le.');
+      toast('Ton son est prêt : partage-le ou enregistre-le.'); askFromLater();
     }
   }catch(e){ toast('Export impossible : ' + e.message); }
   setBusy(false);
@@ -8574,7 +8634,7 @@ function openAvis(){
   const w = document.createElement('div');
   w.className = 'welcome'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Donner mon avis'); w.style.zIndex = 56;
   w.innerHTML = `<div class="wpanel">
-    <h2>Ton avis, kickeur 🎤</h2>
+    <h2>Ton avis 🎤</h2>
     <div class="wsub">Ta note</div>
     <div class="avrow" id="avNote">${[1,2,3,4,5].map(i => `<button data-n="${i}" aria-label="${i} sur 5" aria-pressed="false">${['😖','😕','😐','🙂','🔥'][i-1]}</button>`).join('')}</div>
     <div class="wsub">C'est quoi ?</div>
@@ -8612,8 +8672,8 @@ function openAvis(){
       if(!AVIS_KEY || !navigator.onLine) return viaMail();
       const btn = $('#avSend'); btn.disabled = true; btn.textContent = 'Envoi…';
       fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ access_key: AVIS_KEY, subject: subj, from_name: 'StudioXel · ' + (who || 'kickeur'), message: body }) })
-        .then(r => r.json()).then(j => { if(!j.success) throw 0; track('avis-envoye'); close(); toast('Bien reçu, merci kickeur 🙏'); })
+        body: JSON.stringify({ access_key: AVIS_KEY, subject: subj, from_name: 'StudioXel · ' + (who || 'artiste'), message: body }) })
+        .then(r => r.json()).then(j => { if(!j.success) throw 0; track('avis-envoye'); close(); toast('Bien reçu, merci 🙏'); })
         .catch(() => { btn.disabled = false; btn.textContent = 'Envoyer au Xel'; viaMail(); });
     }
   });
@@ -9495,7 +9555,7 @@ $('#selListen').onclick = () => {
 };
 
 /* ---------- Tuto : le Xel présente le studio aux kickeurs ---------- */
-let tourOnEnd = null, tourDoneRun = false;
+let tourOnEnd = null, tourDoneRun = false, tourMain = false;
 /* ---------- Le Xel te parle à toi : ton blaze, ta ville, ton département ----------
    Des phrases variées (jamais deux fois la même d'affilée), qui chambrent gentiment, posent des questions,
    et citent des rappeurs connus de ton coin quand il y en a (seulement ceux dont l'origine est sûre). */
@@ -9528,15 +9588,15 @@ function hyCtx(){
 }
 const hyFill = (str, c) => str.replace(/\{(\w+)\}/g, (_, k) => c[k] ?? '');
 const HY = {
-  title: ['Bienvenue {n} 🙌', 'Yo {n} 👊', '{n} dans la cabine 🎤', 'Ah, voilà {n} 🔥', 'Wesh {n} 👋'],
-  rap: ['{v}, {dn}… le coin de {rr}. Pas de pression hein 😏', 'Du {dd}, comme {r} ? Ok, maintenant on attend du lourd.', '{r} vient de chez toi. T\'es là pour prendre sa place ou pour faire les chœurs ? 😄', 'Le {dd}, terre de {rr}. T\'as intérêt à faire honneur au département.', '{v} ! Là où {r} a commencé. À ton tour de faire parler le {dd}.'],
-  norap: ['{v} ({dn}) : le jour où on parlera du rap de là-bas, ce sera grâce à toi. Pas de pression 😏', 'Le {dd}, je note. Le premier disque d\'or du coin, c\'est pour toi ?', '{v}, {dn} ! La place de star du rap du coin, elle est pour qui ? Pour toi j\'espère 👑', '{v} ({dn}). Ce soir, c\'est toi qui fais parler {v}.', 'Le {dd} représente ! Enfin… il va représenter encore plus fort, grâce à toi 😏', '{v} ? Je note. Bientôt sur la carte du rap, grâce à toi 😏', '{v} dans le {dd} : petit coin, grosses rimes. Prouve-le.'],
-  abroad: ['{v} {flag} ! Ça vient de loin pour kicker ici, respect 🙏', 'De {v} {flag} jusqu\'à la cabine… t\'as fait tout ce chemin, alors envoie.', '{dn} {flag} dans la place ! {r} n\'a qu\'à bien se tenir 😏'],
-  tease: ['{n}, la cabine a vu passer des légendes… et des catastrophes. On parie sur quoi pour toi ? 😏', 'Le blaze est validé, {n}. Le flow, on va voir.', '{n}, si t\'as le trac, c\'est normal. Si t\'as pas le trac, c\'est louche 😄', 'Je te préviens {n} : moi je dis toujours la vérité sur les prises.', '{n}… c\'est un blaze qui doit assumer. On va voir ça.', 'Avec un blaze comme {n}, t\'as pas le droit de rater ta première prise 😏', '{n}, j\'espère que t\'écris mieux que tu choisis tes blazes. Je rigole… un peu.', 'Ok {n}, retiens bien : ici, le micro ne ment pas.', '{n}, j\'ai déjà entendu des débutants tout casser. J\'ai aussi entendu l\'inverse. Toi, t\'es lequel ?'],
-  ask: ['Tu kickes plutôt la nuit ou t\'es du matin, toi ?', 'C\'est quoi le thème de ton premier son : la rue, le love, ou l\'ego trip ?', 'T\'as déjà fait écouter tes sons à quelqu\'un, ou je suis le premier ? 😏', 'T\'es team refrain qui reste en tête, ou team couplet qui découpe ?', 'T\'es chaud, ou t\'es venu en touriste ?', 'T\'as déjà ton texte, ou tu comptes improviser comme un ouf ?', 'T\'es plutôt drill, boom bap, ou t\'as pas encore choisi ton camp ?', 'Dis-moi que t\'as des écouteurs, sinon ça va être la guerre avec l\'instru 😅', 'On fait un son qui tourne dans tout le {dd} ?', 'Première prise ce soir, ou tu fais encore semblant de t\'échauffer ?'],
-  open: ['{n} ! La cabine est chaude, t\'attends quoi ?', 'Tiens, {v} se réveille enfin 😏 Prêt à kicker, {n} ?', 'Yo {n} 👊 Une idée qui te trotte dans la tête ? Pose-la avant qu\'elle file.', '{n}, le micro t\'a manqué. Enfin… je crois.', 'Bon {n}, aujourd\'hui on fait mieux qu\'hier. Deal ?', 'Wesh {n} ! {v} est réveillé ? On pose un son ?', 'Le {dd} est dans la place 🔥 T\'es chaud, {n} ?', 'Re {n} 👊 Cette fois, on vise le classique ?', '{n} est de retour. {v}, préparez-vous.', 'Alors {n}, ce texte, il est fini ou tu le repousses encore ? 😏', 'T\'es revenu, {n}. Je savais que tu pouvais pas t\'en passer.'],
+  title: ['Bienvenue {n} 🙌', 'Salut {n}', 'Content de te voir, {n}', 'Ah, voilà {n} 🔥', '{n} au micro 🎤'],
+  rap: ['{v}, {dn}… le coin de {rr}. Aucune pression 😏', 'Du {dd}, comme {r} ? Bon, on attend du lourd.', '{r} vient de chez toi. Tu viens prendre sa place ou faire les chœurs ?', 'Le {dd}, chez {rr}. La barre est haute.', '{v} ! Là où {r} a commencé. À ton tour de faire parler le {dd}.'],
+  norap: ['{v} ({dn}) : le jour où on parlera du rap de là-bas, ce sera grâce à toi. Pas de pression 😏', 'Le {dd}, je note. Le premier disque d\'or du coin, c\'est pour toi ?', '{v}, {dn}. La place est libre, prends-la 👑', '{v} ({dn}). Ce soir, c\'est toi qui fais parler {v}.', '{v}, noté. Bientôt sur la carte, j\'espère.', '{v} dans le {dd} : petit coin, grosses rimes. Prouve-le.'],
+  abroad: ['{v} {flag}. Tu viens de loin, alors fais-le compter.', 'De {v} {flag} jusqu\'ici… t\'as fait tout ce chemin, alors envoie.', '{dn} {flag} au micro. {r} n\'a qu\'à bien se tenir 😏'],
+  tease: ['{n}, ce micro a entendu des légendes… et des catastrophes. On parie sur quoi ?', 'Le blaze est validé, {n}. Le flow, on va voir.', '{n}, si t\'as le trac, c\'est normal. Si t\'as pas le trac, c\'est louche 😄', 'Je te préviens {n} : moi je dis toujours la vérité sur les prises.', '{n}… un blaze comme ça, faut l\'assumer.', 'Avec un blaze comme {n}, t\'as pas le droit de rater ta première prise 😏', 'Ok {n}, retiens bien : ici, le micro ne ment pas.', '{n}, j\'ai vu des débutants tout casser. Et l\'inverse. Toi, t\'es lequel ?'],
+  ask: ['T\'écris plutôt la nuit ou le matin ?', 'Ton premier son, il parle de quoi : ta vie, le love, l\'ego trip ?', 'T\'as déjà fait écouter tes sons à quelqu\'un, ou je suis le premier ? 😏', 'Plutôt refrain qui reste en tête, ou couplet qui découpe ?', 'T\'es là pour bosser ou pour visiter ?', 'T\'as déjà ton texte, ou tu improvises ?', 'T\'es plutôt drill, boom bap, ou t\'as pas encore choisi ton camp ?', 'T\'as des écouteurs ? Sinon l\'instru va se battre avec ta voix.', 'On fait un son qui tourne dans tout le {dd} ?', 'Première prise ce soir, ou tu t\'échauffes encore ?'],
+  open: ['{n}. Le micro est chaud, t\'attends quoi ?', '{v} se réveille enfin. On y va, {n} ?', '{n}, une idée en tête ? Pose-la avant qu\'elle file.', '{n}, le micro t\'a manqué. Enfin… je crois.', 'Bon {n}, aujourd\'hui on fait mieux qu\'hier. Deal ?', 'Le {dd} est réveillé ? T\'es chaud, {n} ?', 'Re {n}. Cette fois, on vise le classique ?', '{n} est de retour. {v}, préparez-vous.', 'Alors {n}, ce texte, il est fini ou tu le repousses encore ? 😏', 'T\'es revenu, {n}. Je savais que tu pouvais pas t\'en passer.'],
   openr: ['{n}, {r} n\'a qu\'à bien se tenir aujourd\'hui.', 'Le {dd} a déjà {r}. Il lui manque toi. On y va ?'],
-  take: ['Ça, c\'est une prise qui sent le {dd} 🔥', 'Le flow est là, {n}. Le souffle, on en reparle 😅', 'J\'ai senti un truc là… refais-la pour voir si c\'était pas un accident 😏', 'Tu commences à me plaire, {n}.', '{v} peut dormir tranquille, {n} assure.', 'Ça kicke, {n} 🔥 Le {dd} est fier.', 'Pas mal {n}… mais je sais que t\'as mieux en stock 😏', 'Allez {n}, encore une, plus énervée ?', 'Propre. {v} va entendre parler de toi.', 'Hmm… t\'étais à fond, ou c\'était l\'échauffement ? 😏', 'Celle-là, je la garde au chaud. Tu la refais pour le plaisir ?'],
+  take: ['Ça, c\'est une prise qui sent le {dd} 🔥', 'Le flow est là, {n}. Le souffle, on en reparle.', 'J\'ai senti un truc là… refais-la pour voir si c\'était pas un accident 😏', 'Tu commences à me plaire, {n}.', '{v} peut dormir tranquille, {n} assure.', 'Propre, {n}. Le {dd} peut être fier.', 'Pas mal {n}… mais je sais que t\'as mieux en stock 😏', 'Allez {n}, encore une, plus énervée ?', 'Celle-là, {v} va l\'entendre.', 'Hmm… t\'étais à fond, ou c\'était l\'échauffement ? 😏', 'Celle-là, je la garde. Tu la refais pour le plaisir ?'],
   taker: ['Celle-là, {r} l\'aurait validée.', 'Doucement {n}, tu vas faire de l\'ombre à {r} 😏']
 };
 function hyLine(kind){
@@ -9556,25 +9616,25 @@ const PAYS = { france: '🇫🇷', belgique: '🇧🇪', suisse: '🇨🇭', can
 function fromLine(o){
   const raw = String(o || '').trim(), k = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
   const dot = d => String(d).toUpperCase().split('').join('.');
-  const vibe = ['Ça kicke fort là-bas.', 'Big up à tout le département.', 'On va faire trembler le coin.', 'Le quartier peut être fier.', 'Respect à tous ceux de là-bas.'][Math.floor(Math.random() * 5)];
-  if(PAYS[k]) return 'Big up ' + raw + ' ' + PAYS[k] + ' ! 🔥 ' + vibe;
+  const vibe = ['On va faire parler le coin.', 'Le département va entendre parler de toi.', 'Fais-le compter.', 'Le coin peut être fier.', 'On va mettre le coin sur la carte.'][Math.floor(Math.random() * 5)];
+  if(PAYS[k]) return raw + ' ' + PAYS[k] + ', noté. ' + vibe;
   /* un numéro = un département seulement si le téléphone est réglé sur la France (ailleurs, ça peut être autre chose) */
   const reg = ((navigator.language || 'fr').split('-')[1] || 'FR').toUpperCase(), fr = ['FR', 'RE', 'GP', 'MQ', 'GF', 'YT'].includes(reg);
   let d = (fr && /^(\d{2,3}|2a|2b)$/.test(k)) ? k : DEPTS[k] || DEPTS[k.replace(/ /g, '-')];
-  if(d) return 'Ah yes, tu représentes le ' + dot(d) + ' ! 🔥 ' + vibe;
-  return raw + ' dans la place ! 🔥 ' + vibe;
+  if(d) return 'Le ' + dot(d) + ', noté. ' + vibe;
+  return raw + ', noté. ' + vibe;
 }
-const WHO = { who: true, t: '🎤 Présente-toi', b: 'Avant tout, dis-moi qui tu es et d\'où tu viens : ta ville et ton département. Tout le tuto sera pour toi.' };
-const HELLO = { t: () => hyLine('title'), b: () => hyLine('hello') + '\n\nOn fait le tour du studio ensemble, et après tu enchaînes sur ton premier son.' };
+const WHO = { who: true, t: '📍 Tu viens d\'où ?', b: 'Ton premier son est prêt 🔥 Dis-moi d\'où tu viens : ta ville et ton département.' };
+const HELLO = { t: () => hyLine('title'), b: () => hyLine('hello') };
 const TOUR = [
-  { t: 'Yo les kickeurs 👊', b: 'C\'est le Xel. Avant de kicker, on remet les pieds sur terre : le matos.\nLe micro de ton tel suffit pour maquetter. Pour un son au top :\n• Écouteurs filaires sur les oreilles : tu entends l\'instru et elle ne repart pas dans le micro. Le Bluetooth, évite-le pendant que tu poses ta voix.\n• Un petit micro qui se branche sur le tel, c\'est le vrai saut de qualité.\n• Une pièce calme et pleine de tissu (rideaux, lit, vêtements), pas une salle de bain.\n• Ta bouche à 15–20 cm du micro, et le tel en mode avion pour pas qu\'une notif gâche la prise.\n\nEt soyons vrais : StudioXel, c\'est ton carnet de brouillon. Tu poses tes idées, tu testes tes flows, tu maquettes. Le son final, lui, se fait chez un ingé son, dans un vrai studio équipé. Arrive chez lui avec ta maquette, tu gagnes du temps, il gagne du temps, et ton son gagne tout court.' },
-  { t: 'Comme une vraie appli 📲', b: ((navigator.standalone || matchMedia('(display-mode: standalone)').matches) ? 'Toi c\'est déjà fait ✅ Montre-le à tes potes kickeurs.\n\n' : '') + (/Android/i.test(navigator.userAgent)
+  { t: 'Avant de poser 🎧', b: 'C\'est le Xel. Avant de poser, on parle matos.\nLe micro de ton tel suffit pour maquetter. Pour un son au top :\n• Écouteurs filaires sur les oreilles : tu entends l\'instru et elle ne repart pas dans le micro. Le Bluetooth, évite-le pendant que tu poses ta voix.\n• Un petit micro qui se branche sur le tel, c\'est le vrai saut de qualité.\n• Une pièce calme et pleine de tissu (rideaux, lit, vêtements), pas une salle de bain.\n• Ta bouche à 15–20 cm du micro, et le tel en mode avion pour pas qu\'une notif gâche la prise.\n\nEt soyons vrais : StudioXel, c\'est ton carnet de brouillon. Tu poses tes idées, tu testes tes flows, tu maquettes. Le son final, lui, se fait chez un ingé son, dans un vrai studio équipé. Arrive chez lui avec ta maquette, tu gagnes du temps, il gagne du temps, et ton son gagne tout court.' },
+  { t: 'Comme une vraie appli 📲', b: ((navigator.standalone || matchMedia('(display-mode: standalone)').matches) ? 'Toi c\'est déjà fait ✅ Montre-le à tes potes qui font du son.\n\n' : '') + (/Android/i.test(navigator.userAgent)
     ? 'Mets StudioXel sur ton écran d\'accueil, avec son icône :\n1. Ouvre studioxel.github.io dans Chrome.\n2. Touche les 3 points ⋮ en haut à droite.\n3. Touche « Ajouter à l\'écran d\'accueil » (ou « Installer l\'appli »), puis Ajouter (ou touche simplement le bouton « Installer » en bas de l\'appli).\nEnsuite lance-la toujours depuis l\'icône.\n\nSur iPhone : dans Safari, Partager puis « Sur l\'écran d\'accueil ».'
     : 'Mets StudioXel sur ton écran d\'accueil, avec son icône :\n1. Ouvre studioxel.github.io dans Safari.\n2. Touche le bouton Partager (le carré avec la flèche).\n3. Descends et touche « Sur l\'écran d\'accueil », puis Ajouter.\nEnsuite lance-la toujours depuis l\'icône : plein écran, comme une vraie appli.\n\nSur Android : dans Chrome, les 3 points ⋮ puis « Ajouter à l\'écran d\'accueil ».') },
   { t: 'On commence comment ?', b: 'Deux façons de démarrer :\n🎤 Je te guide pour poser ton premier son, étape par étape : tu touches ce que je te montre, je m\'occupe du reste. Conseillé si c\'est ta première fois.\n📖 Ou je te fais le tour de tous les boutons.\nTu retrouves les deux dans Réglages quand tu veux.', choice: true },
   { sel: ['#list .row:nth-child(1) [data-act=import]'], t: 'Ton instru', b: 'Touche « Importer » sur la piste Instru et choisis ton beat (MP3 ou WAV). Je trouve tout seul le BPM et la tonalité, et je cale le niveau. C\'est la toute première chose à faire.' },
   { sel: ['#list .row:nth-child(2) .chip'], t: 'R, M, S', b: 'R arme la piste : c\'est là que ta voix va s\'enregistrer. M coupe la piste, S l\'écoute toute seule. De base t\'as Instru, Couplets pour tes couplets, Refrain (déjà un peu doublé pour sonner plus large), Back et Ambiance. Arme Couplets avant ton premier couplet.' },
-  { sel: ['#bRec'], t: 'REC', b: 'Piste armée ? Touche REC : 4 bips de décompte et tu kickes. La barre MICRO en haut bouge avec ta voix, ta prise se dessine sur la piste en direct, et ton texte s\'affiche en bas s\'il est écrit (onglet Texte). Retouche REC pour t\'arrêter. Si la piste a déjà une prise, la nouvelle se pose par-dessus à cet endroit (Annuler pour revenir), et tu réentends 1 mesure de ta prise d\'avant pour reprendre le flow pile au bon moment (pré-roulement, réglable). Pour garder les deux, ajoute une piste avec le + ou duplique avec ⧉ : c\'est toi qui décides.' },
+  { sel: ['#bRec'], t: 'REC', b: 'Piste armée ? Touche REC : 4 bips de décompte et c\'est à toi. La barre MICRO en haut bouge avec ta voix, ta prise se dessine sur la piste en direct, et ton texte s\'affiche en bas s\'il est écrit (onglet Texte). Retouche REC pour t\'arrêter. Si la piste a déjà une prise, la nouvelle se pose par-dessus à cet endroit (Annuler pour revenir), et tu réentends 1 mesure de ta prise d\'avant pour reprendre le flow pile au bon moment (pré-roulement, réglable). Pour garder les deux, ajoute une piste avec le + ou duplique avec ⧉ : c\'est toi qui décides.' },
   { sel: ['#bMon'], t: 'Retour 🎧', b: 'Allume-le pour t\'entendre en direct avec les effets de la piste armée, auto-tune compris, même sans enregistrer : parfait pour chauffer ta voix. Avec des écouteurs c\'est l\'idéal, et je l\'allume tout seul dès que je les détecte. Sur le haut-parleur du téléphone, il ne s\'allume pas : le micro est collé au haut-parleur, ça sifflerait à coup sûr. En Bluetooth (voiture, enceinte), si ça siffle, je supprime le sifflement tout seul.' },
   { sel: ['#routeDd'], t: 'Ton écoute', b: 'À chaque nouvelle séance, je te demande avec quoi tu écoutes et par où passe ta voix, et je te dis franchement si le son sera bon. Ensuite, à côté de Réglages, tu vois le duo que je détecte, par exemple 🎧 AirPods · 🎙️ Tél. ✅ = bon son, 🟡 = correct, ❌ = mauvais son. Ça change tout seul quand tu branches ou ranges tes écouteurs ; si le téléphone ne suit pas, touche 🔄.\nLe meilleur son : un casque filaire. Avec des AirPods, j\'enregistre avec le micro du téléphone, bien meilleur que celui des écouteurs.' },
   { sel: ['#bHome', '#bPlay', '#bStop', '#bRep', '#tProg'], t: 'Lecture', b: '▶ lance ou met en pause, ⏹ arrête, ⏮ revient au début. 🔁 répète en boucle le passage chanté où tu es, parfait pour régler tes effets. La barre en dessous montre où tu en es dans le son : touche-la ou glisse dessus pour te déplacer, les petits traits sont tes repères. Réécoute ta prise juste après l\'avoir posée, c\'est là que tu sais si elle est bonne.' },
@@ -9589,7 +9649,7 @@ const TOUR = [
   { sel: ['#bSet'], t: 'Réglages', b: 'Ils s\'ouvrent en plein écran ; « ✕ Fermer » (en haut ou tout en bas) te ramène où tu étais. Tout est rangé par rubriques : enregistrement (tempo, décompte, métronome, latence), et ta sauvegarde. Le reste se fait tout seul, et chaque chose se coupe sur place. Et si tu veux refaire ton premier son pas à pas : « 🎤 Premier son guidé ». Tout en bas : les infos légales (conditions, confidentialité) et le bouton pour couper les statistiques anonymes.' },
   { sel: ['.nav [data-view=vMix]'], t: 'Mix', b: 'Ici tu peaufines ta voix. Choisis ta piste en haut, puis ouvre un titre pour la régler : 🧽 Nettoyage (souffle, P et B, S qui sifflent, respirations, pièce qui résonne, voix étouffée…), Volume, Effets, Auto-tune, Égaliseur. Le bouton « ⚙️ Réglages avancés », en bas du panneau de chaque effet, ouvre tous ses réglages. Glisse sur l\'onde pour te déplacer dans la piste (lance-la, elle file sur son élan). La boucle 🔁 tourne sans coupure, même écran verrouillé ou appli en arrière-plan. Pour régler juste un mot ou une phrase, fais un appui long sur l\'onde puis glisse : zoome avec la réglette ou à deux doigts, et écoute ton bout en boucle avec le lecteur du Mix. « Rééquilibrer » remet les niveaux d\'aplomb.' },
   { sel: ['.nav [data-view=vMaster]'], t: 'Master', b: 'La touche finale de ta maquette : un style et un volume (Streaming ou Fort). Le volume est mesuré à la norme des plateformes et le vrai pic reste sous −1 dBTP : ton son ne craque pas après conversion MP3 ou sur Spotify. Le limiteur n\'écrase jamais plus de 6 dB (9 en Fort) : si ton mix ne peut pas monter plus sans s\'aplatir, il reste un peu moins fort, mais propre.' },
-  { sel: ['.nav [data-view=vTexte]'], t: 'Texte', b: 'Écris tes lyrics ici, ou touche « 🎙️ Dicter mon texte » et dis-les : ils s\'écrivent tout seuls (relis, la dictée se trompe sur le rap). Le prompteur les fait défiler pendant que tu kickes. Je cale le texte tout seul : sur le tempo pendant ta première prise, puis pile sur ta voix une fois la prise posée. Tu peux toujours caler à la main. Le calage sort aussi en sous-titres dans tes Reels.\nEn haut, le petit lecteur : 🔁 répète 1 à 16 mesures pendant que t\'écris, et te montre sur quelle mesure et quel temps t\'es.' },
+  { sel: ['.nav [data-view=vTexte]'], t: 'Texte', b: 'Écris tes lyrics ici, ou touche « 🎙️ Dicter mon texte » et dis-les : ils s\'écrivent tout seuls (relis, la dictée se trompe sur le rap). Le prompteur les fait défiler pendant que tu poses. Je cale le texte tout seul : sur le tempo pendant ta première prise, puis pile sur ta voix une fois la prise posée. Tu peux toujours caler à la main. Le calage sort aussi en sous-titres dans tes Reels.\nEn haut, le petit lecteur : 🔁 répète 1 à 16 mesures pendant que t\'écris, et te montre sur quelle mesure et quel temps t\'es.' },
   { sel: ['.nav [data-view=vProjets]'], t: 'Projets', b: 'Prépare ton single, ton EP ou ton album : pochette, tracklist, et où en est chaque titre.' },
   { sel: ['.nav [data-view=vPartager]'], t: 'Partager', b: 'Exporte ton son en MP3, monte un Reel avec ta photo, ta vidéo ou un selfie, et envoie ta session à un collègue pour qu\'il pose son couplet.' },
   { sel: ['.nav [data-view=vPartager]'], t: 'Poste ton Reel', b: 'Ton Reel prêt, un seul bouton : « 📤 Partager mon Reel ». Ta légende est copiée toute seule avec #StudioXel et les bons hashtags, le partage du téléphone s\'ouvre : choisis ton réseau et colle. Reviens pour le réseau suivant.\nTon Reel porte le bandeau StudioXel et, sur la fin, le QR code de l\'appli en grand. Mets ton Insta ou ton TikTok dans Réglages : ton @ s\'affiche dessus, ceux qui le voient te retrouvent.' },
@@ -9597,7 +9657,7 @@ const TOUR = [
   { sel: ['#vPistes .qhelp'], t: 'Le ? de chaque onglet', b: 'En haut de chaque onglet, le petit ? rouge te fait le tour détaillé de tout ce qu\'il y a dedans. Perdu ? Touche-le.' },
   { t: 'Mon look du jour 🎩', b: 'Moi le Xel, je change de tenue tout seul : bonnet à Noël, chapeau de fête au Nouvel An, cœurs à la Saint-Valentin, oreilles de lapin à Pâques, casque de DJ pour la Fête de la musique, casquette et lunettes l\'été, chapeau de sorcière pour Halloween, et le 25 juin et le 29 août je sors le chapeau et le gant à paillettes pour un moonwalk. Le reste de l\'année, je tire une tenue au hasard chaque jour. Tu me retrouves en haut de chaque onglet, et je réagis quand tu enregistres. À l\'ouverture de l\'appli, je fais mon entrée : touche l\'écran pour la passer.' },
   { sel: ['#bSet'], t: 'Ton avis', b: 'Un bug, une idée, un kif ? Dans Réglages ou en bas de Partager, touche « Donner mon avis » : ça m\'arrive direct, je lis tout. C\'est comme ça que l\'appli avance.' },
-  { t: () => 'À toi de kicker' + (ME.name ? ', ' + ME.name : '') + ' 🎤', b: 'C\'est tout bon. Importe ton instru, arme Couplets pour tes couplets, Refrain pour ton refrain, et envoie. On se retrouve dans tes Reels. — Le Xel' }
+  { t: () => 'À toi de jouer' + (ME.name ? ', ' + ME.name : '') + ' 🎤', b: 'C\'est tout bon. Importe ton instru, arme Couplets pour tes couplets, Refrain pour ton refrain, et envoie. On se retrouve dans tes Reels. — Le Xel' }
 ];
 /* ---------- Éditeur de prise : la piste en grand, sélection au poil, outils de retouche ---------- */
 let ed = null;
@@ -9920,6 +9980,7 @@ function startTour(force, steps, onEnd){
   tourOnEnd = onEnd || null;
   if(steps) steps = steps.filter(st => !st.sel || tourEls(st).length);
   TSTEPS = steps || (guided() ? SIMPLE_TOUR : TOUR).filter(st => !(st.sel || []).includes('#modeBar'));
+  tourMain = !steps;
   if(!steps) document.querySelector('.nav [data-view="vPistes"]').click();
   try{ closePlus(); }catch(e){}
   $('#settings').hidden = true; $('#bSet').setAttribute('aria-expanded', 'false');
@@ -9953,10 +10014,10 @@ function startTour(force, steps, onEnd){
 }
 function endTour(){
   if(!tourEl) return;
-  if(TSTEPS === TOUR || TSTEPS === SIMPLE_TOUR) track(tourI >= TSTEPS.length - 1 ? 'tuto-termine' : 'tuto-quitte-etape-' + (tourI + 1));
-  if(TSTEPS === TOUR || TSTEPS === SIMPLE_TOUR) store.set('tourOff', !!$('#tOff')?.checked);
+  if(tourMain) track(tourI >= TSTEPS.length - 1 ? 'tuto-termine' : 'tuto-quitte-etape-' + (tourI + 1));
+  if(tourMain) store.set('tourOff', !!$('#tOff')?.checked);
   window.removeEventListener('resize', placeStep); window.removeEventListener('scroll', placeStep);
-  const wasMain = TSTEPS === TOUR || TSTEPS === SIMPLE_TOUR;
+  const wasMain = tourMain; tourMain = false;
   if(wasMain) tourDoneRun = true;
   tourEl.remove(); tourEl = null; tourI = -1;
   const cb = tourOnEnd; tourOnEnd = null; if(cb) setTimeout(cb, 50);
@@ -10013,7 +10074,7 @@ const HELP = {
     { sel: ['#guideBar'], t: 'Accompagné ou manuel', b: '🧭 Guide-moi : les étapes s\'affichent, la bonne piste s\'arme toute seule et tes prises sont rangées (couplets sur Couplets, refrains sur Refrain). ✋ Je gère moi-même : tu touches le R de la piste que tu veux, tu enregistres où tu veux, je ne touche à rien.' },
     { sel: ['#stepBar'], t: 'Les étapes', b: 'Avec « Guide-moi », c\'est une séance studio : instru, texte, lead, refrain et backs se posent ici, puis je t\'emmène dans Mix pour l\'habillage et dans Master pour la touche finale et l\'export. Le gros bouton fait l\'action pour toi, « ← Étape d\'avant » te fait revenir en arrière.' },
     { sel: ['.power'], t: 'Pour aller plus loin', b: 'Pendant l\'habillage et après : retoucher une phrase au poil, t\'entendre en direct avec tes écouteurs, faire un Reel.' },
-    { sel: ['#sessTitle', '#sessState'], t: 'Ta session', b: 'Le nom de ton son et son état. « Sauvegardé » : tout est gardé dans le téléphone, rien à faire.' },
+    { sel: ['#sessTitle', '#sessState'], t: 'Ta session', b: 'Le nom de ton son et son état. Je lui donne un nom tout seul : touche-le pour le changer. « Sauvegardé » : tout est gardé dans le téléphone, rien à faire.' },
     { sel: ['#routeDd'], t: 'Ton écoute', b: 'Le duo que je détecte : ce que t\'écoutes · le micro qui enregistre (✅ bon son, 🟡 correct, ❌ mauvais son). Ça change tout seul quand tu branches ou ranges tes écouteurs ; sinon touche 🔄. Le test de timing est dans Réglages. Le meilleur son : un casque filaire.' },
     { sel: ['#zOut', '#zIn'], t: 'Zoom', b: 'Les loupes resserrent ou élargissent la timeline. Zoome pour bosser une phrase, dézoome pour voir tout le morceau. Au-dessus des pistes, ↕ Fines / Moyennes / Grandes change leur hauteur. À deux doigts sur les pistes : écarte en largeur pour zoomer sur le temps, en hauteur pour agrandir les pistes.' },
     { sel: ['#plusBtn'], t: 'Le +', b: 'Ajouter une piste, poser un repère (couplet, refrain), lancer une boucle de quelques mesures pour refaire une phrase, renommer ta session, la lier à un projet et retrouver toutes tes sessions.' },
@@ -10032,7 +10093,7 @@ const HELP = {
     { sel: ['#mxW'], t: '2 · Choisis un bout (si tu veux)', b: 'Touche ta partie enregistrée : elle est choisie en entier, d\'un coup, et tu l\'ajustes comme tu veux avec les poignées rondes ◀ ▶ (pour ne garder qu\'un mot ou une phrase). Glisse sur l\'onde pour avancer ou reculer ; deux doigts pour zoomer ou dézoomer, en douceur. Appui long puis glisse : un bout au doigt. Les bouts déjà réglés à part sont en violet : touche-les pour les reprendre. Sans sélection, tu règles toute la piste. Sur l\'instru, tu as aussi Sans voix (enlever la voix d\'un son du commerce), Reverb, Écho, et sur un bout Étouffé ou Coupure.' },
     { sel: ['#mxTarget'], t: 'À qui s\'appliquent tes réglages', b: 'Ici c\'est écrit : toute la piste, ou ta sélection. Le ✕ enlève la sélection.' },
     { sel: ['[data-mt=clean]', '#strip'], t: '🧽 Nettoyage', b: 'En touchant la tuile Nettoyage, j\'écoute ta piste et je te dis ce que je trouve. Les bruits : souffle de fond, bourdonnement, « P » et « B » qui claquent, « S » qui sifflent, respirations. L\'atmosphère de la prise : pièce qui résonne, son de boîte, voix étouffée, trop fine, qualité téléphone ou manque d\'air (micro qui s\'arrête vers 10 kHz). Le souffle et le bruit de fond sont retirés par une IA (DeepFilterNet, logiciel libre) qui tourne sur ton téléphone : rien n\'est envoyé. La première fois, elle se télécharge (18 Mo, une seule fois). Coche ce que tu veux, choisis la force, touche « Nettoyer et comparer », puis bascule Avant / Après pendant la lecture. Tu gardes si ça te plaît, ↶ annule. « Nettoyer toutes les voix » fait tout d\'un coup. Sur une prise longue (plus d\'une minute et demie), j\'écoute seulement quand tu ouvres Nettoyage, et jamais pendant la lecture : ta musique part tout de suite.' },
-    { sel: ['#strip'], t: '3 · Règle', b: 'Tous les effets sont ici, chacun dans sa tuile qui montre son état d\'un coup d\'œil : Nettoyage, ✂️ Blancs, Volume, Égaliseur, Compression, Reverb, Écho, Doublage, Auto-tune, Harmonies, Saturation, Radio. Un appui sur la tuile l\'allume ou l\'éteint ; ⚙️ ouvre tous ses réglages dans un panneau qui monte d\'en bas (l\'onde reste visible, la musique continue) ; « ✓ OK » le referme. L\'onglet Pistes, lui, sert juste à enregistrer. ✂️ Blancs : après chaque prise, le silence avant et après ta voix est coupé tout seul (↶ le remet) ; dans la tuile, tu glisses les poignées du début et de la fin, et « Tout remettre » rend la prise entière. Ta voix reste toujours calée au même endroit sur l\'instru. 🎭 Transformation : voix de 😈 diable, 👹 monstre, 👩 femme, 👨 homme, 🧒 enfant ou 🐿️ cartoon (hauteur et timbre changés séparément, moteur Signalsmith Stretch, logiciel libre) ; « ⚙️ Réglages avancés » pour régler toi-même la hauteur et le timbre ; « Sans » remet ta voix naturelle, et l\'auto-tune reste. Sur un bout choisi, « ⬇️ Extraire » en fait un fichier WAV, ta voix seule ou avec l\'instru et tout, effets compris. Auto-tune : en haut, l\'effet de style du rap d\'aujourd\'hui (🤖 Robot, la note collée net ; 🛸 Planant, avec les petits sauts de note ; 💎 Cristal, voix plus claire ; 🌑 Grave, voix plus sombre ; 🎹 Vocodeur, un synthé qui chante tes mots façon Daft Punk, avec ta voix auto-tunée Robot dessous en Léger et Moyen (synthé seul en À fond), d\'après le vocodeur libre de Chris Wilson), avec sa dose (Léger, Moyen, À fond) et les Harmonies, qui marchent aussi sans auto-tune (ta voix reste alors naturelle, seules les voix ajoutées sont calées sur la gamme) : Sans, Tierce : une 2e voix juste au-dessus ; Accord : deux voix en plus, à gauche et à droite ; Octave grave : ta voix doublée une octave plus bas) ; en dessous, la simple correction (Naturel, Marqué), qui garde le timbre de ta voix (moteur Signalsmith Stretch, logiciel libre). Avec 🎧 Retour, tu t\'entends auto-tuné pendant que tu kickes (le Vocodeur et les Harmonies s\'ajoutent à la fin de la prise). Dans Auto-tune, « 🔄 Reprendre la note de ma voix » réécoute ta prise et recale la tonalité ; elle est reprise toute seule à chaque nouvelle prise. La reverb et l\'écho ont des réglages simples (Pièce, Studio, Salle…) ; Studio est une vraie plaque de studio (algorithme de Dattorro, logiciel libre) ; en bas du panneau de chaque effet (reverb, écho, doublage, saturation, radio, auto-tune, harmonies, égaliseur, compression, et aussi sur un bout choisi), le même bouton « ⚙️ Réglages avancés » donne tous ses réglages : durée et pré-délai de la reverb, rythme et répétitions de l\'écho, vitesse et tonalité de l\'auto-tune, attaque et anti-« S » de la compression… La tuile 🔁 Bégaiement est toujours là : touchée sans sélection, elle choisit ta partie enregistrée et tu cales les poignées sur le mot. Sur une sélection, toutes les tuiles de la piste restent visibles (🎚️ Toute la piste) et celles du bout s\'ajoutent en haut (🎯 Rien que pour ce bout) : volume, reverb, écho, égaliseur, et aussi 🤖 auto-tune, 🎭 transformation, 👥 doublage, 🔥 saturation et 📻 radio, rien que pour ce bout (l\'interrupteur les enlève, même après avoir fermé l\'appli) ; et 🔁 Bégaiement (2, 4 ou 8 fois) : le début du mot se répète en rythme, « ma-ma-ma-mais ». « ▶ Écouter le bout » pour entendre, « ↺ Remettre » pour annuler ce bout. Une prise abîmée ? « 🛟 Retrouver une ancienne prise » (sous les tuiles, ou dans Partager) liste les anciens sons gardés dans ton téléphone : « Essayer » pose le son sur une piste d\'essai « 🛟 Essai » (ta piste est coupée le temps de l\'essai) et le joue avec l\'instru, là où ta voix commence ; pas le bon, essaie le suivant ; le bon, « ✓ Garder cette prise » : il remplace la prise de ta piste et la piste d\'essai disparaît. « Annuler et fermer » remet ta piste comme avant.' },
+    { sel: ['#strip'], t: '3 · Règle', b: 'Tous les effets sont ici, chacun dans sa tuile qui montre son état d\'un coup d\'œil : Nettoyage, ✂️ Blancs, Volume, Égaliseur, Compression, Reverb, Écho, Doublage, Auto-tune, Harmonies, Saturation, Radio. Un appui sur la tuile l\'allume ou l\'éteint ; ⚙️ ouvre tous ses réglages dans un panneau qui monte d\'en bas (l\'onde reste visible, la musique continue) ; « ✓ OK » le referme. L\'onglet Pistes, lui, sert juste à enregistrer. ✂️ Blancs : après chaque prise, le silence avant et après ta voix est coupé tout seul (↶ le remet) ; dans la tuile, tu glisses les poignées du début et de la fin, et « Tout remettre » rend la prise entière. Ta voix reste toujours calée au même endroit sur l\'instru. 🎭 Transformation : voix de 😈 diable, 👹 monstre, 👩 femme, 👨 homme, 🧒 enfant ou 🐿️ cartoon (hauteur et timbre changés séparément, moteur Signalsmith Stretch, logiciel libre) ; « ⚙️ Réglages avancés » pour régler toi-même la hauteur et le timbre ; « Sans » remet ta voix naturelle, et l\'auto-tune reste. Sur un bout choisi, « ⬇️ Extraire » en fait un fichier WAV, ta voix seule ou avec l\'instru et tout, effets compris. Auto-tune : en haut, l\'effet de style du rap d\'aujourd\'hui (🤖 Robot, la note collée net ; 🛸 Planant, avec les petits sauts de note ; 💎 Cristal, voix plus claire ; 🌑 Grave, voix plus sombre ; 🎹 Vocodeur, un synthé qui chante tes mots façon Daft Punk, avec ta voix auto-tunée Robot dessous en Léger et Moyen (synthé seul en À fond), d\'après le vocodeur libre de Chris Wilson), avec sa dose (Léger, Moyen, À fond) et les Harmonies, qui marchent aussi sans auto-tune (ta voix reste alors naturelle, seules les voix ajoutées sont calées sur la gamme) : Sans, Tierce : une 2e voix juste au-dessus ; Accord : deux voix en plus, à gauche et à droite ; Octave grave : ta voix doublée une octave plus bas) ; en dessous, la simple correction (Naturel, Marqué), qui garde le timbre de ta voix (moteur Signalsmith Stretch, logiciel libre). Avec 🎧 Retour, tu t\'entends auto-tuné pendant que tu poses (le Vocodeur et les Harmonies s\'ajoutent à la fin de la prise). Dans Auto-tune, « 🔄 Reprendre la note de ma voix » réécoute ta prise et recale la tonalité ; elle est reprise toute seule à chaque nouvelle prise. La reverb et l\'écho ont des réglages simples (Pièce, Studio, Salle…) ; Studio est une vraie plaque de studio (algorithme de Dattorro, logiciel libre) ; en bas du panneau de chaque effet (reverb, écho, doublage, saturation, radio, auto-tune, harmonies, égaliseur, compression, et aussi sur un bout choisi), le même bouton « ⚙️ Réglages avancés » donne tous ses réglages : durée et pré-délai de la reverb, rythme et répétitions de l\'écho, vitesse et tonalité de l\'auto-tune, attaque et anti-« S » de la compression… La tuile 🔁 Bégaiement est toujours là : touchée sans sélection, elle choisit ta partie enregistrée et tu cales les poignées sur le mot. Sur une sélection, toutes les tuiles de la piste restent visibles (🎚️ Toute la piste) et celles du bout s\'ajoutent en haut (🎯 Rien que pour ce bout) : volume, reverb, écho, égaliseur, et aussi 🤖 auto-tune, 🎭 transformation, 👥 doublage, 🔥 saturation et 📻 radio, rien que pour ce bout (l\'interrupteur les enlève, même après avoir fermé l\'appli) ; et 🔁 Bégaiement (2, 4 ou 8 fois) : le début du mot se répète en rythme, « ma-ma-ma-mais ». « ▶ Écouter le bout » pour entendre, « ↺ Remettre » pour annuler ce bout. Une prise abîmée ? « 🛟 Retrouver une ancienne prise » (sous les tuiles, ou dans Partager) liste les anciens sons gardés dans ton téléphone : « Essayer » pose le son sur une piste d\'essai « 🛟 Essai » (ta piste est coupée le temps de l\'essai) et le joue avec l\'instru, là où ta voix commence ; pas le bon, essaie le suivant ; le bon, « ✓ Garder cette prise » : il remplace la prise de ta piste et la piste d\'essai disparaît. « Annuler et fermer » remet ta piste comme avant.' },
     { sel: ['#bLevel'], t: 'Rééquilibrer', b: 'Remet tous les niveaux d\'aplomb d\'un coup : l\'instru, le lead, les backs et l\'ambiance à leur juste place.' }
   ],
   vMaster: [
@@ -10044,7 +10105,7 @@ const HELP = {
     { sel: ['#masterPad details.adv'], t: 'Avancé', b: 'Graves, brillance et cohésion à la main, l\'action du limiteur, et le bilan de ton master : niveau du mix brut, niveau final, crête et gain ajouté.' }
   ],
   vTexte: [
-    { t: 'L\'onglet Texte', b: 'Tes lyrics, et le prompteur qui les fait défiler pendant que tu kickes.' },
+    { t: 'L\'onglet Texte', b: 'Tes lyrics, et le prompteur qui les fait défiler pendant que tu poses.' },
     { sel: ['#tabW', '#tabP'], t: 'Écrire / Prompteur', b: 'Écrire pour taper ton texte. Prompteur pour le voir défiler en grand.' },
     { sel: ['#txPlayer'], t: 'Le lecteur', b: '▶ lance l\'instru, ⏮ revient au début. 🔁 répète des mesures pendant que t\'écris : choisis 1, 2, 4, 8, 12 ou 16, et compte depuis 0:00 ou depuis l\'entrée de la rythmique. Les cases te montrent la mesure et le temps où t\'es. Si le 1 tombe à côté, touche « 🎯 Caler le 1 » pile sur le premier temps pendant que ça joue.' },
     { sel: ['#txEd', '#lyrics'], t: 'Ta page d\'écriture', b: 'Chaque son a son propre texte, sauvegardé avec la session. Tape « couplet » ou « refrain » seul sur une ligne : il devient un titre coloré (les couplets se numérotent tout seuls). À droite de chaque ligne, son nombre de syllabes ; les fins de ligne qui riment sont soulignées de la même couleur, et chaque partie affiche ses mesures et sa durée sur ton instru. En haut : Aa pour la taille, la correction automatique (coupée au départ : ton argot reste comme tu l\'écris), ⤢ Plein écran. En bas : ajouter une partie, ↶ ↷, 📖 Rimes (les mots qui riment avec celui où tu es), 🔀 Variante (une autre version de la ligne : ⇄ pour passer de l\'une à l\'autre), 🔁 Instru (la partie que tu écris en boucle), 🎙️ dictée, 🎤 Prompteur. Éditeur : CodeMirror (logiciel libre) ; rimes : Lexique 3.83 (lexique.org, CC BY-SA 4.0).' },
@@ -10073,7 +10134,7 @@ const HELP = {
     { sel: ['#vPartager [data-bk=save]'], t: 'Ta sauvegarde', b: 'Un fichier avec tous tes sons : audio, texte, réglages. Range-le où tu veux : iCloud Drive, Google Drive, Dropbox, OneDrive ou par mail. « Restaurer » le récupère, même sur un autre téléphone. Je te rappelle de le faire de temps en temps (désactivable dans Réglages).' },
     { sel: ['#bAvis2'], t: 'Ton avis', b: 'Un bug, une idée, un kif : ça part direct, je lis tout.' },
     { sel: ['#bStems'], t: 'Pour un ingé son', b: 'Chaque piste en WAV avec ses effets, toutes calées au même départ : c\'est ce que tu lui donnes en studio.' },
-    { sel: ['#sessSend', '#sessRecv'], t: 'Pour un collègue', b: 'Envoie ta session à un autre kickeur pour qu\'il pose son couplet sur son tel. Chacun ne peut modifier que ses propres pistes.' }
+    { sel: ['#sessSend', '#sessRecv'], t: 'Pour un collègue', b: 'Envoie ta session à un autre artiste pour qu\'il pose son couplet sur son tel. Chacun ne peut modifier que ses propres pistes.' }
   ]
 };
 function helpFor(view){ const st = HELP[view]; if(st) startTour(true, st); }
@@ -10091,7 +10152,7 @@ const GUIDE = [
   { el: () => gIn(gInstru(), '[data-act=import]'), t: '1 · Ton instru', b: 'Touche « Importer » sur la piste Instru, puis choisis ton beat dans tes fichiers (MP3 ou WAV). Je trouve le BPM et la tonalité tout seul.', wait: () => !!gInstru()?.buffer },
   { el: () => gIn(gLead(), '[data-act=arm]'), t: '2 · Arme ta piste', b: 'Touche le R de Couplets : il passe au rouge. C\'est là que ta voix va s\'enregistrer.', wait: () => !!gLead()?.arm },
   { el: () => [$('#bMon')], t: '3 · Écoute-toi (si tu veux)', b: 'Avec des écouteurs, touche 🎧 Retour pour t\'entendre en direct avec les effets. Sans écouteurs, passe cette étape.', wait: () => S.mon },
-  { el: () => [$('#bRec')], t: '4 · Enregistre', b: 'Touche REC. 4 bips de décompte, et tu kickes ! Pose quelques mesures, la barre MICRO doit bouger avec ta voix.', wait: () => S.recording, light: true },
+  { el: () => [$('#bRec')], t: '4 · Enregistre', b: 'Touche REC. 4 bips de décompte, et c\'est à toi ! Pose quelques mesures, la barre MICRO doit bouger avec ta voix.', wait: () => S.recording, light: true },
   { el: () => [$('#bRec')], t: '5 · Stop', b: 'Quand t\'as fini, retouche REC pour arrêter. Ta prise se dessine sur la piste.', wait: () => !S.recording && !!gLead()?.buffer, light: true },
   { el: () => [$('#bHome'), $('#bPlay')], t: '6 · Réécoute', b: 'Touche ⏮ pour revenir au début, puis ▶ pour réécouter ta prise.', wait: () => S.playing },
   { el: () => gIn(gLead(), '.fxzone'), t: '7 · Les effets', b: 'Touche un effet sur Couplets, par exemple Reverb ou Auto-tune, et écoute la différence. Retouche-le pour choisir la dose.', start: () => { gFx0 = fxSig(gLead()); }, wait: () => fxSig(gLead()) !== gFx0 },
@@ -10341,11 +10402,10 @@ function showBeta(){
 /* ---------- Mode simple : les étapes d'un son, une à la fois ---------- */
 /* un seul mode : l'accompagnement passe par « Guide-moi / Je gère moi-même » */
 const isSimple = () => false;
-TOUR.splice(1, 0, WHO, HELLO);
 const SIMPLE_TOUR = [
-  TOUR[0], WHO, HELLO, TOUR[3],
+  TOUR[0], TOUR[1],
   { sel: ['#stepBar'], t: () => (ME.name ? ME.name + ', suis' : 'Suis') + ' les étapes 👇', b: 'Tout se fait ici, comme une vraie séance studio : instru, texte, lead, refrain, backs, habillage (styles, auto-tune, niveaux), master et export. Le gros bouton fait l\'action pour toi. Pas de refrain ou pas de backs ? Un appui pour passer.' },
-  { t: () => 'À toi de kicker' + (ME.name ? ', ' + ME.name : '') + ' 🎤', b: 'C\'est parti : suis les étapes en haut de l\'écran. — Le Xel' }
+  { t: () => 'À toi de jouer' + (ME.name ? ', ' + ME.name : '') + ' 🎤', b: 'C\'est parti : suis les étapes en haut de l\'écran. — Le Xel' }
 ];
 function applyMode(){
   const simple = isSimple();
@@ -10526,14 +10586,14 @@ function updStep(){
     : head(label, d) + `<div class="stb"><button class="sbtn primary big" data-s="rec">● Enregistrer ${esc(t ? t.name : '')}</button>${skip ? `<button class="sbtn" data-s="skip">${skip}</button>` : ''}</div>`;
   let h = '';
   const rawTip = '<p class="sttip">🎙️ Pendant que tu poses, ta voix reste brute : les effets arrivent à l\'habillage, une fois tout enregistré.</p>';
-  if(st === 'rec') h = `<div class="stn">● Enregistrement</div><h3>Ça tourne, kicke 🎤</h3><p>Retouche REC (ou le bouton ici) quand tu as fini.</p><div class="stb"><button class="sbtn primary big" data-s="stop">⏹ Arrêter</button></div>`;
-  else if(st === 'instru') h = head('Charge ton instru', 'Le beat sur lequel tu vas kicker (MP3 ou WAV, depuis ton téléphone).') + `<div class="stb"><button class="sbtn primary big" data-s="instru">📂 ${ins?.buffer ? 'Changer d\'instru' : 'Choisir mon instru'}</button>${ins?.buffer ? fwdB : '<button class="sbtn" data-s="noinstru">Je kicke sans instru</button>' + fwdB}</div>`;
+  if(st === 'rec') h = `<div class="stn">● Enregistrement</div><h3>Ça tourne 🎤</h3><p>Retouche REC (ou le bouton ici) quand tu as fini.</p><div class="stb"><button class="sbtn primary big" data-s="stop">⏹ Arrêter</button></div>`;
+  else if(st === 'instru') h = head('Charge ton instru', 'Le beat sur lequel tu vas poser (MP3 ou WAV, depuis ton téléphone).') + `<div class="stb"><button class="sbtn primary big" data-s="instru">📂 ${ins?.buffer ? 'Changer d\'instru' : 'Choisir mon instru'}</button>${ins?.buffer ? fwdB : '<button class="sbtn" data-s="noinstru">Je pose sans instru</button>' + fwdB}</div>`;
   else if(st === 'text') h = head('Écris ton texte', 'Il défilera tout seul pendant que tu enregistres.') + `<div class="stb"><button class="sbtn primary big" data-s="write">✍️ ${lyr ? 'Retoucher mon texte' : 'Écrire mon texte'}</button>${f.goBack ? fwdB : '<button class="sbtn" data-s="notext">Passer</button>'}</div>`;
   else if(st === 'lead'){
-    h = take(L, 'Pose tes couplets', S.markers.some(m => m.auto) ? 'Tes parties sont calées : pose tout d\'un coup, couplets et refrains. Je range chaque refrain tout seul sur la piste Refrain.' : 'Tes couplets, la voix principale. Un décompte part, et tu kickes. Tu peux t\'arrêter et reprendre où tu veux.', null);
+    h = take(L, 'Pose tes couplets', S.markers.some(m => m.auto) ? 'Tes parties sont calées : pose tout d\'un coup, couplets et refrains. Je range chaque refrain tout seul sur la piste Refrain.' : 'Tes couplets, la voix principale. Un décompte part, et c\'est à toi. Tu peux t\'arrêter et reprendre où tu veux.', null);
     if(S.markers.some(m => m.auto)) h += `<div class="arrt"><b>Comment tu enregistres ?</b><div class="arrs"><button class="sbtn" data-rm="onego" aria-pressed="${recMode() === 'onego'}">🎙️ Tout d'un coup</button><button class="sbtn" data-rm="parts" aria-pressed="${recMode() === 'parts'}">✂️ Partie par partie</button></div><p class="sttip">${recMode() === 'parts' ? 'Ça s\'arrête tout seul à la fin de chaque couplet ou refrain, et la bonne piste s\'arme pour la suite.' : 'Tu poses tout d\'une traite : à l\'arrêt, je range les couplets sur Couplets et les refrains sur Refrain.'}</p></div>`;
     if(rawPhase()) h += rawTip;
-    if(!L?.buffer) h += `<p class="sttip">💡 Astuce : pour avoir ton texte qui défile en rythme pendant que tu kickes, cale-le sur ton instru dans <button class="stlink" data-s="toprompt">Texte → Prompteur</button>.</p>`;
+    if(!L?.buffer) h += `<p class="sttip">💡 Astuce : pour avoir ton texte qui défile en rythme pendant que tu poses, cale-le sur ton instru dans <button class="stlink" data-s="toprompt">Texte → Prompteur</button>.</p>`;
   }
   else if(st === 'refrain') h = take(R, 'Ton refrain', 'Sur sa propre piste : il pourra avoir son style à lui, plus large et plus fort. Place la lecture au début du refrain, puis enregistre.', 'Pas de refrain dans ce son');
   else if(st === 'back') h = take(B, 'Tes backs', 'Les voix qui appuient tes fins de phrases et tes punchs. Pose-les par-dessus ta lead. Je les nettoie tout seul ensuite.', 'Pas de backs');
@@ -10602,7 +10662,6 @@ store.set('deBleed', false); store.set('spkClean', true);
 function syncRecMode(){ document.querySelectorAll('#recModeSeg [data-rm2]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rm2 === recMode()))); }
 $('#recModeSeg').addEventListener('click', e => { const b = e.target.closest('[data-rm2]'); if(!b) return; store.set('recMode', b.dataset.rm2); syncRecMode(); stepKey = ''; toast(b.dataset.rm2 === 'parts' ? '✂️ Partie par partie : ça s\'arrête à la fin de chaque couplet ou refrain.' : '🎙️ Tout d\'un coup : je range couplets et refrains sur leur piste.'); });
 syncRecMode();
-setTimeout(showBeta, 300);
 { const b = $('#tNoTrack');
   const lab = () => { const off = !!store.get('noTrack', false); b.setAttribute('aria-pressed', String(!off)); b.textContent = off ? '📊 Statistiques anonymes : coupées' : '📊 Statistiques anonymes : activées'; };
   lab();
@@ -10652,6 +10711,11 @@ document.querySelectorAll('[data-auto]').forEach(b => {
 
 
 /* ---------- Page principale : effets par piste, menu « + » ---------- */
+$('#sessTitle')?.addEventListener('click', async () => {
+  if(S.recording || busy || !sessReady) return;
+  const n = await nameAsk(sess.name || autoName()); if(!n) return;
+  sess.name = n; try{ $('#sessName').value = n; }catch(e){} showSessTitle(); scheduleSave(); toast('📝 Session renommée : ' + n);
+});
 function showSessTitle(){ const h = $('#sessTitle'); if(!h) return; if(sess.name) h.setAttribute('data-noi18n', ''); else h.removeAttribute('data-noi18n'); h.textContent = sess.name || 'Nouvelle session'; }
 list.addEventListener('click', async e => {
   const c = e.target.closest('.fxc'), d = e.target.closest('.dose button');
@@ -11087,6 +11151,7 @@ const POSE = T.danseur
   ? {salue:'dz0',danse:'dz2',cool:'dz3',reflechit:'dz0',dort:'dz1',fier:'dz0',stresse:'dz1',content:'dz3',enregistre:'dz0',wink:'dz0',yeah:'dz2'}
   : {salue:'salue',danse:'danse',cool:'cool',reflechit:'reflechit',dort:'dort',fier:'fier',stresse:'stresse',content:'content',enregistre:'enregistre',wink:'wink',yeah:'yeah'};
 const D=n=>dress(POSE[n]||n, T.danseur?null:T.hat);
+window.XEL_POSE=n=>D(n);
 
 /* ---------- Bandeau : la scène, STUDIO XE, le Xel planté dans sa poutre (le L), by Xela. ---------- */
 function bandeau(){
