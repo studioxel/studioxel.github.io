@@ -933,7 +933,7 @@ body{background:#121214}
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.10.9 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.11.0 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -945,6 +945,7 @@ body{background:#121214}
 
 
 <nav class="nav" role="tablist" aria-label="Vues">
+  <button role="tab" data-plan aria-selected="false" aria-label="Le plan du studio">🏠</button>
   <button role="tab" data-view="vPistes" aria-selected="true">Pistes</button>
   <button role="tab" data-view="vMix" aria-selected="false">Mix</button>
   <button role="tab" data-view="vMaster" aria-selected="false">Master</button>
@@ -1410,7 +1411,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.10.9';
+const APP_PUB = '2.11.0';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -9744,6 +9745,7 @@ const TOUR = [
   { sel: ['#list .row:nth-child(2) .lane'], t: 'La timeline', b: 'Glisse le doigt pour avancer dans le morceau. Une touche place la lecture. Un appui long sur une phrase la sélectionne : tu peux la supprimer, la déplacer ou l\'envoyer sur une autre piste.\nPour bosser au poil : touche deux fois une prise, ou sa loupe 🔍. Elle s\'ouvre en grand : tu sélectionnes au doigt, tu écoutes en boucle, et tu coupes, montes le son, fais un fondu, répètes un passage, coupes tous les blancs d\'un coup (parfait pour les backs) ou recales la prise de 10 ms en 10 ms. La barre du haut (lecture, pause, REC) reste là.' },
   { sel: ['#zOut', '#zIn'], t: 'Le zoom', b: 'Les loupes zooment et dézooment la timeline. Zoome pour couper une phrase au poil près.' },
   { sel: ['#plusBtn'], t: 'Le bouton +', b: 'Ajoute une piste, pose un repère (couplet, refrain), lance une boucle pour refaire juste une phrase, et retrouve toutes tes sessions. Tout se sauvegarde tout seul.' },
+  { sel: ['.nav [data-plan]'], t: 'Le plan du studio 🏠', b: 'Ton studio vu du dessus, sur deux étages. Touche une pièce : je marche jusque-là par les couloirs et on rentre dedans. Chaque pièce ouvre le vrai écran avec tous ses outils. « Mode déco » pour ranger les pièces comme tu veux. Et essaie de me taper, pour voir.' },
   { sel: ['#bSet'], t: 'Réglages', b: 'Ils s\'ouvrent en plein écran ; « ✕ Fermer » (en haut ou tout en bas) te ramène où tu étais. Tout est rangé par rubriques : enregistrement (tempo, décompte, métronome, latence), et ta sauvegarde. Le reste se fait tout seul, et chaque chose se coupe sur place. Et si tu veux refaire ton premier son pas à pas : « 🎤 Premier son guidé ». Tout en bas : les infos légales (conditions, confidentialité) et le bouton pour couper les statistiques anonymes.' },
   { sel: ['.nav [data-view=vMix]'], t: 'Mix', b: 'Ici tu peaufines ta voix. Choisis ta piste en haut, puis ouvre un titre pour la régler : 🧽 Nettoyage (souffle, P et B, S qui sifflent, respirations, pièce qui résonne, voix étouffée…), Volume, Effets, Auto-tune, Égaliseur. Le bouton « ⚙️ Réglages avancés », en bas du panneau de chaque effet, ouvre tous ses réglages. Glisse sur l\'onde pour te déplacer dans la piste (lance-la, elle file sur son élan). La boucle 🔁 tourne sans coupure, même écran verrouillé ou appli en arrière-plan. Pour régler juste un mot ou une phrase, fais un appui long sur l\'onde puis glisse : zoome avec la réglette ou à deux doigts, et écoute ton bout en boucle avec le lecteur du Mix. « Rééquilibrer » remet les niveaux d\'aplomb.' },
   { sel: ['.nav [data-view=vMaster]'], t: 'Master', b: 'La touche finale de ta maquette : un style et un volume (Streaming ou Fort). Le volume est mesuré à la norme des plateformes et le vrai pic reste sous −1 dBTP : ton son ne craque pas après conversion MP3 ou sur Spotify. Le limiteur n\'écrase jamais plus de 6 dB (9 en Fort) : si ton mix ne peut pas monter plus sans s\'aplatir, il reste un peu moins fort, mais propre.' },
@@ -11324,6 +11326,7 @@ function bulles(){
   new MutationObserver(fix).observe(document.body,{childList:true});
 }
 
+try{ window.XEL_POSES=A; }catch(e){}
 /* ---------- Filigrane : le nouveau logo ---------- */
 function filigrane(){ const w=$id('wmLogo'); if(w) w.src=A.logo; }
 
@@ -11375,6 +11378,229 @@ try{ intro(); }catch(e){ document.documentElement.classList.remove('xi-wait'); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',demarre); else demarre();
 })() ;
 
+</script>
+<style id="xplancss">
+/* 2.11.0 : le plan du studio vu du dessus */
+#xplan{position:fixed;inset:0;z-index:28;background:#0b0809;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));-webkit-user-select:none;user-select:none}
+#xplan .xpl-top{display:flex;gap:8px;align-items:center;max-width:900px;width:100%;margin:0 auto}
+#xplan .xpl-say{flex:1;min-height:38px;background:linear-gradient(180deg,#f5e9d6,#e4d4ba);color:#121214;border-radius:14px 14px 14px 4px;padding:8px 10px;font:600 13px/1.3 var(--body);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+#xplan .xpl-stage{position:relative;flex:1;max-width:900px;width:100%;margin:0 auto;border-radius:22px;overflow:hidden;background:#141012;box-shadow:inset 0 0 0 2px #2a2426,0 10px 30px rgba(0,0,0,.6)}
+#xplan .xpl-bar{display:flex;gap:6px;flex-wrap:wrap;max-width:900px;width:100%;margin:0 auto}
+#xplan .xpl-bar .sbtn{flex:1 1 auto;min-height:44px}
+#xplan .xpl-bar .sbtn.on{background:#f2eee8;color:#121214}
+.xp-svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;transition:opacity .25s}
+.xp-svg.xp-fade{opacity:0}
+.xp-room{cursor:pointer}.xp-room:hover .xp-glow{opacity:.3}
+.xp-deco{animation:xpw .3s ease-in-out infinite}@keyframes xpw{50%{opacity:.75}}
+.xp-pick>rect:first-child{stroke:#ff2a1f;stroke-width:14}
+.xp-lbl{font:800 36px var(--body);fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.7);stroke-width:8px}
+.xp-sub{font:600 22px var(--body);fill:#e8dccb;paint-order:stroke;stroke:rgba(0,0,0,.7);stroke-width:6px}
+.xp-xel{cursor:pointer}
+@media (prefers-reduced-motion:reduce){.xp-deco{animation:none}}
+</style>
+<script id="xplanjs">
+/* ===== XelPlan : le studio vu du dessus, deux étages, le Xel qui circule par les couloirs (StudioXel 2.11.0) =====
+   Uniquement de la navigation et de l'apparence : aucun réglage du son. */
+(function(){
+'use strict';
+const NS='http://www.w3.org/2000/svg';
+const SLOTS=[[40,60],[540,60],[40,520],[540,520],[40,980],[540,980]];
+const W=420,H=400,CX=500,ELEV=[500,1405];
+const ROOMS={
+  cabine:{n:'La Cabine',s:'Enregistrer',f:'mousse',l:'#ff3b28',view:'vPistes'},
+  bureau:{n:'Le Bureau',s:'Écrire tes textes',f:'parquet',l:'#ffd27a',view:'vTexte'},
+  regie:{n:'La Régie',s:'Mixer, tous les effets',f:'moquette',l:'#5aa8ff',view:'vMix'},
+  master:{n:'Mastering',s:'Finir le son',f:'velours',l:'#c08cff',view:'vMaster'},
+  disquaire:{n:'Le Disquaire',s:'Instrus · XEL BEATZ',f:'dalles',l:'#6fe3bd',view:'vPistes'},
+  hall:{n:'Le Hall',s:'Commu · open mic',f:'parquet',l:'#ffb070',view:null},
+  projection:{n:'Projection',s:'Reel et partage',f:'velours',l:'#ff6a9a',view:'vPartager'},
+  biblio:{n:'Bibliothèque',s:'Projets, archives',f:'parquet',l:'#ffcf5a',view:'vProjets'},
+  cuisine:{n:'La Cuisine',s:'Sauvegarde au frais',f:'carreaux',l:'#9fe6ff',view:'vPartager'},
+  wc:{n:'Les Toilettes',s:'Miroir et chasse',f:'carreaux',l:'#b6ffe0',view:null},
+  technique:{n:'Local technique',s:'Écoute et réglages',f:'beton',l:'#d9dde4',view:null},
+  sport:{n:'Salle de sport',s:'Apprendre les outils',f:'dalles',l:'#ff8a3d',view:null},
+  libre:{n:'Pièce libre',s:'Range une pièce ici',f:'beton',l:'#888',view:null}
+};
+const DEF_LAYOUT={0:['cabine','bureau','regie','master','disquaire','sport'],1:['hall','projection','biblio','cuisine','wc','technique']};
+const FURN={
+  cabine:'<circle cx="230" cy="230" r="80" fill="#1b0b0a" opacity=".6"/><rect x="218" y="150" width="24" height="110" rx="6" fill="#1a1a1a"/><circle cx="230" cy="160" r="34" fill="url(#xpMetal)" stroke="#111" stroke-width="4"/><circle cx="230" cy="215" r="30" fill="none" stroke="#2a2a2a" stroke-width="6" stroke-dasharray="4 4"/><path d="M120 330h220" stroke="#5a1a14" stroke-width="10" stroke-linecap="round"/>',
+  bureau:'<rect x="110" y="170" width="280" height="140" rx="10" fill="url(#xpBois)" stroke="#2c1a0c" stroke-width="5"/><rect x="160" y="200" width="110" height="80" rx="4" fill="#f5e9d6" transform="rotate(-6 215 240)"/><g stroke="#9c8d74" stroke-width="3"><line x1="170" y1="220" x2="255" y2="212"/><line x1="172" y1="238" x2="257" y2="230"/><line x1="174" y1="256" x2="240" y2="250"/></g><circle cx="340" cy="210" r="28" fill="#ffe2a0"/><circle cx="340" cy="210" r="14" fill="#fff6d8"/><rect x="180" y="320" width="70" height="50" rx="12" fill="#3a2614"/>',
+  regie:'<rect x="40" y="0" width="300" height="12" fill="#9fd0ff" opacity=".7"/><rect x="40" y="80" width="340" height="120" rx="14" fill="#1b1f26" stroke="#0b0d11" stroke-width="5"/><g fill="#3a4250"><rect x="60" y="98" width="14" height="84" rx="4"/><rect x="90" y="98" width="14" height="84" rx="4"/><rect x="120" y="98" width="14" height="84" rx="4"/><rect x="150" y="98" width="14" height="84" rx="4"/></g><g fill="#e6ebf2"><rect x="56" y="130" width="22" height="12" rx="3"/><rect x="86" y="116" width="22" height="12" rx="3"/><rect x="116" y="150" width="22" height="12" rx="3"/><rect x="146" y="124" width="22" height="12" rx="3"/></g><rect x="190" y="100" width="170" height="80" rx="8" fill="#0d1a2b"/><path d="M200 150q30-40 60-5t60-10 30 5" stroke="#5aa8ff" stroke-width="4" fill="none"/><circle cx="210" cy="280" r="40" fill="#22262e" stroke="#0b0d11" stroke-width="5"/>',
+  master:'<rect x="120" y="150" width="190" height="120" rx="10" fill="#1a1222" stroke="#0a0710" stroke-width="5"/><circle cx="215" cy="210" r="44" fill="#111"/><circle cx="215" cy="210" r="40" fill="none" stroke="#2a2a2a" stroke-width="3"/><circle cx="215" cy="210" r="13" fill="#ff2a1f"/><rect x="40" y="90" width="50" height="74" rx="8" fill="#111"/><rect x="340" y="90" width="50" height="74" rx="8" fill="#111"/>',
+  disquaire:'<g id="xpBac"><rect x="50" y="120" width="300" height="70" rx="8" fill="url(#xpBois)" stroke="#2c1a0c" stroke-width="4"/><g fill="#0f0f10"><rect x="66" y="130" width="10" height="50"/><rect x="84" y="130" width="10" height="50"/><rect x="102" y="130" width="10" height="50" fill="#ff2a1f"/><rect x="120" y="130" width="10" height="50"/><rect x="138" y="130" width="10" height="50" fill="#6fe3bd"/><rect x="156" y="130" width="10" height="50"/><rect x="174" y="130" width="10" height="50"/><rect x="192" y="130" width="10" height="50" fill="#ffcf5a"/><rect x="210" y="130" width="10" height="50"/><rect x="228" y="130" width="10" height="50"/><rect x="246" y="130" width="10" height="50"/><rect x="264" y="130" width="10" height="50"/></g></g><use href="#xpBac" y="110"/><circle cx="300" cy="350" r="26" fill="#111"/><circle cx="300" cy="350" r="8" fill="#ff2a1f"/>',
+  hall:'<rect x="140" y="300" width="180" height="80" rx="12" fill="#2a1a10" stroke="#120b06" stroke-width="5"/><circle cx="230" cy="330" r="12" fill="url(#xpMetal)"/><rect x="40" y="110" width="70" height="150" rx="18" fill="#7a1510"/><rect x="330" y="110" width="70" height="150" rx="18" fill="#7a1510"/><circle cx="220" cy="180" r="42" fill="url(#xpBois)"/>',
+  projection:'<rect x="40" y="70" width="340" height="16" rx="4" fill="#f5e9d6"/><g fill="#5a1530"><rect x="60" y="160" width="300" height="44" rx="10"/><rect x="60" y="230" width="300" height="44" rx="10"/><rect x="60" y="300" width="300" height="44" rx="10"/></g><path d="M210 360L120 86h180z" fill="#fff" opacity=".07"/>',
+  biblio:'<g fill="url(#xpBois)" stroke="#2c1a0c" stroke-width="4"><rect x="30" y="70" width="40" height="300"/><rect x="350" y="70" width="40" height="300"/></g><g fill="#c9a26b"><rect x="34" y="80" width="32" height="18"/><rect x="34" y="110" width="32" height="18" fill="#7a1510"/><rect x="34" y="140" width="32" height="18" fill="#17406e"/><rect x="354" y="90" width="32" height="18" fill="#1f5a4a"/><rect x="354" y="130" width="32" height="18"/></g><rect x="150" y="190" width="130" height="80" rx="10" fill="url(#xpBois)"/><rect x="170" y="205" width="60" height="44" fill="#f5e9d6"/>',
+  cuisine:'<rect x="40" y="60" width="90" height="170" rx="10" fill="#e6ecf2" stroke="#8a94a0" stroke-width="4"/><rect x="110" y="110" width="8" height="50" rx="3" fill="#8a94a0"/><rect x="160" y="60" width="230" height="70" rx="6" fill="#3a3f46"/><circle cx="210" cy="95" r="18" fill="#1b1f24"/><circle cx="270" cy="95" r="18" fill="#1b1f24"/><rect x="170" y="230" width="150" height="90" rx="10" fill="url(#xpBois)"/>',
+  wc:'<ellipse cx="320" cy="250" rx="46" ry="60" fill="#f2f6f8" stroke="#9aa6ad" stroke-width="4"/><rect x="290" y="300" width="60" height="60" rx="10" fill="#f2f6f8" stroke="#9aa6ad" stroke-width="4"/><rect x="60" y="80" width="140" height="22" rx="6" fill="#cfe7f2"/><rect x="60" y="120" width="140" height="70" rx="10" fill="#f2f6f8" stroke="#9aa6ad" stroke-width="4"/>',
+  technique:'<g fill="#26282d" stroke="#0f1012" stroke-width="4"><rect x="40" y="80" width="90" height="250" rx="6"/><rect x="150" y="80" width="90" height="250" rx="6"/></g><g fill="#6fe3bd"><circle cx="60" cy="100" r="4"/><circle cx="170" cy="100" r="4"/><circle cx="60" cy="130" r="4" fill="#ffcf5a"/></g><path d="M260 330q60-80 120-20" stroke="#ffcf5a" stroke-width="5" fill="none"/>',
+  sport:'<rect x="60" y="200" width="300" height="14" rx="7" fill="url(#xpMetal)"/><rect x="70" y="170" width="26" height="74" rx="6" fill="#1b1b1e"/><rect x="324" y="170" width="26" height="74" rx="6" fill="#1b1b1e"/><rect x="150" y="280" width="120" height="40" rx="12" fill="#7a1510"/><rect x="30" y="100" width="360" height="12" rx="4" fill="#cfe7f2" opacity=".6"/><circle cx="360" cy="330" r="26" fill="#ff8a3d"/>',
+  libre:'<rect x="60" y="90" width="300" height="240" rx="16" fill="none" stroke="#555" stroke-width="4" stroke-dasharray="14 10"/>'
+};
+const FLOORS='<pattern id="xp-beton" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#2a2628"/><circle cx="8" cy="12" r="1.5" fill="#3a3436"/></pattern><pattern id="xp-mousse" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#3a0c09"/><path d="M0 0L20 20L0 40ZM40 0L20 20L40 40Z" fill="#4a110d"/></pattern><pattern id="xp-parquet" width="120" height="30" patternUnits="userSpaceOnUse"><rect width="120" height="30" fill="#5a3d26"/><rect width="120" height="1.5" fill="#3e2a1a"/><rect x="58" width="1.5" height="30" fill="#3e2a1a"/></pattern><pattern id="xp-moquette" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#132a45"/><circle cx="4" cy="4" r="1.2" fill="#18355a"/><circle cx="12" cy="12" r="1.2" fill="#18355a"/></pattern><pattern id="xp-dalles" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#123228"/><rect width="30" height="30" fill="#163a2f"/><rect x="30" y="30" width="30" height="30" fill="#163a2f"/></pattern><pattern id="xp-velours" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#2a1840"/><path d="M0 20L20 0" stroke="#331d4d" stroke-width="3"/></pattern><pattern id="xp-carreaux" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#c9d6dc"/><rect width="25" height="25" fill="#e8eef1"/><rect x="25" y="25" width="25" height="25" fill="#e8eef1"/></pattern><linearGradient id="xpMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9dde4"/><stop offset="1" stop-color="#6b7280"/></linearGradient><linearGradient id="xpBois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a34"/><stop offset="1" stop-color="#5a3a20"/></linearGradient>';
+const LINES={dodge:['Raté !','Trop lent 😏','Hop, esquivé','Même pas mal','T’as cru ?','Je suis un micro, pas un punching-ball'],angry:['Arrête, j’ai un son à finir !','Oh ! Respecte le matériel','Encore une et je boude'],boude:'Je boude. Reviens dans 10 secondes.',dort:'Zzz… (touche-moi pour me réveiller)',wake:'Hein ? J’dormais pas !'};
+
+const XelPlan={ROOMS,mount};
+window.XelPlan=XelPlan;
+
+function el(t,a,html){ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(html!=null) e.innerHTML=html; return e; }
+function load(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)); return v||d; }catch(e){ return d; } }
+function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+function mount(host,opt){
+  opt=opt||{};
+  const img=opt.img||(n=>'x-'+n+'.webp');
+  const say=opt.say||(()=>{});
+  let layout=load('xp-layout',null);
+  if(!layout||!layout[0]||!layout[1]||[...layout[0],...layout[1]].sort().join()!==[...DEF_LAYOUT[0],...DEF_LAYOUT[1]].sort().join()) layout=JSON.parse(JSON.stringify(DEF_LAYOUT));
+  let floor=0, vb=[0,0,1000,1460], busy=false, inRoom=null, deco=false, pick=null;
+  const svg=el('svg',{viewBox:vb.join(' '),preserveAspectRatio:'xMidYMid meet',class:'xp-svg','aria-label':'Plan du studio vu du dessus'});
+  svg.appendChild(el('defs',{},FLOORS));
+  const ground=el('rect',{width:1000,height:1460,fill:'url(#xp-beton)'}); svg.appendChild(ground);
+  const gRooms=el('g',{}); svg.appendChild(gRooms);
+  const gElev=el('g',{class:'xp-elev'},'<rect x="440" y="1385" width="120" height="66" rx="10" fill="#1b1d22" stroke="#0d0b0c" stroke-width="8"/><path d="M500 1392v52" stroke="#55606d" stroke-width="3"/><text x="500" y="1432" text-anchor="middle" class="xp-sub" style="font-size:22px">ASCENSEUR</text>');
+  svg.appendChild(gElev);
+  const shadow=el('ellipse',{rx:38,ry:11,fill:'#000',opacity:.45}); svg.appendChild(shadow);
+  const xel=el('image',{width:96,height:130,x:-48,y:-126,href:img('salue'),class:'xp-xel'}); svg.appendChild(xel);
+  host.appendChild(svg);
+
+  function slotOf(id){ const i=layout[floor].indexOf(id); return i<0?null:SLOTS[i]; }
+  function nodes(i){ const [x,y]=SLOTS[i], left=x<500; return {c:[x+210,y+250],d:[left?460:540,y+200],p:[CX,y+200]}; }
+  function draw(){
+    gRooms.innerHTML='';
+    layout[floor].forEach((id,i)=>{
+      const [x,y]=SLOTS[i], r=ROOMS[id], left=x<500;
+      const g=el('g',{class:'xp-room'+(deco?' xp-deco':'')+(pick===i?' xp-pick':''),transform:`translate(${x} ${y})`,'data-i':i,'data-r':id,role:'button',tabindex:0,'aria-label':r.n});
+      g.innerHTML=`<rect width="${W}" height="${H}" fill="url(#xp-${r.f})"/><ellipse class="xp-glow" cx="210" cy="200" rx="205" ry="195" fill="${r.l}" opacity=".16"/>${FURN[id]}`+
+        `<text x="22" y="48" class="xp-lbl">${r.n}</text><text x="22" y="80" class="xp-sub">${r.s}</text>`+
+        `<path d="${left?`M420 250V400H0V0H420V150`:`M0 150V0H420V400H0V250`}" fill="none" stroke="#0d0b0c" stroke-width="16" stroke-linejoin="round"/>`+
+        `<path d="${left?'M420 150A100 100 0 0 1 320 250':'M0 150A100 100 0 0 0 100 250'}" fill="none" stroke="#6b5a4a" stroke-width="3" stroke-dasharray="6 6"/>`;
+      gRooms.appendChild(g);
+    });
+  }
+  /* ---------- le Xel : position, pose, petite vie ---------- */
+  let pos=[CX,760], pose='salue', walking=false, hop=0, t0=performance.now(), lastTouch=Date.now(), taps=[], sulk=0, asleep=false, face=1;
+  function setPose(p){ if(p!==pose){ pose=p; xel.setAttribute('href',img(p)); } }
+  function frame(n){
+    const t=(n-t0)/1000, bob=walking?Math.abs(Math.sin(t*10))*10:Math.sin(t*2.2)*3, sq=walking?1+Math.sin(t*20)*.04:1+Math.sin(t*2.2)*.015;
+    xel.setAttribute('transform',`translate(${pos[0]} ${pos[1]-bob-hop}) scale(${face*(2-sq)} ${sq})`);
+    shadow.setAttribute('cx',pos[0]); shadow.setAttribute('cy',pos[1]+2); shadow.setAttribute('rx',38-(bob+hop)/4);
+    if(!asleep && !walking && !busy && Date.now()-lastTouch>25000){ asleep=true; setPose('dort'); say(LINES.dort); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  function tween(ms,f){ return new Promise(ok=>{ const s=performance.now(); const st=n=>{ const k=Math.min(1,(n-s)/ms); f(ease(k)); k<1?requestAnimationFrame(st):ok(); }; requestAnimationFrame(st); }); }
+  async function walk(pts){
+    walking=true; if(pose==='dort'||pose==='salue') setPose('content');
+    for(const p of pts){ const a=pos.slice(), d=Math.hypot(p[0]-a[0],p[1]-a[1]); if(d<2) continue; face=p[0]<a[0]?-1:1;
+      await tween(Math.max(120,d/0.75),k=>{ pos=[a[0]+(p[0]-a[0])*k,a[1]+(p[1]-a[1])*k]; }); }
+    walking=false; face=1;
+  }
+  function here(){ /* index de la pièce où est le Xel, ou -1 s'il est dans le couloir */
+    return SLOTS.findIndex(([x,y])=>pos[0]>x&&pos[0]<x+W&&pos[1]>y&&pos[1]<y+H);
+  }
+  function routeTo(i){ /* par la porte, le couloir, la porte */
+    const pts=[], h=here();
+    if(h>=0){ const a=nodes(h); if(h===i) return [a.c]; pts.push(a.d,a.p); } else pts.push([CX,pos[1]]);
+    const b=nodes(i); pts.push(b.p,b.d,b.c); return pts;
+  }
+  function wakeUp(){ if(asleep){ asleep=false; setPose('salue'); say(LINES.wake); } lastTouch=Date.now(); }
+  /* ---------- toucher le Xel : il esquive ---------- */
+  xel.addEventListener('pointerdown',async e=>{
+    e.stopPropagation(); if(walking||busy) return;
+    if(asleep){ wakeUp(); return; }
+    lastTouch=Date.now();
+    if(Date.now()<sulk) return;
+    const now=Date.now(); taps=taps.filter(t=>now-t<6000); taps.push(now);
+    if(taps.length>=7){ sulk=now+10000; taps=[]; setPose('dort'); say(LINES.boude); setTimeout(()=>{ if(pose==='dort'&&!asleep){ setPose('salue'); say('Bon… ça va pour cette fois.'); } },10000); return; }
+    const h=here(); let lo,hi;
+    if(h>=0){ lo=SLOTS[h][0]+60; hi=SLOTS[h][0]+W-60; } else { lo=CX-20; hi=CX+20; }
+    const dir=Math.random()<.5?-1:1; let nx=pos[0]+dir*(70+Math.random()*50); if(nx<lo||nx>hi) nx=pos[0]-dir*(70+Math.random()*50); nx=Math.max(lo,Math.min(hi,nx));
+    let ny=pos[1]; if(h<0){ ny=Math.max(80,Math.min(1360,pos[1]+(Math.random()<.5?-1:1)*90)); }
+    setPose('jumpB'); const a=pos.slice(); face=nx<a[0]?-1:1;
+    await tween(320,k=>{ pos=[a[0]+(nx-a[0])*k,a[1]+(ny-a[1])*k]; hop=Math.sin(k*Math.PI)*70; });
+    hop=0; setPose('landB'); face=1;
+    say(taps.length>=4?LINES.angry[taps.length%3]:LINES.dodge[Math.floor(Math.random()*LINES.dodge.length)]);
+    setTimeout(()=>{ if(pose==='landB') setPose(taps.length>=4?'stresse':'wink'); setTimeout(()=>{ if(pose==='wink'||pose==='stresse') setPose('salue'); },1400); },220);
+  });
+  /* ---------- entrer dans une pièce : il marche, la caméra plonge ---------- */
+  async function zoom(b,ms){ const a=vb.slice(); await tween(ms,k=>{ vb=a.map((v,j)=>v+(b[j]-v)*k); svg.setAttribute('viewBox',vb.join(' ')); }); }
+  async function enter(id){
+    if(busy||deco) return; wakeUp();
+    const i=layout[floor].indexOf(id); if(i<0||id==='libre'){ if(id==='libre') say('Pièce libre : passe en mode déco pour y ranger une pièce.'); return; }
+    busy=true; say(opt.lines?.[id]||ROOMS[id].n+', on y va.');
+    await walk(routeTo(i));
+    setPose(id==='cabine'?'enregistre':id==='bureau'?'reflechit':id==='hall'?'danse':'content');
+    const [x,y]=SLOTS[i]; await zoom([x-8,y-8,W+16,H+16],700);
+    inRoom=id; busy=false; opt.onRoom&&opt.onRoom(id);
+  }
+  async function back(){ if(!inRoom) return; busy=true; await zoom([0,0,1000,1460],550); inRoom=null; busy=false; setPose('salue'); }
+  async function switchFloor(){
+    if(busy||inRoom) return; wakeUp(); busy=true;
+    const h=here(); const pts=h>=0?[nodes(h).d,nodes(h).p]:[]; pts.push([CX,1370],ELEV);
+    await walk(pts); svg.classList.add('xp-fade');
+    await tween(260,()=>{}); floor=1-floor; pick=null; draw(); svg.classList.remove('xp-fade');
+    say(floor?'Premier étage : la vie du studio.':'Rez-de-chaussée : la création.');
+    await walk([[CX,1370],[CX,760]]); busy=false; opt.onFloor&&opt.onFloor(floor);
+  }
+  /* ---------- mode déco : on échange deux pièces, ou on envoie à l'autre étage ---------- */
+  function setDeco(on){ deco=on; pick=null; draw(); say(on?'Mode déco : touche une pièce, puis l’endroit où la mettre.':'Déco rangée. Ça te va comme ça ?'); }
+  function toOtherFloor(){
+    if(pick==null) return say('Touche d’abord la pièce à déménager.');
+    const o=1-floor, id=layout[floor][pick], other=layout[o][pick];
+    layout[o][pick]=id; layout[floor][pick]=other; pick=null; save('xp-layout',layout); draw(); say(ROOMS[id].n+' passe à l’autre étage, '+ROOMS[other].n+' prend sa place.');
+  }
+  svg.addEventListener('click',e=>{
+    const g=e.target.closest('.xp-room'); if(!g) return;
+    const i=+g.dataset.i;
+    if(!deco){ enter(g.dataset.r); return; }
+    if(pick==null){ pick=i; draw(); return; }
+    if(pick!==i){ const L=layout[floor]; [L[pick],L[i]]=[L[i],L[pick]]; save('xp-layout',layout); }
+    pick=null; draw();
+  });
+  svg.addEventListener('keydown',e=>{ const g=e.target.closest&&e.target.closest('.xp-room'); if(g&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); g.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
+  draw();
+  async function go(id){ if(busy||deco) return; const f=layout[0].includes(id)?0:layout[1].includes(id)?1:-1; if(f<0) return; if(inRoom) await back(); if(f!==floor) await switchFloor(); await enter(id); }
+  return { enter, go, back, switchFloor, setDeco, toOtherFloor, get floor(){ return floor; }, get deco(){ return deco; }, get inRoom(){ return inRoom; }, reset(){ layout=JSON.parse(JSON.stringify(DEF_LAYOUT)); save('xp-layout',layout); draw(); }, wake: wakeUp };
+}
+})() ;
+
+/* ---- 2.11.0 : la colle entre le plan et l'appli. Chaque pièce ouvre le vrai écran, avec tous ses outils. Rien ne touche au son. ---- */
+(function(){
+  const ov=document.createElement('div'); ov.id='xplan'; ov.hidden=true; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Plan du studio');
+  ov.innerHTML='<div class="xpl-top"><div class="xpl-say" id="xplSay" aria-live="polite">Yo ! Touche une pièce, j’y vais à pied.</div><button class="sbtn" id="xplClose" aria-label="Fermer le plan">✕</button></div><div class="xpl-stage" id="xplStage"></div><div class="xpl-bar"><button class="sbtn" id="xplFloor">Étage ↑</button><button class="sbtn" id="xplDeco">Mode déco</button><button class="sbtn" id="xplMove" hidden>Envoyer à l’autre étage</button><button class="sbtn" id="xplReset" hidden>Plan d’origine</button></div>';
+  document.body.appendChild(ov);
+  const q=s=>ov.querySelector(s); let P=null;
+  const LINES={cabine:'On file en cabine, écouteurs sur les oreilles 🎧',bureau:'Au bureau, le carnet t’attend.',regie:'En régie : tous les effets sont là.',master:'Dernière touche avant de sortir le son.',disquaire:'Chez le disquaire : ton instru.',sport:'Salle de sport ! Je te montre tout.',hall:'Le hall… la commu arrive bientôt.',projection:'Salle de projection : ton Reel.',biblio:'La bibliothèque : tes projets.',cuisine:'La cuisine : tes sons au frais.',wc:'Les toilettes… je me recoiffe.',technique:'Local technique : ton écoute et les réglages.'};
+  const navGo=v=>{ const b=document.querySelector('.nav [data-view="'+v+'"]'); if(b) b.click(); };
+  function onRoom(id){
+    const r=XelPlan.ROOMS[id];
+    setTimeout(()=>{
+      if(id==='hall'){ toast('Le Hall et la commu arrivent bientôt 🎤'); P.back(); return; }
+      if(id==='wc'){ toast('Le Xel se recoiffe… et la corbeille est déjà vide 🚽'); P.back(); return; }
+      ov.hidden=true; P.back();
+      if(id==='technique'){ const b=document.getElementById('bSet'); if(b) b.click(); return; }
+      if(id==='sport'){ navGo('vPistes'); try{ startTour(true); }catch(e){} return; }
+      navGo(r.view);
+      if(id==='disquaire') toast('Ton instru : touche 📂 sur la piste Instru');
+      if(id==='cuisine') setTimeout(()=>document.querySelector('#vPartager [data-bk=save]')?.scrollIntoView({block:'center'}),120);
+      if(id==='projection') setTimeout(()=>document.getElementById('bVideo')?.scrollIntoView({block:'center'}),120);
+    },250);
+  }
+  function ensure(){ if(P) return; P=XelPlan.mount(q('#xplStage'),{img:n=>(window.XEL_POSES&&window.XEL_POSES[n])||'',say:t=>{ q('#xplSay').textContent=t; },lines:LINES,onRoom,onFloor:f=>{ q('#xplFloor').textContent=f?'RDC ↓':'Étage ↑'; }}); }
+  window.openPlan=function(){ ensure(); ov.hidden=false; P.wake(); };
+  q('#xplClose').onclick=()=>{ ov.hidden=true; };
+  q('#xplFloor').onclick=()=>P.switchFloor();
+  q('#xplDeco').onclick=()=>{ const on=!P.deco; P.setDeco(on); q('#xplDeco').classList.toggle('on',on); q('#xplDeco').textContent=on?'Terminé':'Mode déco'; q('#xplMove').hidden=q('#xplReset').hidden=!on; };
+  q('#xplMove').onclick=()=>P.toOtherFloor();
+  q('#xplReset').onclick=()=>{ P.reset(); q('#xplSay').textContent='Plan d’origine remis.'; };
+  const nb=document.querySelector('.nav [data-plan]');
+  if(nb) nb.addEventListener('click',e=>{ e.stopImmediatePropagation(); e.preventDefault(); window.openPlan(); },true);
+  /* le plan accueille au démarrage (pas pendant les tests automatiques, comme l'intro) */
+  let auto=true; try{ auto=!navigator.webdriver; }catch(e){}
+  if(auto) setTimeout(()=>{ try{ window.openPlan(); }catch(e){} },400);
+})() ;
 </script>
 </body>
 </html>
