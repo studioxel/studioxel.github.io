@@ -926,7 +926,7 @@ body{background:#121214}
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.10.6 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.10.7 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -1403,7 +1403,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.10.6';
+const APP_PUB = '2.10.7';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -2532,9 +2532,14 @@ function releaseMic(force){
 }
 /* 2.10.6 : on n'enregistre qu'avec des écouteurs. Haut-parleur (choisi) ou CarPlay (détecté) : la prise est bloquée, l'écoute reste permise */
 function recBlock(){
-  if(/carplay/i.test(S.routeInfo?.name || '')) return 'car';
+  /* ce que le téléphone détecte vraiment, même si un autre matériel a été choisi au début de la séance */
+  const d = S.routeDetected || S.routeInfo || { kind: 'tel' };
+  if(/carplay/i.test(d.name || '') || /carplay/i.test(S.routeInfo?.name || '')) return 'car';
   if(S.outMode === 'hp') return 'hp';
   if(S.outMode === 'car') return 'car';
+  if(S.earForce || /fake default audio/i.test(S.defLabel || S.micLabel || '')) return null; /* fake : micro de test du navigateur */
+  if(d.kind === 'bt') return 'car';
+  if(d.kind === 'tel') return 'hp';
   return null;
 }
 function recBlockAsk(kind){
@@ -2543,12 +2548,13 @@ function recBlockAsk(kind){
   w.innerHTML = `<div class="wpanel"><h2>🎧 Mets tes écouteurs d'abord</h2><p>${kind === 'car'
     ? 'Ton tél est branché sur la voiture : le micro de la voiture enregistre en qualité appel, et l\'instru sort des haut-parleurs. Le son serait forcément mauvais.<br><br>Débranche le tél de la voiture, mets tes écouteurs, et on y va.'
     : 'Là, l\'instru sort du haut-parleur : le micro l\'entend autant que ta voix, et le son serait forcément mauvais.<br><br>Branche des écouteurs filaires ou connecte tes AirPods, et on y va.'} En attendant, tu peux écrire tes textes ou retoucher ton mix.</p>
-    ${kind === 'hp' ? '<button class="wbig" data-c="ear">J\'ai mis mes écouteurs</button>' : ''}<button class="${kind === 'hp' ? 'wlink' : 'wbig'}" data-c="ok">Compris</button></div>`;
+    ${kind === 'hp' ? '<button class="wbig" data-c="ear">J\'ai mis mes écouteurs</button><button class="wlink" data-c="force">Mes écouteurs sont branchés mais pas reconnus</button>' : ''}<button class="${kind === 'hp' ? 'wlink' : 'wbig'}" data-c="ok">Compris</button></div>`;
   w.addEventListener('click', async e => {
     const c = e.target.closest('[data-c]')?.dataset.c; if(!c) return;
     w.remove();
-    if(c === 'ear'){ const g = await gearAsk(); track('materiel-' + g.e + '-' + g.v); S.outMode = g.e; await detectHeadset('force');
-      toast(g.none ? 'Sans écouteurs, pas d\'enregistrement : tu peux écrire, écouter et mixer.' : 'C\'est bon 🎧 Touche REC.'); }
+    if(c === 'ear'){ S.outMode = 'auto'; try{ await probeDefault(); }catch(e){} await detectHeadset('force');
+      toast(recBlock() ? 'Je ne vois pas encore tes écouteurs. Vérifie qu\'ils sont bien branchés ou connectés, puis retouche REC.' : 'C\'est bon 🎧 Touche REC.'); }
+    if(c === 'force'){ S.earForce = true; track('ecouteurs-forces'); toast('OK, je te fais confiance 🎧 Touche REC.'); }
   });
   document.body.appendChild(w);
 }
