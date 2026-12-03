@@ -933,7 +933,7 @@ body{background:#121214}
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.16.0 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.17.0 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -1425,7 +1425,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.16.0';
+const APP_PUB = '2.17.0';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -9763,6 +9763,7 @@ const TOUR = [
   { sel: ['#plusBtn'], t: 'Le bouton +', b: 'Ajoute une piste, pose un repère (couplet, refrain), lance une boucle pour refaire juste une phrase, et retrouve toutes tes sessions. Tout se sauvegarde tout seul.' },
   { sel: ['.nav [data-plan]'], t: 'Le plan du studio 🏠', b: 'Ton studio vu du dessus, sur deux étages. Touche une pièce : je marche jusque-là par les couloirs et on rentre dedans. Chaque pièce ouvre le vrai écran avec tous ses outils. « Mode déco » pour ranger les pièces comme tu veux. Et essaie de me taper, pour voir.' },
   { t: 'La Cabine 🎙️', b: 'Dans la Cabine : le micro enregistre, la lampe ON AIR s’allume, le casque c’est ton retour, les cassettes tes anciennes prises. En dessous, le magnéto : compteur, ⏮ ▶ ■ ⟳ ↶, et tes bandes (R pour armer, M, S, volume, pan, couleur, import). Le Tiroir range tout le reste : boucle, repères, zoom, tailles, sessions, aide.' },
+  { t: 'Le Bureau ✍️', b: 'Dans le Bureau : le dictionnaire (rimes), le dictaphone (dicter), le métronome (caler sur le tempo), la lampe (plein écran). Dessous, ton carnet : les intercalaires de couleur ajoutent une section, les outils sont rangés autour. « 🎤 Prompteur » pour le texte qui défile. Tout le reste (calage, vitesse, rythmique) est dans Outils.' },
   { t: 'La Régie 🎛️', b: 'Dans la Régie, ta console : une tranche par piste. Glisse le fader pour le volume, tourne le bouton (glisse à gauche ou à droite) pour le pan, M pour couper, S pour écouter seule, touche le nom pour choisir la piste. Juste en dessous, le rack d’effets de la piste choisie : touche un module pour le régler, son interrupteur pour l’allumer. Puis l’onde, pour travailler un bout précis. Avant / après et Rééquilibrer sont sur la console, le reste dans Outils.' },
   { t: 'Les pièces du studio 🏠', b: 'Depuis le plan, chaque pièce s’ouvre en grand : en haut la pièce (ses objets sont des raccourcis : le micro enregistre, le casque allume ton retour, le frigo sauvegarde…), en dessous le vrai écran avec tous ses outils et tous ses effets. « ‹ Plan » pour ressortir, ▴ pour replier la pièce.' },
   { sel: ['#cabSc'], t: 'La cabine 🎙️', b: 'En haut de Pistes, ta cabine : touche le micro pour enregistrer (maintiens-le pour le plan du studio), le casque pour ton retour, le pupitre pour ton texte, les cassettes pour retrouver une ancienne prise. La lampe ON AIR s’allume pendant la prise. ▾ pour la replier.' },
@@ -11491,6 +11492,29 @@ body.xr-regie .mxsheet{background:linear-gradient(180deg,#172a42,#0b1626)!import
 #xroom .xr-wip{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;background:repeating-linear-gradient(-45deg,#ffcf1a 0 14px,#111 14px 28px);color:#111;border-radius:10px;padding:4px;font:900 12px var(--body);text-align:center}
 #xroom .xr-wip::first-line{background:#ffcf1a}
 </style>
+<style id="xburcss">
+/* 2.17.0 : le vrai Bureau. Le carnet (page crème, marge rouge, encre), les intercalaires de sections, le pot à crayons des outils, le prompteur en écran noir. */
+#xroom.r-bureau .xr-top .xr-k,#xroom.r-bureau .xr-clock{display:none}
+#xroom.r-bureau #xrDeck{display:flex}
+#xroom.r-bureau #vTexte>.cardhead,#xroom.r-bureau #txPlayer{display:none!important}
+#xroom.r-bureau #vTexte{background:transparent;border:0;box-shadow:none;padding:0}
+#xroom.r-bureau .secbar{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0 6px;background:none;border:0}
+#xroom.r-bureau .secbar .note{display:none}
+#xroom.r-bureau .secbar .sbtn{border-radius:10px 10px 0 0!important;border:0!important;min-height:34px;padding:0 10px;color:#121214!important;font-weight:800;box-shadow:none!important}
+#xroom.r-bureau .secbar .sbtn:nth-of-type(6n+1){background:#f2c96b!important}#xroom.r-bureau .secbar .sbtn:nth-of-type(6n+2){background:#f5e9d6!important}#xroom.r-bureau .secbar .sbtn:nth-of-type(6n+3){background:#ffb4ad!important}#xroom.r-bureau .secbar .sbtn:nth-of-type(6n+4){background:#c9e6ff!important}#xroom.r-bureau .secbar .sbtn:nth-of-type(6n+5){background:#d9d2ff!important}#xroom.r-bureau .secbar .sbtn:nth-of-type(6n){background:#c8f0d8!important}
+#xroom.r-bureau #viewW .cm-editor,#xroom.r-bureau #viewW textarea#lyrics{background:#f5e9d6!important;color:#1a1410!important;border-radius:4px 4px 12px 12px;box-shadow:inset 34px 0 0 -32px #e0574e,0 8px 20px rgba(0,0,0,.5)}
+#xroom.r-bureau #viewW .cm-editor .cm-content{caret-color:#121214;color:#1a1410}
+#xroom.r-bureau #viewW .cm-editor .cm-gutters{background:#efe1c8!important;color:#8a7a5c!important;border-right:2px solid #e0574e!important}
+#xroom.r-bureau #viewW .cm-editor .cm-activeLine{background:rgba(255,207,90,.25)!important}
+#xroom.r-bureau .lstat{color:#c9b99c}
+#xroom.r-bureau .txtop,#xroom.r-bureau .txtools,#xroom.r-bureau .dictbar{background:linear-gradient(180deg,#3a2614,#24170c);border-radius:12px;padding:6px;border:1px solid #5a4a30}
+#xroom.r-bureau .txtop .sbtn,#xroom.r-bureau .txtools .sbtn,#xroom.r-bureau .dictbar .sbtn{background:#f5e9d6!important;color:#121214!important;border:0!important;border-radius:9px;font-weight:700;box-shadow:0 3px 0 #a8987a!important}
+#xroom.r-bureau #viewP .prompt{background:#07090b!important;color:#fff4d8;border-radius:14px;box-shadow:inset 0 0 0 3px #1d2228,0 8px 20px rgba(0,0,0,.6)}
+#xroom.r-bureau #viewP .ipan,#xroom.r-bureau #viewP .tstart,#xroom.r-bureau #viewP .pbar{background:linear-gradient(180deg,#1a1410,#100b07);border-radius:12px;border:1px solid #3a2a1a}
+@keyframes xraig{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
+#xroom.r-bureau #xrAig{transform-origin:212px 142px;animation:xraig 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#xroom.r-bureau #xrAig{animation:none}}
+</style>
 <style id="xplancss">
 /* 2.11.0 : le plan du studio vu du dessus */
 #xplan{position:fixed;inset:0;z-index:28;background:#0b0809;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));-webkit-user-select:none;user-select:none}
@@ -11512,7 +11536,7 @@ body.xr-regie .mxsheet{background:linear-gradient(180deg,#172a42,#0b1626)!import
 </style>
 <script id="xplanjs">
 /* pièces refaites : la pancarte EN TRAVAUX s'enlève au fur et à mesure */
-window.XP_DONE=['cabine','regie'];
+window.XP_DONE=['cabine','regie','bureau'];
 /* ===== XelPlan : le studio vu du dessus, deux étages, le Xel qui circule par les couloirs (StudioXel 2.11.0) =====
    Uniquement de la navigation et de l'apparence : aucun réglage du son. */
 (function(){
@@ -11757,12 +11781,15 @@ function mount(host,opt){
         +H('pupitre','Le pupitre : ton texte',`<rect x="270" y="150" width="84" height="56" rx="4" fill="#f5e9d6" stroke="#5a4a30" stroke-width="3" transform="rotate(-4 312 178)"/><rect x="308" y="206" width="8" height="40" fill="#3a3a3a"/>${T(312,262,'Texte')}`)
         +H('k7','Les cassettes : anciennes prises',`<rect x="306" y="100" width="88" height="7" fill="#3e2a1a"/><rect x="310" y="80" width="80" height="18" rx="3" fill="#2b2b30" stroke="#111" stroke-width="2"/><rect x="314" y="60" width="80" height="18" rx="3" fill="#f5e9d6" stroke="#ff2a1f" stroke-width="2"/>${T(350,122,'Prises')}`),
       act:{micro:click('#bRec'),casque:click('#bMon'),pupitre:()=>window.openRoom('bureau'),k7:click('[data-rescue]'),air:()=>{}},after:()=>{ const fs=g('xrFold'); if(fs) fs.hidden=false; }},
-    bureau:{view:'vTexte',bg:'#3a2614',say:'Ton carnet. Le dictionnaire, le dictaphone et le métronome se touchent.',
-      svg:`<rect y="150" width="400" height="150" fill="#5a3a20"/><rect x="40" y="80" width="320" height="140" rx="8" fill="#7a5030" stroke="#2c1a0c" stroke-width="5"/>`+H('dico','Rimes',`<rect x="60" y="110" width="70" height="56" rx="4" fill="#7a1510"/><text x="95" y="142" text-anchor="middle" font-size="12" font-weight="800" fill="#f5e9d6">RIMES</text>`)
-        +H('dicta','Dicter mon texte',`<rect x="150" y="120" width="34" height="56" rx="8" fill="#26282d"/><circle cx="167" cy="136" r="8" fill="#ff2a1f"/>${T(167,196,'Dicter')}`)
-        +H('metro','Caler sur le tempo',`<path d="M220 176 L240 110 L260 176 Z" fill="#c9a26b" stroke="#2c1a0c" stroke-width="3"/>${T(240,196,'Tempo')}`)
-        +H('lampe','Prompteur',`<circle cx="320" cy="110" r="22" fill="#ffe2a0"/><rect x="316" y="130" width="8" height="44" fill="#3a3a3a"/>${T(320,196,'Prompteur')}`),
-      act:{dico:click(()=>[...document.querySelectorAll('#vTexte button')].find(b=>/Rimes/.test(b.textContent))),dicta:click(()=>[...document.querySelectorAll('#vTexte button')].find(b=>/Dicter/.test(b.textContent))),metro:click(()=>[...document.querySelectorAll('#vTexte button')].find(b=>/Caler sur le tempo/.test(b.textContent))),lampe:click('#tabP')}},
+    bureau:{view:'vTexte',bg:'#2a1a0c',say:'Le dictionnaire pour les rimes, le dictaphone pour dicter, le métronome pour caler, la lampe pour le plein écran. Ton carnet est juste en dessous.',
+      svg:`<rect y="150" width="400" height="150" fill="#4a3018"/><rect x="20" y="60" width="360" height="160" rx="10" fill="url(#xrWood)" stroke="#2c1a0c" stroke-width="5"/>`
+        +H('dico','Rimes : le dictionnaire',`<rect x="36" y="86" width="74" height="60" rx="4" fill="#7a1510" stroke="#3a0805" stroke-width="3"/><rect x="40" y="90" width="66" height="8" fill="#a8261c"/><text x="73" y="124" text-anchor="middle" font-size="12" font-weight="900" fill="#f5e9d6">RIMES</text>`)
+        +H('dicta','Dicter mon texte : le dictaphone',`<rect x="128" y="88" width="36" height="62" rx="9" fill="#26282d" stroke="#0f1012" stroke-width="3"/><circle cx="146" cy="104" r="9" fill="#ff2a1f" id="xrDictLed"/><rect x="136" y="120" width="20" height="20" rx="3" fill="#3a3d44"/>${T(146,166,'Dicter')}`)
+        +H('metro','Caler sur le tempo : le métronome',`<path d="M190 150 L212 84 L234 150 Z" fill="#c9a26b" stroke="#2c1a0c" stroke-width="3"/><line id="xrAig" x1="212" y1="142" x2="212" y2="96" stroke="#1a1a1a" stroke-width="3"/>${T(212,166,'Tempo')}`)
+        +H('lampe','Plein écran : la lampe',`<circle cx="300" cy="92" r="24" fill="#ffe2a0"/><circle cx="300" cy="92" r="11" fill="#fff6d8"/><rect x="296" y="114" width="8" height="40" fill="#3a3a3a"/><rect x="282" y="150" width="36" height="6" rx="3" fill="#2a2a2a"/>${T(300,172,'Plein écran')}`)
+        +H('carnet','Le carnet : écrire',`<rect x="40" y="232" width="150" height="52" rx="8" fill="#f5e9d6" stroke="#5a4a30" stroke-width="3"/>${T(115,263,'📓 Carnet','#121214')}`)
+        +H('prompt','Le prompteur',`<rect x="210" y="232" width="150" height="52" rx="8" fill="#101418" stroke="#ff2a1f" stroke-width="3"/>${T(285,263,'🎤 Prompteur','#ffd9d4')}`),
+      act:{dico:click('[data-txt="rimes"]'),dicta:click('#bDict'),metro:()=>{ click('#tabP')(); setTimeout(click('#syncTempo'),80); },lampe:click('#viewW .txtop [data-txt="full"]'),carnet:click('#tabW'),prompt:click('#tabP')}},
     regie:{view:'vMix',bg:'#0b1726',say:'Glisse un fader pour le volume, tourne un bouton pour le pan, M et S pour couper ou isoler. Touche un nom : son rack d’effets s’ouvre dessous.',
       svg:`<rect y="18" width="400" height="14" fill="#9fd0ff" opacity=".45"/>${T(200,14,'la vitre de la cabine','#bcd7ff')}<rect x="8" y="44" width="384" height="226" rx="14" fill="#1b1f26" stroke="#0b0d11" stroke-width="5"/><g id="xrStrips"></g>`
         +H('ab','Avant / après',`<rect x="20" y="276" width="170" height="22" rx="6" fill="#17406e"/>${T(105,291,'Avant / après','#fff')}`)
@@ -11804,7 +11831,7 @@ function mount(host,opt){
     const v=g(r.view); if(!v) return;
     mark=document.createComment('xroom'); v.parentNode.insertBefore(mark,v); g('xrBody').appendChild(v); moved=v; v.hidden=false;
     cur=id; g('xrName').textContent=(window.XelPlan&&XelPlan.ROOMS[id]?.n)||id; g('xrSay').textContent=r.say;
-    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:12}" y="${id==='cabine'?150:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
+    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:id==='bureau'?338:12}" y="${id==='cabine'?150:id==='bureau'?96:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
     g('xrWip').hidden=(window.XP_DONE||[]).includes(id);
     ov.className='r-'+id; closeDrawer(); if(window.__xrFill) window.__xrFill(id); document.body.classList.toggle('xr-regie',id==='regie'); if(id==='regie') setTimeout(()=>drawStrips(true),60);
     ov.hidden=false; g('xrBody').scrollTop=0; if(r.after) r.after();
@@ -11825,6 +11852,12 @@ function mount(host,opt){
   DRAWERS.regie=[
     ['Écoute',[['Avant / après (sans effets)','#bMixAB'],['Rééquilibrer les niveaux','#bLevel'],['🎯 Suit le chant','#mixFollow'],['🔁 Zone à écouter en boucle',()=>{ const d=q('#vMix details[data-acc="zone"]'); if(d){ d.open=true; setTimeout(()=>d.scrollIntoView({block:'start'}),60); } return null; }]]],
     ['Aide et réglages',[['? Aide de la régie','#vMix .qhelp'],['⚙️ Réglages','#bSet'],['Retour 🎧','#bMon']]]
+  ];
+  DRAWERS.bureau=[
+    ['Écrire',[['+ Couplet','[data-txt="sec:Couplet"]'],['+ Refrain','[data-txt="sec:Refrain"]'],['+ Pont','[data-txt="sec:Pont"]'],['↶ Annuler','[data-txt="undo"]'],['↷ Refaire','[data-txt="redo"]'],['🔀 Variante','[data-txt="var"]'],['Aa taille','#txAa'],['Correction oui/non','#txCorr'],['⤢ Plein écran','#viewW .txtop [data-txt="full"]']]],
+    ['Écoute et rythme',[['🔁 Instru en boucle','[data-txt="loop"]'],['La rythmique','#txPlayer [data-tx="ryth"]'],['🎯 Caler le 1','#txPlayer [data-tx="tap"]'],['⏮ Début','#txPlayer [data-tx="start"]']]],
+    ['Prompteur et calage',[['🎤 Prompteur','#tabP'],['📍 Ici (tête de lecture)','#tsHere'],['Caler la ligne suivante','#tap'],['Effacer le calage','#unsync'],['🎙️ Caler sur ma prise','#syncTake'],['🎵 Caler sur le tempo','#syncTempo'],['Vitesse du texte',()=>{ click('#tabP')(); const d=q('#viewP details.tsman'); if(d){ d.open=true; setTimeout(()=>d.scrollIntoView({block:'start'}),80); } return null; }]]],
+    ['Aide',[['? Aide du bureau','#vTexte .qhelp'],['⚙️ Réglages','#bSet']]]
   ];
   let DRAWER=DRAWERS.cabine;
   function fillDrawer(id){ DRAWER=DRAWERS[id]||[]; dr.innerHTML=DRAWER.map(([h,l],gi)=>'<h4>'+h+'</h4><div class="xd-g">'+l.map(([t,sel],bi)=>'<button data-g="'+gi+'" data-b="'+bi+'"'+(sel?'':' disabled')+'>'+t+'</button>').join('')+'</div>').join('')+'<button id="xdClose">Fermer le tiroir</button>'; }
