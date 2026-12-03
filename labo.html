@@ -88,7 +88,7 @@ textarea{width:100%;min-height:160px;background:#0a090d;color:var(--fg);border:1
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-const VERSION = 'labo-1';
+const VERSION = 'labo-1.1';
 const WK = `class Cap extends AudioWorkletProcessor{
   constructor(){super();this.on=false;this.buf=new Float32Array(4096);this.n=0;this.last=-1;this.gaps=0;this.gapFr=0;this.empty=0;this.first=-1;
     this.port.onmessage=e=>{if(e.data==='go'){this.on=true}else if(e.data==='stop'){this.flush();this.on=false;this.port.postMessage({end:true,gaps:this.gaps,gapFr:this.gapFr,empty:this.empty,first:this.first,last:this.last})}}}
@@ -107,7 +107,7 @@ const WK = `class Cap extends AudioWorkletProcessor{
 registerProcessor('sx-cap',Cap)`;
 
 let dur = +(new URLSearchParams(location.search).get('d') || 60), ctx = null, mic = null, rec = null, wk = null, running = false, R = null, events = [], memMax = 0, tick = null, metro = null, monG = null;
-let pcm = [], pcmLen = 0, mrBlob = null, mrBuf = null, abSrc = null;
+let pcm = [], pcmLen = 0, mrBlob = null, mrBuf = null;
 const t0w = () => R ? (performance.now() - R.wall0) / 1000 : 0;
 const fmtT = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function ev(m){ const t = running ? fmtT(t0w()) : '—'; events.push(t + ' ' + m); const L = $('#log'); L.textContent = events.slice(-12).join('\n'); L.scrollTop = 1e6; save(); }
@@ -134,7 +134,7 @@ async function start(){
   const tr = mic.getAudioTracks()[0], set = (tr.getSettings && tr.getSettings()) || {};
   tr.onmute = () => ev('micro coupé par le système'); tr.onunmute = () => ev('micro rendu'); tr.onended = () => ev('micro arrêté');
   R = { ua: navigator.userAgent, mic: tr.label || '?', micSr: set.sampleRate || '?', micCh: set.channelCount || '?', ctxSr: ctx.sampleRate,
-        base: Math.round((ctx.baseLatency || 0) * 1000), outLat: Math.round((ctx.outputLatency || 0) * 1000), dur, metro: $('#oMetro').checked, mon: $('#oMon').checked, date: new Date().toISOString() };
+        base: Math.round((ctx.baseLatency || 0) * 1000), outLat: (v => v >= 0 && v < 2000 ? v + ' ms' : 'non fournie')(Math.round((ctx.outputLatency || 0) * 1000)), dur, metro: $('#oMetro').checked, mon: $('#oMon').checked, date: new Date().toISOString() };
   $('#vSr').textContent = ctx.sampleRate + ' Hz';
   try{ await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WK], { type: 'application/javascript' }))); }
   catch(e){ ev('AudioWorklet impossible : ' + e.message); R.err = 'worklet'; save(); return; }
@@ -241,7 +241,7 @@ function lagTxt(l){ if(!l) return 'non mesuré'; if(l.quiet) return 'trop de sil
 function show(){
   const rows = [
     ['Appareil (micro)', R.mic], ['Fréquence moteur / micro', R.ctxSr + ' / ' + R.micSr + ' Hz'],
-    ['Latence annoncée', 'entrée+moteur ' + R.base + ' ms · sortie ' + R.outLat + ' ms'],
+    ['Latence annoncée', 'entrée+moteur ' + R.base + ' ms · sortie ' + R.outLat],
     ['Durée réelle', f1(R.wallDur, ' s')], ['Durée prise brute', f1(R.pcmDur, ' s')], ['Durée prise compressée', R.mrErr ? '<span class="bad">décodage impossible</span>' : f1(R.mrDur, ' s')],
     ['Trous dans la prise brute', R.gaps ? `<span class="bad">${R.gaps} (${f1(R.gapMs, ' ms')})</span>` : '<span class="ok">aucun</span>'],
     ['Dérive horloge son / réel', f1(R.ctxVsWallPpm, ' ppm')],
@@ -276,17 +276,24 @@ function abBuffers(){
   for(let i = 0; i < len; i++) cmp[i] = m[p + lag + i] || 0;
   const rms = x => { let e = 0; for(let i = 0; i < x.length; i++) e += x[i] * x[i]; return Math.sqrt(e / x.length) || 1e-9; };
   const g = rms(raw) / rms(cmp); for(let i = 0; i < len; i++) cmp[i] *= g;
-  const mk = d => { const b = ctx.createBuffer(1, len, sr); b.copyToChannel(d, 0); return b; };
-  return R.abA === 'brute' ? [mk(raw), mk(cmp)] : [mk(cmp), mk(raw)];
+  return R.abA === 'brute' ? [raw, cmp] : [cmp, raw];
 }
-let abG = null, abSide = 'A';
-$('#abPlay').onclick = async () => {
-  await ctx.resume();
-  if(abSrc){ abSrc.forEach(s => { try{ s.stop(); }catch(e){} }); abSrc = null; $('#abPlay').textContent = '▶ Écouter'; return; }
-  const [A, B] = abBuffers(); abG = [ctx.createGain(), ctx.createGain()]; abSrc = [A, B].map((b, i) => { const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(abG[i]); abG[i].connect(ctx.destination); return s; });
-  setSide(abSide); const t = ctx.currentTime + 0.1; abSrc.forEach(s => s.start(t)); $('#abPlay').textContent = '■ Stop';
+/* lecture par deux lecteurs audio du navigateur (marche avec AirPods, Bluetooth et en mode silencieux) : les deux tournent ensemble, on coupe l'un ou l'autre */
+let abEl = null, abSide = 'A';
+function wavOf(d){ const o = Int16Array.from(d, v => v >= 1 ? 32767 : v <= -1 ? -32767 : v * 32767); return new Blob([wavHead(o.length, ctx.sampleRate), o], { type: 'audio/wav' }); }
+$('#abPlay').onclick = () => {
+  if(abEl && !abEl[0].paused){ abEl.forEach(a => a.pause()); $('#abPlay').textContent = '▶ Écouter'; return; }
+  try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+  if(!abEl || abEl.run !== R.date){
+    if(abEl) abEl.forEach(a => { a.pause(); URL.revokeObjectURL(a.src); a.remove(); });
+    abEl = abBuffers().map(d => { const a = document.createElement('audio'); a.src = URL.createObjectURL(wavOf(d)); a.loop = true; a.preload = 'auto'; a.setAttribute('playsinline', ''); document.body.appendChild(a); return a; });
+    abEl.run = R.date;
+  }
+  setSide(abSide);
+  abEl.forEach(a => { a.currentTime = 0; const pr = a.play(); if(pr) pr.catch(e => ev('lecture impossible : ' + e.message)); });
+  $('#abPlay').textContent = '■ Stop';
 };
-function setSide(s){ abSide = s; if(abG){ abG[0].gain.setTargetAtTime(s === 'A' ? 1 : 0, ctx.currentTime, 0.005); abG[1].gain.setTargetAtTime(s === 'B' ? 1 : 0, ctx.currentTime, 0.005); } $('#abA').setAttribute('aria-pressed', s === 'A'); $('#abB').setAttribute('aria-pressed', s === 'B'); }
+function setSide(s){ abSide = s; if(abEl){ abEl[0].muted = s !== 'A'; abEl[1].muted = s !== 'B'; } $('#abA').setAttribute('aria-pressed', s === 'A'); $('#abB').setAttribute('aria-pressed', s === 'B'); }
 $('#abA').onclick = () => setSide('A'); $('#abB').onclick = () => setSide('B');
 document.querySelectorAll('#cAB [data-v]').forEach(b => b.onclick = () => {
   const v = b.dataset.v; R.abAns = v === '=' ? 'pareil' : (v === 'A' ? R.abA : (R.abA === 'brute' ? 'compressée' : 'brute'));
@@ -301,7 +308,7 @@ function report(){
   L.push('StudioXel · Labo audio · ' + VERSION + ' · ' + R.date);
   L.push('Navigateur : ' + R.ua);
   L.push('Micro : ' + R.mic + ' · ' + R.micSr + ' Hz · canaux ' + R.micCh);
-  L.push('Moteur : ' + R.ctxSr + ' Hz · latence entrée ' + R.base + ' ms · sortie ' + R.outLat + ' ms');
+  L.push('Moteur : ' + R.ctxSr + ' Hz · latence entrée ' + R.base + ' ms · sortie ' + R.outLat);
   L.push('Test : ' + (R.dur ? R.dur / 60 + ' min' : 'libre') + ' · métronome ' + (R.metro ? 'oui' : 'non') + ' · retour voix ' + (R.mon ? 'oui' : 'non'));
   if(R.step) L.push('Étape atteinte : ' + R.step);
   if(R.wallDur != null){
