@@ -933,7 +933,7 @@ body{background:#121214}
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.17.0 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.18.0 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -1425,7 +1425,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.17.0';
+const APP_PUB = '2.18.0';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -9763,9 +9763,11 @@ const TOUR = [
   { sel: ['#plusBtn'], t: 'Le bouton +', b: 'Ajoute une piste, pose un repère (couplet, refrain), lance une boucle pour refaire juste une phrase, et retrouve toutes tes sessions. Tout se sauvegarde tout seul.' },
   { sel: ['.nav [data-plan]'], t: 'Le plan du studio 🏠', b: 'Ton studio vu du dessus, sur deux étages. Touche une pièce : je marche jusque-là par les couloirs et on rentre dedans. Chaque pièce ouvre le vrai écran avec tous ses outils. « Mode déco » pour ranger les pièces comme tu veux. Et essaie de me taper, pour voir.' },
   { t: 'La Cabine 🎙️', b: 'Dans la Cabine : le micro enregistre, la lampe ON AIR s’allume, le casque c’est ton retour, les cassettes tes anciennes prises. En dessous, le magnéto : compteur, ⏮ ▶ ■ ⟳ ↶, et tes bandes (R pour armer, M, S, volume, pan, couleur, import). Le Tiroir range tout le reste : boucle, repères, zoom, tailles, sessions, aide.' },
+  { t: 'Le Mastering 💿', b: 'Dans le Mastering : chaque disque est un style (Naturel, Rap moderne, Chaud), le sélecteur choisit le volume (Streaming ou Fort), la platine lance l’écoute, « Sans master » compare, le VU-mètre montre ta sortie, « Exporter » presse ton son. Les réglages avancés sont en dessous et dans Outils.' },
   { t: 'Le Bureau ✍️', b: 'Dans le Bureau : le dictionnaire (rimes), le dictaphone (dicter), le métronome (caler sur le tempo), la lampe (plein écran). Dessous, ton carnet : les intercalaires de couleur ajoutent une section, les outils sont rangés autour. « 🎤 Prompteur » pour le texte qui défile. Tout le reste (calage, vitesse, rythmique) est dans Outils.' },
   { t: 'La Régie 🎛️', b: 'Dans la Régie, ta console : une tranche par piste. Glisse le fader pour le volume, tourne le bouton (glisse à gauche ou à droite) pour le pan, M pour couper, S pour écouter seule, touche le nom pour choisir la piste. Juste en dessous, le rack d’effets de la piste choisie : touche un module pour le régler, son interrupteur pour l’allumer. Puis l’onde, pour travailler un bout précis. Avant / après et Rééquilibrer sont sur la console, le reste dans Outils.' },
-  { t: 'Les pièces du studio 🏠', b: 'Depuis le plan, chaque pièce s’ouvre en grand : en haut la pièce (ses objets sont des raccourcis : le micro enregistre, le casque allume ton retour, le frigo sauvegarde…), en dessous le vrai écran avec tous ses outils et tous ses effets. « ‹ Plan » pour ressortir, ▴ pour replier la pièce.' },
+  { t: 'Les pièces du studio 🏠', b: 'Le petit texte du Xel en haut de chaque pièce part tout seul (ou touche-le). Le « ? » de la pièce te la fait visiter en détail. Le « ? » du plan, c’est la visite de tout le studio.' },
+  { t: 'Les pièces du studio (suite)', b: 'Depuis le plan, chaque pièce s’ouvre en grand : en haut la pièce (ses objets sont des raccourcis : le micro enregistre, le casque allume ton retour, le frigo sauvegarde…), en dessous le vrai écran avec tous ses outils et tous ses effets. « ‹ Plan » pour ressortir, ▴ pour replier la pièce.' },
   { sel: ['#cabSc'], t: 'La cabine 🎙️', b: 'En haut de Pistes, ta cabine : touche le micro pour enregistrer (maintiens-le pour le plan du studio), le casque pour ton retour, le pupitre pour ton texte, les cassettes pour retrouver une ancienne prise. La lampe ON AIR s’allume pendant la prise. ▾ pour la replier.' },
   { sel: ['#bSet'], t: 'Réglages', b: 'Ils s\'ouvrent en plein écran ; « ✕ Fermer » (en haut ou tout en bas) te ramène où tu étais. Tout est rangé par rubriques : enregistrement (tempo, décompte, métronome, latence), et ta sauvegarde. Le reste se fait tout seul, et chaque chose se coupe sur place. Et si tu veux refaire ton premier son pas à pas : « 🎤 Premier son guidé ». Tout en bas : les infos légales (conditions, confidentialité) et le bouton pour couper les statistiques anonymes.' },
   { sel: ['.nav [data-view=vMix]'], t: 'Mix', b: 'Ici tu peaufines ta voix. Choisis ta piste en haut, puis ouvre un titre pour la régler : 🧽 Nettoyage (souffle, P et B, S qui sifflent, respirations, pièce qui résonne, voix étouffée…), Volume, Effets, Auto-tune, Égaliseur. Le bouton « ⚙️ Réglages avancés », en bas du panneau de chaque effet, ouvre tous ses réglages. Glisse sur l\'onde pour te déplacer dans la piste (lance-la, elle file sur son élan). La boucle 🔁 tourne sans coupure, même écran verrouillé ou appli en arrière-plan. Pour régler juste un mot ou une phrase, fais un appui long sur l\'onde puis glisse : zoome avec la réglette ou à deux doigts, et écoute ton bout en boucle avec le lecteur du Mix. « Rééquilibrer » remet les niveaux d\'aplomb.' },
@@ -11515,6 +11517,21 @@ body.xr-regie .mxsheet{background:linear-gradient(180deg,#172a42,#0b1626)!import
 #xroom.r-bureau #xrAig{transform-origin:212px 142px;animation:xraig 1.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){#xroom.r-bureau #xrAig{animation:none}}
 </style>
+<style id="xmascss">
+/* 2.18.0 : la bulle du Xel s'en va toute seule, « ? » par pièce, plein écran du carnet propre, le vrai Mastering */
+#xroom .xr-say{pointer-events:auto;cursor:pointer;transition:opacity .35s}
+#xroom .xr-say.xr-out{opacity:0}
+#xroom .xr-help{min-width:40px;min-height:40px;border-radius:50%;font-weight:900}
+body.txfull #xroom .xr-top,body.txfull #xroom .xr-scene,body.txfull #xroom .xr-fold,body.txfull #xroom #xrDeck{display:none!important}
+body.txfull #xroom .xr-body{isolation:auto;z-index:auto}
+#xroom.r-master .xr-top .xr-k,#xroom.r-master .xr-clock{display:none}
+#xroom.r-master #xrDeck{display:flex}
+#xroom.r-master #vMaster>.cardhead,#xroom.r-master #masterPad>.sec,#xroom.r-master #masterPad>.seg,#xroom.r-master #masterPad>.btns,#xroom.r-master #masterPad>p.note:first-child{display:none!important}
+#xroom.r-master #vMaster{background:transparent;border:0;box-shadow:none;padding:0}
+#xroom.r-master #masterPad{background:linear-gradient(180deg,#2a1840,#150c22);border-radius:16px;padding:12px;border:1px solid #3a2a50;color:#efe6ff}
+#xroom.r-master #masterPad .meter{background:#0e0814;border-radius:8px}
+#xroom.r-master details.adv{background:#1a1028;border-radius:12px;border:1px solid #3a2a50;padding:4px 8px}
+</style>
 <style id="xplancss">
 /* 2.11.0 : le plan du studio vu du dessus */
 #xplan{position:fixed;inset:0;z-index:28;background:#0b0809;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));-webkit-user-select:none;user-select:none}
@@ -11536,7 +11553,7 @@ body.xr-regie .mxsheet{background:linear-gradient(180deg,#172a42,#0b1626)!import
 </style>
 <script id="xplanjs">
 /* pièces refaites : la pancarte EN TRAVAUX s'enlève au fur et à mesure */
-window.XP_DONE=['cabine','regie','bureau'];
+window.XP_DONE=['cabine','regie','bureau','master'];
 /* ===== XelPlan : le studio vu du dessus, deux étages, le Xel qui circule par les couloirs (StudioXel 2.11.0) =====
    Uniquement de la navigation et de l'apparence : aucun réglage du son. */
 (function(){
@@ -11708,7 +11725,7 @@ function mount(host,opt){
 /* ---- 2.11.0 : la colle entre le plan et l'appli. Chaque pièce ouvre le vrai écran, avec tous ses outils. Rien ne touche au son. ---- */
 (function(){
   const ov=document.createElement('div'); ov.id='xplan'; ov.hidden=true; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Plan du studio');
-  ov.innerHTML='<div class="xpl-top"><div class="xpl-say" id="xplSay" aria-live="polite">Yo ! Touche une pièce, j’y vais à pied.</div><button class="sbtn" id="xplClose" aria-label="Fermer le plan">✕</button></div><div class="xpl-stage" id="xplStage"></div><div class="xpl-bar"><button class="sbtn" id="xplFloor">Étage ↑</button><button class="sbtn" id="xplDeco">Mode déco</button><button class="sbtn" id="xplMove" hidden>Envoyer à l’autre étage</button><button class="sbtn" id="xplReset" hidden>Plan d’origine</button></div>';
+  ov.innerHTML='<div class="xpl-top"><div class="xpl-say" id="xplSay" aria-live="polite">Yo ! Touche une pièce, j’y vais à pied.</div><button class="sbtn" id="xplHelp" aria-label="La visite guidée de tout le studio">?</button><button class="sbtn" id="xplClose" aria-label="Fermer le plan">✕</button></div><div class="xpl-stage" id="xplStage"></div><div class="xpl-bar"><button class="sbtn" id="xplFloor">Étage ↑</button><button class="sbtn" id="xplDeco">Mode déco</button><button class="sbtn" id="xplMove" hidden>Envoyer à l’autre étage</button><button class="sbtn" id="xplReset" hidden>Plan d’origine</button></div>';
   document.body.appendChild(ov);
   const q=s=>ov.querySelector(s); let P=null;
   const LINES={cabine:'On file en cabine, écouteurs sur les oreilles 🎧',bureau:'Au bureau, le carnet t’attend.',regie:'En régie : tous les effets sont là.',master:'Dernière touche avant de sortir le son.',disquaire:'Chez le disquaire : ton instru.',sport:'Salle de sport ! Je te montre tout.',hall:'Le hall… la commu arrive bientôt.',projection:'Salle de projection : ton Reel.',biblio:'La bibliothèque : tes projets.',cuisine:'La cuisine : tes sons au frais.',wc:'Les toilettes… je me recoiffe.',technique:'Local technique : ton écoute et les réglages.'};
@@ -11721,6 +11738,7 @@ function mount(host,opt){
   function ensure(){ if(P) return; P=XelPlan.mount(q('#xplStage'),{img:n=>(window.XEL_POSES&&window.XEL_POSES[n])||'',say:t=>{ q('#xplSay').textContent=t; },lines:LINES,onRoom,onFloor:f=>{ q('#xplFloor').textContent=f?'RDC ↓':'Étage ↑'; }}); }
   window.openPlan=function(){ ensure(); ov.hidden=false; P.wake(); };
   q('#xplClose').onclick=()=>{ ov.hidden=true; };
+  q('#xplHelp').onclick=()=>{ ov.hidden=true; try{ window.XS&&XS.tour(); }catch(e){} };
   q('#xplFloor').onclick=()=>P.switchFloor();
   q('#xplDeco').onclick=()=>{ const on=!P.deco; P.setDeco(on); q('#xplDeco').classList.toggle('on',on); q('#xplDeco').textContent=on?'Terminé':'Mode déco'; q('#xplMove').hidden=q('#xplReset').hidden=!on; };
   q('#xplMove').onclick=()=>P.toOtherFloor();
@@ -11795,9 +11813,21 @@ function mount(host,opt){
         +H('ab','Avant / après',`<rect x="20" y="276" width="170" height="22" rx="6" fill="#17406e"/>${T(105,291,'Avant / après','#fff')}`)
         +H('level','Rééquilibrer les niveaux',`<rect x="210" y="276" width="170" height="22" rx="6" fill="#17406e"/>${T(295,291,'Rééquilibrer','#fff')}`),
       act:{ab:click('#bMixAB'),level:click('#bLevel')}},
-    master:{view:'vMaster',bg:'#1a1222',say:'Choisis ton disque en dessous, puis presse-le.',
-      svg:`<rect x="90" y="60" width="220" height="170" rx="12" fill="#2a1840" stroke="#0a0710" stroke-width="5"/>`+H('disc','La platine',`<circle cx="200" cy="145" r="66" fill="#111"/><circle cx="200" cy="145" r="62" fill="none" stroke="#2a2a2a" stroke-width="2"/><circle cx="200" cy="145" r="22" fill="#c08cff"/>`)+`<rect x="292" y="84" width="10" height="80" rx="4" fill="#9aa2ad" transform="rotate(20 297 84)"/>`,
-      act:{disc:click(()=>[...document.querySelectorAll('#vMaster button')].find(b=>/sans master/.test(b.textContent)))}},
+    master:{view:'vMaster',bg:'#1a1028',say:'Choisis ton disque (le style), tourne le sélecteur (le volume), écoute avec ou sans master. Le VU-mètre te montre la sortie. Presse le disque pour exporter.',
+      svg:`<rect y="210" width="400" height="90" fill="#120a1c"/>`
+        +H('disc','La platine : lecture',`<rect x="110" y="40" width="190" height="160" rx="12" fill="#2a1840" stroke="#0a0710" stroke-width="5"/><circle cx="200" cy="120" r="62" fill="#111"/><circle cx="200" cy="120" r="58" fill="none" stroke="#2a2a2a" stroke-width="2"/><circle cx="200" cy="120" r="42" fill="none" stroke="#222" stroke-width="2"/><circle id="xrLabel" cx="200" cy="120" r="20" fill="#f5e9d6"/><circle cx="200" cy="120" r="3" fill="#111"/><rect x="280" y="56" width="8" height="74" rx="4" fill="#9aa2ad" transform="rotate(22 284 56)"/>`)
+        +[['naturel','Naturel','#f5e9d6',14],['rap','Rap moderne','#c08cff',112],['chaud','Chaud','#ffb070',210]].map(([k,n,c,x])=>H('sty-'+k,'Style '+n,`<rect id="xrSty-${k}" x="${x+10}" y="218" width="80" height="64" rx="6" fill="#1a1222" stroke="#3a2a50" stroke-width="3"/><circle cx="${x+50}" cy="244" r="17" fill="#111"/><circle cx="${x+50}" cy="244" r="7" fill="${c}"/><text x="${x+50}" y="276" text-anchor="middle" font-size="10" font-weight="800" fill="#e8dccb">${n}</text>`)).join('')
+        +H('vol','Volume : Streaming ou Fort',`<rect x="308" y="218" width="84" height="64" rx="8" fill="#1a1222" stroke="#3a2a50" stroke-width="3"/><circle cx="350" cy="244" r="15" fill="#2a3240" stroke="#55606d" stroke-width="2"/><line id="xrVolK" x1="350" y1="244" x2="340" y2="234" stroke="#ffcf5a" stroke-width="3" stroke-linecap="round"/><text id="xrVolT" x="350" y="276" text-anchor="middle" font-size="10" font-weight="800" fill="#ffcf5a">Streaming</text>`)
+        +`<g><rect x="14" y="40" width="86" height="70" rx="8" fill="#f2ead8" stroke="#3a2a50" stroke-width="3"/><path d="M24 96 A34 34 0 0 1 90 96" fill="none" stroke="#c9b99c" stroke-width="2"/><path d="M78 74 A34 34 0 0 1 90 96" fill="none" stroke="#e0574e" stroke-width="4"/><line id="xrNeedle" x1="57" y1="100" x2="30" y2="80" stroke="#111" stroke-width="2.5"/>${T(57,124,'Sortie')}</g>`
+        +H('ab','Écouter sans master',`<rect x="14" y="140" width="86" height="40" rx="8" fill="#17406e" id="xrAB"/>${T(57,164,'Sans master','#fff')}`)
+        +H('press','Presser le disque : exporter',`<rect x="310" y="140" width="80" height="40" rx="8" fill="#ff2a1f"/>${T(350,164,'Exporter','#fff')}`),
+      act:{disc:click('#bPlay'),'sty-naturel':click('#mStyle [data-p="naturel"]'),'sty-rap':click('#mStyle [data-p="rap"]'),'sty-chaud':click('#mStyle [data-p="chaud"]'),
+        vol:()=>{ const on=q('#mTarget [aria-pressed="true"]'); (on&&on.dataset.v==='-14'?q('#mTarget [data-v="-9"]'):q('#mTarget [data-v="-14"]'))?.click(); },ab:click('#bAB'),press:click('#bMaster')},
+      sync:()=>{ const st=q('#mStyle [aria-pressed="true"]')?.dataset.p||'', col={naturel:'#f5e9d6',rap:'#c08cff',chaud:'#ffb070'}[st]||'#555';
+        g('xrLabel')?.setAttribute('fill',col); ['naturel','rap','chaud'].forEach(k=>g('xrSty-'+k)?.setAttribute('stroke',k===st?'#ffcf5a':'#3a2a50'));
+        const fort=q('#mTarget [aria-pressed="true"]')?.dataset.v==='-9'; g('xrVolT')&&(g('xrVolT').textContent=fort?'Fort':'Streaming'); g('xrVolK')?.setAttribute('x2',fort?'360':'340');
+        g('xrAB')?.setAttribute('fill',q('#bAB')?.getAttribute('aria-pressed')==='true'?'#ffcf5a':'#17406e');
+        const w=parseFloat(q('#outMeter2')?.style.width||'0')||0, a=(-60+Math.min(100,w)*1.2)*Math.PI/180; g('xrNeedle')?.setAttribute('x2',String(57+Math.sin(a)*34)); g('xrNeedle')?.setAttribute('y2',String(100-Math.cos(a)*34)); }},
     disquaire:{view:'vPistes',bg:'#0f2a22',say:'Le bac à instrus. Touche-le pour déposer ton propre disque.',
       svg:`<rect x="20" y="90" width="360" height="110" rx="10" fill="url(#xrWood)" stroke="#2c1a0c" stroke-width="5"/>`+H('bac','Importer mon instru',[...Array(16)].map((_,i)=>`<rect x="${34+i*21}" y="100" width="14" height="90" fill="${['#111','#ff2a1f','#111','#6fe3bd','#111','#ffcf5a'][i%6]}"/>`).join('')+T(200,228,'Touche le bac : ton instru'))+`${T(200,260,'XEL BEATZ arrive bientôt','#9fd6c2')}`,
       act:{bac:click('#list [aria-label="Importer un fichier audio"]')}},
@@ -11813,7 +11843,7 @@ function mount(host,opt){
       act:{frigo:click('#vPartager [data-bk=save]'),rest:click(()=>[...document.querySelectorAll('#vPartager button')].find(b=>/Restaurer/.test(b.textContent)))},after:()=>setTimeout(()=>q('#vPartager [data-bk=save]')?.scrollIntoView({block:'center'}),150)}
   };
   const ov=document.createElement('div'); ov.id='xroom'; ov.hidden=true; ov.setAttribute('role','dialog');
-  ov.innerHTML='<div class="xr-top"><button class="sbtn" id="xrPlan">‹ Plan</button><b id="xrName"></b><button class="xr-k" id="xrHome" aria-label="Au début">⏮</button><button class="xr-k" id="xrPlay" aria-label="Lecture">▶</button><button class="xr-k rec" id="xrRec" aria-label="Enregistrer">●</button><span class="xr-clock" id="xrClock">0:00.0</span></div><div class="xr-scene" id="xrScene"><div class="xr-say" id="xrSay"></div><div class="xr-wip" id="xrWip" hidden>🚧 EN TRAVAUX · cette pièce sera bientôt refaite, ses outils marchent déjà</div><svg id="xrSvg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet"></svg></div><button class="xr-fold" id="xrFold">▴ Replier la pièce</button><div id="xrDeck"><span class="xd-c" id="xdClock">0:00.0</span><button class="xd-k" id="xdHome" aria-label="Au début">⏮</button><button class="xd-k" id="xdPlay" aria-label="Lecture">▶</button><button class="xd-k" id="xdStop" aria-label="Stop">■</button><button class="xd-k" id="xdRep" aria-label="Répéter le passage">⟳</button><button class="xd-k" id="xdUndo" aria-label="Annuler">↶</button><button class="xd-tools" id="xdTools" aria-expanded="false">▲ Outils</button></div><div class="xr-body" id="xrBody"></div>';
+  ov.innerHTML='<div class="xr-top"><button class="sbtn" id="xrPlan">‹ Plan</button><b id="xrName"></b><button class="sbtn xr-help" id="xrHelp" aria-label="Aide de cette pièce">?</button><button class="xr-k" id="xrHome" aria-label="Au début">⏮</button><button class="xr-k" id="xrPlay" aria-label="Lecture">▶</button><button class="xr-k rec" id="xrRec" aria-label="Enregistrer">●</button><span class="xr-clock" id="xrClock">0:00.0</span></div><div class="xr-scene" id="xrScene"><div class="xr-say" id="xrSay"></div><div class="xr-wip" id="xrWip" hidden>🚧 EN TRAVAUX · cette pièce sera bientôt refaite, ses outils marchent déjà</div><svg id="xrSvg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet"></svg></div><button class="xr-fold" id="xrFold">▴ Replier la pièce</button><div id="xrDeck"><span class="xd-c" id="xdClock">0:00.0</span><button class="xd-k" id="xdHome" aria-label="Au début">⏮</button><button class="xd-k" id="xdPlay" aria-label="Lecture">▶</button><button class="xd-k" id="xdStop" aria-label="Stop">■</button><button class="xd-k" id="xdRep" aria-label="Répéter le passage">⟳</button><button class="xd-k" id="xdUndo" aria-label="Annuler">↶</button><button class="xd-tools" id="xdTools" aria-expanded="false">▲ Outils</button></div><div class="xr-body" id="xrBody"></div>';
   document.body.appendChild(ov);
   let cur=null, moved=null, home=null, mark=null;
   function putBack(){ if(moved&&mark&&mark.parentNode){ mark.parentNode.insertBefore(moved,mark); mark.remove(); } moved=null; mark=null; }
@@ -11830,12 +11860,16 @@ function mount(host,opt){
     nav(r.view)();
     const v=g(r.view); if(!v) return;
     mark=document.createComment('xroom'); v.parentNode.insertBefore(mark,v); g('xrBody').appendChild(v); moved=v; v.hidden=false;
-    cur=id; g('xrName').textContent=(window.XelPlan&&XelPlan.ROOMS[id]?.n)||id; g('xrSay').textContent=r.say;
-    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:id==='bureau'?338:12}" y="${id==='cabine'?150:id==='bureau'?96:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
+    cur=id; g('xrName').textContent=(window.XelPlan&&XelPlan.ROOMS[id]?.n)||id; g('xrSay').textContent=r.say; sayShow();
+    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'||id==='master'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:id==='bureau'?338:12}" y="${id==='cabine'?150:id==='bureau'?96:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
     g('xrWip').hidden=(window.XP_DONE||[]).includes(id);
     ov.className='r-'+id; closeDrawer(); if(window.__xrFill) window.__xrFill(id); document.body.classList.toggle('xr-regie',id==='regie'); if(id==='regie') setTimeout(()=>drawStrips(true),60);
     ov.hidden=false; g('xrBody').scrollTop=0; if(r.after) r.after();
   };
+  let sayT=null;
+  function sayShow(){ const b=g('xrSay'); b.hidden=false; b.classList.remove('xr-out'); clearTimeout(sayT); sayT=setTimeout(()=>{ b.classList.add('xr-out'); setTimeout(()=>{ if(b.classList.contains('xr-out')) b.hidden=true; },400); },5000); }
+  g('xrSay').addEventListener('click',()=>{ clearTimeout(sayT); g('xrSay').hidden=true; });
+  g('xrHelp').onclick=()=>{ const r=ROOM[cur]; if(!r) return; g('xrSay').textContent=r.say; sayShow(); const qh=q('#'+r.view+' .qhelp'); if(qh) setTimeout(()=>qh.click(),150); };
   window.closeRoom=function(){ closeDrawer(); putBack(); ov.hidden=true; ov.className=''; document.body.classList.remove('xr-regie'); cur=null; };
   /* ---- le magnéto de la Cabine : les touches appuient sur les vraies ---- */
   g('xdHome').onclick=click('#bHome'); g('xdPlay').onclick=click('#bPlay'); g('xdStop').onclick=click('#bStop'); g('xdRep').onclick=click('#bRep'); g('xdUndo').onclick=click('#bUndo');
@@ -11858,6 +11892,12 @@ function mount(host,opt){
     ['Écoute et rythme',[['🔁 Instru en boucle','[data-txt="loop"]'],['La rythmique','#txPlayer [data-tx="ryth"]'],['🎯 Caler le 1','#txPlayer [data-tx="tap"]'],['⏮ Début','#txPlayer [data-tx="start"]']]],
     ['Prompteur et calage',[['🎤 Prompteur','#tabP'],['📍 Ici (tête de lecture)','#tsHere'],['Caler la ligne suivante','#tap'],['Effacer le calage','#unsync'],['🎙️ Caler sur ma prise','#syncTake'],['🎵 Caler sur le tempo','#syncTempo'],['Vitesse du texte',()=>{ click('#tabP')(); const d=q('#viewP details.tsman'); if(d){ d.open=true; setTimeout(()=>d.scrollIntoView({block:'start'}),80); } return null; }]]],
     ['Aide',[['? Aide du bureau','#vTexte .qhelp'],['⚙️ Réglages','#bSet']]]
+  ];
+  DRAWERS.master=[
+    ['Écoute',[['Écouter sans master','#bAB'],['Appliquer le volume à l’écoute','#bAnalyse']]],
+    ['Avancé',[['Ouvrir les réglages avancés',()=>{ const d=q('#vMaster details.adv'); if(d){ d.open=true; setTimeout(()=>d.scrollIntoView({block:'start'}),60); } return null; }]]],
+    ['Sortie',[['Exporter mon son','#bMaster'],['Exporter sans master','#bRawExp']]],
+    ['Aide',[['? Aide du mastering','#vMaster .qhelp'],['⚙️ Réglages','#bSet']]]
   ];
   let DRAWER=DRAWERS.cabine;
   function fillDrawer(id){ DRAWER=DRAWERS[id]||[]; dr.innerHTML=DRAWER.map(([h,l],gi)=>'<h4>'+h+'</h4><div class="xd-g">'+l.map(([t,sel],bi)=>'<button data-g="'+gi+'" data-b="'+bi+'"'+(sel?'':' disabled')+'>'+t+'</button>').join('')+'</div>').join('')+'<button id="xdClose">Fermer le tiroir</button>'; }
@@ -11933,6 +11973,7 @@ function mount(host,opt){
     if(a){ a.setAttribute('fill',r?'#ff2a1f':'#4a1a16'); a.classList.toggle('xr-on',r); }
     if(d) d.setAttribute('fill',r?'#ff2a1f':'#5a1a16');
     if(m) m.setAttribute('fill',g('bMon')?.getAttribute('aria-pressed')==='true'?'#ff2a1f':'#5a1a16');
+    try{ ROOM[cur]?.sync&&ROOM[cur].sync(); }catch(e){}
     const x=g('xrXel'); if(x&&cur==='cabine'&&!/jumpB|wink/.test(x.getAttribute('href')||'')) x.setAttribute('href',pose(r?'enregistre':'salue'));
   },250);
 })() ;
