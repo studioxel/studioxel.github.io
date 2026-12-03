@@ -933,7 +933,7 @@ body{background:#121214}
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.11.0 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.12.0 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -963,6 +963,20 @@ body{background:#121214}
     <button class="sbtn zoom" id="zIn" aria-label="Zoomer"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5M7 10h6M10 7v6"/></svg></button>
     <button class="qhelp" data-help="vPistes" aria-label="Aide de cet onglet">?</button>
     <button class="plusbtn" id="plusBtn" aria-expanded="false" aria-controls="plusMenu" aria-label="Plus d'options">+</button>
+  </div>
+  <div class="cabsc" id="cabSc">
+    <button class="cabfold" id="cabFold" aria-expanded="true" aria-controls="cabSvg">▾ La cabine</button>
+    <svg id="cabSvg" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid meet" aria-label="La cabine vue de face">
+      <defs><pattern id="cabFoam" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#2a0807"/><path d="M0 0L10 10L0 20ZM20 0L10 10L20 20Z" fill="#3a0c09"/></pattern>
+      <linearGradient id="cabChrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0f2f5"/><stop offset=".5" stop-color="#9aa2ad"/><stop offset="1" stop-color="#4b525c"/></linearGradient></defs>
+      <rect width="400" height="150" fill="url(#cabFoam)"/><rect y="124" width="400" height="26" fill="#120707"/>
+      <g id="cabAir" class="cabhot" role="img" aria-label="Lampe ON AIR"><rect x="158" y="8" width="84" height="24" rx="5" fill="#1a0a09" stroke="#000" stroke-width="3"/><text id="cabAirT" x="200" y="26" text-anchor="middle" font-weight="800" font-size="15" fill="#4a1a16" letter-spacing="2">ON AIR</text></g>
+      <g id="cabCasque" class="cabhot" role="button" tabindex="0" aria-label="Le casque : ton retour"><path d="M18 92q0-40 24-40t24 40" fill="none" stroke="#1d1d1f" stroke-width="6"/><rect x="10" y="84" width="16" height="26" rx="6" fill="#1d1d1f"/><rect x="58" y="84" width="16" height="26" rx="6" fill="#1d1d1f"/><rect id="cabCasqueL" x="13" y="89" width="10" height="16" rx="3" fill="#5a1a16"/><text x="42" y="130" text-anchor="middle" font-size="11" fill="#e8dccb">Retour</text></g>
+      <g id="cabMic" class="cabhot" role="button" tabindex="0" aria-label="Le micro : toucher pour enregistrer, maintenir pour le plan du studio"><rect x="196" y="100" width="8" height="30" fill="#2a2a2e"/><rect x="176" y="128" width="48" height="6" rx="3" fill="#2a2a2e"/><circle cx="200" cy="80" r="34" fill="none" stroke="#3a3a3e" stroke-width="3"/><rect x="183" y="40" width="34" height="64" rx="17" fill="url(#cabChrome)" stroke="#2a2a2e" stroke-width="3"/><g stroke="#3d434b" stroke-width="1.3" opacity=".7"><line x1="186" y1="54" x2="214" y2="54"/><line x1="185" y1="62" x2="215" y2="62"/><line x1="185" y1="70" x2="215" y2="70"/></g><circle id="cabDot" cx="200" cy="92" r="5" fill="#5a1a16"/></g>
+      <g id="cabPupitre" class="cabhot" role="button" tabindex="0" aria-label="Le pupitre : ton texte et le prompteur"><rect x="262" y="58" width="70" height="46" rx="4" fill="#f5e9d6" stroke="#5a4a30" stroke-width="3" transform="rotate(-4 297 81)"/><g stroke="#9c8d74" stroke-width="2"><line x1="270" y1="70" x2="322" y2="67"/><line x1="271" y1="80" x2="323" y2="77"/><line x1="272" y1="90" x2="310" y2="88"/></g><rect x="294" y="104" width="6" height="28" fill="#3a3a3a"/><text x="297" y="146" text-anchor="middle" font-size="10" fill="#e8dccb">Texte</text></g>
+      <g id="cabK7" class="cabhot" role="button" tabindex="0" aria-label="Les cassettes : retrouver une ancienne prise"><rect x="344" y="34" width="50" height="5" fill="#3e2a1a"/><rect x="346" y="18" width="46" height="14" rx="2" fill="#2b2b30" stroke="#111" stroke-width="1.5"/><rect x="348" y="4" width="46" height="14" rx="2" fill="#f5e9d6" stroke="#ff2a1f" stroke-width="1.5"/><text x="369" y="54" text-anchor="middle" font-size="10" fill="#e8dccb">Prises</text></g>
+      <image id="cabXel" x="96" y="56" width="50" height="72" class="cabhot"/>
+    </svg>
   </div>
   <div class="selbar" id="selBar" hidden role="region" aria-label="Bande sélectionnée">
     <span class="selinfo" id="selInfo"></span>
@@ -1411,7 +1425,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.11.0';
+const APP_PUB = '2.12.0';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -4312,6 +4326,8 @@ $('#txLp').addEventListener('click', e => {
 let txN = [1, 2, 4, 8, 12, 16].includes(store.get('txLoopN', 4)) ? store.get('txLoopN', 4) : 4, txFrom = store.get('txLoopFrom', 'ryth') === 'zero' ? 'zero' : 'ryth';
 $('#txN').innerHTML = [1, 2, 4, 8, 12, 16].map(v => `<button data-txn="${v}">${v}</button>`).join('');
 /* ce qu'on entend arrive un peu après ce qui joue (Bluetooth surtout) */
+/* 2.12.0 : ce que le plan et la cabine ont le droit d'appeler (lecture et raccourcis seulement) */
+window.XS = { rec: () => !!S.recording, toast: m => toast(m), tour: () => startTour(true) };
 function heardLat(){ const o = ctx.outputLatency || 0; return (o > 0.005 ? o : routeKey() === 'bt' ? 0.17 : 0.02) + (ctx.baseLatency || 0); }
 function loopOrigin(){
   if(txFrom === 'zero') return 0;
@@ -9746,6 +9762,7 @@ const TOUR = [
   { sel: ['#zOut', '#zIn'], t: 'Le zoom', b: 'Les loupes zooment et dézooment la timeline. Zoome pour couper une phrase au poil près.' },
   { sel: ['#plusBtn'], t: 'Le bouton +', b: 'Ajoute une piste, pose un repère (couplet, refrain), lance une boucle pour refaire juste une phrase, et retrouve toutes tes sessions. Tout se sauvegarde tout seul.' },
   { sel: ['.nav [data-plan]'], t: 'Le plan du studio 🏠', b: 'Ton studio vu du dessus, sur deux étages. Touche une pièce : je marche jusque-là par les couloirs et on rentre dedans. Chaque pièce ouvre le vrai écran avec tous ses outils. « Mode déco » pour ranger les pièces comme tu veux. Et essaie de me taper, pour voir.' },
+  { sel: ['#cabSc'], t: 'La cabine 🎙️', b: 'En haut de Pistes, ta cabine : touche le micro pour enregistrer (maintiens-le pour le plan du studio), le casque pour ton retour, le pupitre pour ton texte, les cassettes pour retrouver une ancienne prise. La lampe ON AIR s’allume pendant la prise. ▾ pour la replier.' },
   { sel: ['#bSet'], t: 'Réglages', b: 'Ils s\'ouvrent en plein écran ; « ✕ Fermer » (en haut ou tout en bas) te ramène où tu étais. Tout est rangé par rubriques : enregistrement (tempo, décompte, métronome, latence), et ta sauvegarde. Le reste se fait tout seul, et chaque chose se coupe sur place. Et si tu veux refaire ton premier son pas à pas : « 🎤 Premier son guidé ». Tout en bas : les infos légales (conditions, confidentialité) et le bouton pour couper les statistiques anonymes.' },
   { sel: ['.nav [data-view=vMix]'], t: 'Mix', b: 'Ici tu peaufines ta voix. Choisis ta piste en haut, puis ouvre un titre pour la régler : 🧽 Nettoyage (souffle, P et B, S qui sifflent, respirations, pièce qui résonne, voix étouffée…), Volume, Effets, Auto-tune, Égaliseur. Le bouton « ⚙️ Réglages avancés », en bas du panneau de chaque effet, ouvre tous ses réglages. Glisse sur l\'onde pour te déplacer dans la piste (lance-la, elle file sur son élan). La boucle 🔁 tourne sans coupure, même écran verrouillé ou appli en arrière-plan. Pour régler juste un mot ou une phrase, fais un appui long sur l\'onde puis glisse : zoome avec la réglette ou à deux doigts, et écoute ton bout en boucle avec le lecteur du Mix. « Rééquilibrer » remet les niveaux d\'aplomb.' },
   { sel: ['.nav [data-view=vMaster]'], t: 'Master', b: 'La touche finale de ta maquette : un style et un volume (Streaming ou Fort). Le volume est mesuré à la norme des plateformes et le vrai pic reste sous −1 dBTP : ton son ne craque pas après conversion MP3 ou sur Spotify. Le limiteur n\'écrase jamais plus de 6 dB (9 en Fort) : si ton mix ne peut pas monter plus sans s\'aplatir, il reste un peu moins fort, mais propre.' },
@@ -11379,6 +11396,18 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })() ;
 
 </script>
+<style id="cabsccss">
+/* 2.12.0 : la cabine vue de face, en haut de Pistes. Les objets sont des raccourcis vers les vrais boutons. */
+.cabsc{margin:0 0 8px;border-radius:14px;overflow:hidden;background:#2a0807;box-shadow:inset 0 0 0 1px #3a1a16}
+.cabsc svg{display:block;width:100%;height:auto;max-height:170px}
+.cabsc.fold svg{display:none}
+.cabfold{display:block;width:100%;min-height:30px;border:0;background:#1a0707;color:#e8dccb;font:700 12px var(--body);text-align:left;padding:0 10px}
+.cabhot{cursor:pointer}
+.cabhot:focus{outline:2px solid #ff6a5f}
+@keyframes cabair{50%{opacity:.5}}
+.cabon{animation:cabair 1s infinite}
+@media (prefers-reduced-motion:reduce){.cabon{animation:none}}
+</style>
 <style id="xplancss">
 /* 2.11.0 : le plan du studio vu du dessus */
 #xplan{position:fixed;inset:0;z-index:28;background:#0b0809;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));-webkit-user-select:none;user-select:none}
@@ -11577,13 +11606,13 @@ function mount(host,opt){
   function onRoom(id){
     const r=XelPlan.ROOMS[id];
     setTimeout(()=>{
-      if(id==='hall'){ toast('Le Hall et la commu arrivent bientôt 🎤'); P.back(); return; }
-      if(id==='wc'){ toast('Le Xel se recoiffe… et la corbeille est déjà vide 🚽'); P.back(); return; }
+      if(id==='hall'){ window.XS&&XS.toast('Le Hall et la commu arrivent bientôt 🎤'); P.back(); return; }
+      if(id==='wc'){ window.XS&&XS.toast('Le Xel se recoiffe… et la corbeille est déjà vide 🚽'); P.back(); return; }
       ov.hidden=true; P.back();
       if(id==='technique'){ const b=document.getElementById('bSet'); if(b) b.click(); return; }
-      if(id==='sport'){ navGo('vPistes'); try{ startTour(true); }catch(e){} return; }
+      if(id==='sport'){ navGo('vPistes'); try{ window.XS&&XS.tour(); }catch(e){} return; }
       navGo(r.view);
-      if(id==='disquaire') toast('Ton instru : touche 📂 sur la piste Instru');
+      if(id==='disquaire') window.XS&&XS.toast('Ton instru : touche 📂 sur la piste Instru');
       if(id==='cuisine') setTimeout(()=>document.querySelector('#vPartager [data-bk=save]')?.scrollIntoView({block:'center'}),120);
       if(id==='projection') setTimeout(()=>document.getElementById('bVideo')?.scrollIntoView({block:'center'}),120);
     },250);
@@ -11600,6 +11629,36 @@ function mount(host,opt){
   /* le plan accueille au démarrage (pas pendant les tests automatiques, comme l'intro) */
   let auto=true; try{ auto=!navigator.webdriver; }catch(e){}
   if(auto) setTimeout(()=>{ try{ window.openPlan(); }catch(e){} },400);
+})() ;
+</script>
+<script id="cabscjs">
+/* ---- 2.12.0 : la cabine. Le micro appuie sur le vrai REC, le casque sur le vrai Retour, le pupitre ouvre le Texte, les cassettes « Retrouver une ancienne prise ». Rien ne touche au son. ---- */
+(function(){
+  const g=id=>document.getElementById(id); const sc=g('cabSc'); if(!sc) return;
+  const pose=n=>(window.XEL_POSES&&window.XEL_POSES[n])||'';
+  const x=g('cabXel'); x.setAttribute('href',pose('salue'));
+  let fold=false; try{ fold=localStorage.getItem('cabFold')==='1'; }catch(e){}
+  const setFold=f=>{ fold=f; sc.classList.toggle('fold',f); g('cabFold').textContent=(f?'▸':'▾')+' La cabine'; g('cabFold').setAttribute('aria-expanded',String(!f)); try{ localStorage.setItem('cabFold',f?'1':'0'); }catch(e){} };
+  setFold(fold); g('cabFold').onclick=()=>setFold(!fold);
+  const act=(el,f)=>{ el.addEventListener('click',f); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); f(); } }); };
+  const mic=g('cabMic'); let t=null, long=false;
+  mic.addEventListener('pointerdown',()=>{ long=false; clearTimeout(t); t=setTimeout(()=>{ long=true; try{ window.openPlan&&window.openPlan(); }catch(e){} },550); });
+  mic.addEventListener('pointerup',()=>{ clearTimeout(t); if(!long) g('bRec')?.click(); });
+  mic.addEventListener('pointerleave',()=>clearTimeout(t));
+  mic.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); g('bRec')?.click(); } });
+  act(g('cabCasque'),()=>g('bMon')?.click());
+  act(g('cabPupitre'),()=>{ document.querySelector('.nav [data-view="vTexte"]')?.click(); setTimeout(()=>g('tabW')?.click(),60); });
+  act(g('cabK7'),()=>document.querySelector('[data-rescue]')?.click());
+  let dz=0; x.addEventListener('click',()=>{ dz++; x.setAttribute('x',dz%2?28:96); x.setAttribute('href',pose('jumpB')); setTimeout(()=>x.setAttribute('href',pose(rec?'enregistre':'wink')),260); });
+  let rec=false;
+  setInterval(()=>{
+    let r=false; try{ r=!!(window.XS&&XS.rec()); }catch(e){}
+    const mon=g('bMon')?.getAttribute('aria-pressed')==='true';
+    g('cabCasqueL').setAttribute('fill',mon?'#ff2a1f':'#5a1a16');
+    if(r===rec) return; rec=r;
+    g('cabAirT').setAttribute('fill',r?'#ff2a1f':'#4a1a16'); g('cabAirT').classList.toggle('cabon',r);
+    g('cabDot').setAttribute('fill',r?'#ff2a1f':'#5a1a16'); x.setAttribute('href',pose(r?'enregistre':'salue'));
+  },300);
 })() ;
 </script>
 </body>
