@@ -933,7 +933,7 @@ body{background:#121214}
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.19.0 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.20.0 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -1425,7 +1425,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.19.0';
+const APP_PUB = '2.20.0';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -4335,6 +4335,14 @@ XS.ins = () => { const t = trRole('instru'); if(!t) return null;
     mk: S.markers.map((m, i) => ({ i, n: m.name, t: m.t, f: fmt(m.t, true) })).sort((a, b) => a.t - b.t) }; };
 XS.insImport = () => { let t = trRole('instru'); if(!t){ t = addTrack('Instru', 'instru'); renderTracks(); } importFor = t; $('#file').click(); };
 XS.insXf = (kind, d) => instruXf(trRole('instru'), kind, d);
+/* 2.20.0 : la Bibliothèque range les vrais projets et les vraies sessions */
+XS.pj = () => ({ open: pjOpen, list: projects.map(p => ({ id: p.id, t: p.title || 'Sans titre', ty: p.type, pr: pjProg(p), n: p.tracks.length })) });
+XS.pjOpen = id => { pjOpen = id; pjDelArm = false; renderProjets(); };
+XS.sess = () => ({ cur: sess.id, name: sess.name || '', link: sess.link || '',
+  list: sessIndex.slice().sort((a, b) => b.updated - a.updated).map(x => ({ id: x.id, n: x.name || 'Sans nom', lab: linkLabel(x.link) || 'Pas liée à un projet', dur: fmt(x.dur || 0, true), d: new Date(x.updated).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) })) });
+XS.sessLinks = () => { renderSessBar(); return [...$('#sessLink').options].map(o => [o.value, o.textContent]); };
+XS.sessSet = (k, v) => { const el = $(k === 'name' ? '#sessName' : '#sessLink'); el.value = v; el.dispatchEvent(new Event(k === 'name' ? 'input' : 'change')); };
+XS.sessOpen = id => openSession(id); XS.sessNew = () => newSession(); XS.sessDel = id => deleteSession(id);
 function heardLat(){ const o = ctx.outputLatency || 0; return (o > 0.005 ? o : routeKey() === 'bt' ? 0.17 : 0.02) + (ctx.baseLatency || 0); }
 function loopOrigin(){
   if(txFrom === 'zero') return 0;
@@ -7030,7 +7038,11 @@ function txSecMeta(lines){
 }
 function txFsSet(i){ i = clamp(+i || 0, 0, TX_FS.length - 1); store.set('txFs', i); document.documentElement.style.setProperty('--txfs', TX_FS[i] + 'px'); const b = $('#txAa'); if(b) b.textContent = 'Aa ' + TX_FS[i]; if(txCM) txCM.requestMeasure(); }
 function txCorrSet(on){ store.set('txCorr', !!on); const b = $('#txCorr'); if(b){ b.setAttribute('aria-pressed', String(!!on)); b.textContent = 'Correction : ' + (on ? 'oui' : 'non'); } if(txCM) txCM.dispatch({ effects: txCM._corr.reconfigure(txCM._corrAttr()) }); else { ta.spellcheck = !!on; ta.setAttribute('autocorrect', on ? 'on' : 'off'); ta.setAttribute('autocapitalize', on ? 'sentences' : 'off'); } }
-function txFull(on){ document.body.classList.toggle('txfull', on); const b = $('#txFull'); if(b){ b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '✕ Quitter le plein écran' : '⤢ Plein écran'; b.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran'); } if(on){ window.scrollTo(0, 0); } if(txCM){ txCM.requestMeasure(); if(on) setTimeout(() => txCM.focus(), 60); } }
+function txFull(on){
+  const tv = $('#vTexte');
+  if(on && tv && tv.closest('#xroom') && !window.__txHome){ const m = document.createComment('txfull'); tv.parentNode.insertBefore(m, tv); window.__txHome = m; document.body.classList.add('xrb-full'); document.body.appendChild(tv); }
+  if(!on && window.__txHome){ const m = window.__txHome; window.__txHome = null; if(m.parentNode) m.parentNode.insertBefore(tv, m); m.remove(); document.body.classList.remove('xrb-full'); }
+  document.body.classList.toggle('txfull', on); const b = $('#txFull'); if(b){ b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '✕ Quitter le plein écran' : '⤢ Plein écran'; b.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran'); } if(on){ window.scrollTo(0, 0); } if(txCM){ txCM.requestMeasure(); if(on) setTimeout(() => txCM.focus(), 60); } }
 /* la ligne où est le curseur, et sa partie */
 function txCurLine(){ const L = ta.value.split('\n'); const idx = ta.value.slice(0, ta.selectionStart).split('\n').length - 1; return { L, idx }; }
 function txSecRange(){
@@ -9774,8 +9786,9 @@ const TOUR = [
   { sel: ['#plusBtn'], t: 'Le bouton +', b: 'Ajoute une piste, pose un repère (couplet, refrain), lance une boucle pour refaire juste une phrase, et retrouve toutes tes sessions. Tout se sauvegarde tout seul.' },
   { sel: ['.nav [data-plan]'], t: 'Le plan du studio 🏠', b: 'Ton studio vu du dessus, sur deux étages. Touche une pièce : je marche jusque-là par les couloirs et on rentre dedans. Chaque pièce ouvre le vrai écran avec tous ses outils. « Mode déco » pour ranger les pièces comme tu veux. Et essaie de me taper, pour voir.' },
   { t: 'La Cabine 🎙️', b: 'Dans la Cabine : le micro enregistre, la lampe ON AIR s’allume, le casque c’est ton retour, les cassettes tes anciennes prises. En dessous, le magnéto : compteur, ⏮ ▶ ■ ⟳ ↶, et tes bandes (R pour armer, M, S, volume, pan, couleur, import). Le Tiroir range tout le reste : boucle, repères, zoom, tailles, sessions, aide.' },
+  { t: 'La Bibliothèque 📚', b: 'Dans la Bibliothèque : chaque classeur de l’étagère est un projet (single, EP, album), touche-le pour l’ouvrir, le « + » en crée un. La boîte « Sessions » range tous tes sons : ouvre, renomme, lie à un titre. Le carton retrouve une ancienne prise.' },
   { t: 'Le Disquaire 🎵', b: 'Chez le disquaire : le bac importe ton instru, la platine l’écoute seule, l’ardoise montre son tempo et sa tonalité, le bouton règle son volume, les ciseaux montrent ses parties. En dessous : tonalité et vitesse de l’instru, d’un demi-ton ou de 2 BPM à la fois.' },
-  { t: 'L’écran du téléphone 📱', b: 'Chaque pièce s’adapte à ton écran : petit téléphone, grand, couché ou ordi. Dans le carnet en plein écran, le bouton rouge « ✕ Quitter le plein écran » est toujours en haut.' },
+  { t: 'L’écran du téléphone 📱', b: 'Chaque pièce s’adapte à ton écran : petit téléphone, grand, couché ou ordi. Dans le carnet en plein écran, le bouton rouge « ✕ Quitter le plein écran » est en haut, et la croix rouge en bas.' },
   { t: 'Le Mastering 💿', b: 'Dans le Mastering : chaque disque est un style (Naturel, Rap moderne, Chaud), le sélecteur choisit le volume (Streaming ou Fort), la platine lance l’écoute, « Sans master » compare, le VU-mètre montre ta sortie, « Exporter » presse ton son. Les réglages avancés sont en dessous et dans Outils.' },
   { t: 'Le Bureau ✍️', b: 'Dans le Bureau : le dictionnaire (rimes), le dictaphone (dicter), le métronome (caler sur le tempo), la lampe (plein écran). Dessous, ton carnet : les intercalaires de couleur ajoutent une section, les outils sont rangés autour. « 🎤 Prompteur » pour le texte qui défile. Tout le reste (calage, vitesse, rythmique) est dans Outils.' },
   { t: 'La Régie 🎛️', b: 'Dans la Régie, ta console : une tranche par piste. Glisse le fader pour le volume, tourne le bouton (glisse à gauche ou à droite) pour le pan, M pour couper, S pour écouter seule, touche le nom pour choisir la piste. Juste en dessous, le rack d’effets de la piste choisie : touche un module pour le régler, son interrupteur pour l’allumer. Puis l’onde, pour travailler un bout précis. Avant / après et Rééquilibrer sont sur la console, le reste dans Outils.' },
@@ -11529,6 +11542,27 @@ body.xr-regie .mxsheet{background:linear-gradient(180deg,#172a42,#0b1626)!import
 @keyframes xraig{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
 #xroom.r-bureau #xrAig{transform-origin:212px 142px;animation:xraig 1.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){#xroom.r-bureau #xrAig{animation:none}}
+/* 2.20.0 : même look quand le carnet sort de la pièce en plein écran */
+body.xrb-full #vTexte>.cardhead,body.xrb-full #txPlayer{display:none!important}
+body.xrb-full #vTexte{background:#0b0809;border:0;box-shadow:none;padding:0}
+body.xrb-full .secbar{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0 6px;background:none;border:0}
+body.xrb-full .secbar .note{display:none}
+body.xrb-full .secbar .sbtn{border-radius:10px 10px 0 0!important;border:0!important;min-height:34px;padding:0 10px;color:#121214!important;font-weight:800;box-shadow:none!important}
+body.xrb-full .secbar .sbtn:nth-of-type(6n+1){background:#f2c96b!important}
+body.xrb-full .secbar .sbtn:nth-of-type(6n+2){background:#f5e9d6!important}
+body.xrb-full .secbar .sbtn:nth-of-type(6n+3){background:#ffb4ad!important}
+body.xrb-full .secbar .sbtn:nth-of-type(6n+4){background:#c9e6ff!important}
+body.xrb-full .secbar .sbtn:nth-of-type(6n+5){background:#d9d2ff!important}
+body.xrb-full .secbar .sbtn:nth-of-type(6n){background:#c8f0d8!important}
+body.xrb-full #viewW .cm-editor,body.xrb-full #viewW textarea#lyrics{background:#f5e9d6!important;color:#1a1410!important;border-radius:4px 4px 12px 12px;box-shadow:inset 34px 0 0 -32px #e0574e,0 8px 20px rgba(0,0,0,.5)}
+body.xrb-full #viewW .cm-editor .cm-content{caret-color:#121214;color:#1a1410}
+body.xrb-full #viewW .cm-editor .cm-gutters{background:#efe1c8!important;color:#8a7a5c!important;border-right:2px solid #e0574e!important}
+body.xrb-full #viewW .cm-editor .cm-activeLine{background:rgba(255,207,90,.25)!important}
+body.xrb-full .lstat{color:#c9b99c}
+body.xrb-full .txtop,body.xrb-full .txtools,body.xrb-full .dictbar{background:linear-gradient(180deg,#3a2614,#24170c);border-radius:12px;padding:6px;border:1px solid #5a4a30}
+body.xrb-full .txtop .sbtn,body.xrb-full .txtools .sbtn,body.xrb-full .dictbar .sbtn{background:#f5e9d6!important;color:#121214!important;border:0!important;border-radius:9px;font-weight:700;box-shadow:0 3px 0 #a8987a!important}
+body.xrb-full #viewP .prompt{background:#07090b!important;color:#fff4d8;border-radius:14px;box-shadow:inset 0 0 0 3px #1d2228,0 8px 20px rgba(0,0,0,.6)}
+body.xrb-full #viewP .ipan,body.xrb-full #viewP .tstart,body.xrb-full #viewP .pbar{background:linear-gradient(180deg,#1a1410,#100b07);border-radius:12px;border:1px solid #3a2a1a}
 </style>
 <style id="xmascss">
 /* 2.18.0 : la bulle du Xel s'en va toute seule, « ? » par pièce, plein écran du carnet propre, le vrai Mastering */
@@ -11580,11 +11614,47 @@ body.txfull #xroom .xr-body{isolation:auto;z-index:auto}
 @keyframes dqspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#xroom.r-disquaire #dqDisc.spin{animation:none}#xdq .dq-card.dq-flash{animation:none}}
 </style>
+<style id="xbibcss">
+/* 2.20.0 : la vraie Bibliothèque. Les classeurs (projets) sur l'étagère, la boîte des sessions, le carton des anciennes prises */
+#xbib{display:none}
+#xroom.r-biblio #xrDeck{display:flex}
+#xroom.r-biblio .xr-top .xr-k,#xroom.r-biblio .xr-clock{display:none}
+#xroom.r-biblio #xbib{display:block}
+#xroom.r-biblio #vProjets>.cardhead{display:none!important}
+#xroom.r-biblio #vProjets{background:transparent;border:0;box-shadow:none;padding:0}
+#xroom.r-biblio.bib-sess #vProjets{display:none!important}
+#xroom.r-biblio.bib-sess #xbSess{display:flex}
+#xbSess{display:none;flex-direction:column;gap:10px;padding:2px 2px 16px}
+#xbib .xb-tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;padding:0 4px;margin-bottom:8px}
+#xbib .xb-t{min-height:38px;border:0;border-radius:10px 10px 0 0;padding:0 12px;background:#4a3020;color:#f5e9d6;font:800 13px var(--body)}
+#xbib .xb-t[aria-pressed=true]{background:#f5e9d6;color:#1a1410}
+#xbib .xb-sp{flex:1}
+#xbib .xb-a{min-height:38px;border-radius:10px;border:1px solid #5a4a30;background:#2a1c10;color:#f5e9d6;font:700 12.5px var(--body);padding:0 10px}
+#xbib .xb-a.main{min-height:44px;background:linear-gradient(180deg,#f2c96b,#c9922a);color:#1a1410;border:0;box-shadow:0 3px 0 #6b4a14}
+#xbib .xb-a.del{background:#ff2a1f;border-color:#ff2a1f;color:#fff}
+#xbib .xb-cur{display:flex;flex-direction:column;gap:6px;border-radius:14px;padding:10px 12px;background:#f5e9d6;color:#1a1410;box-shadow:inset 10px 0 0 #7a1510}
+#xbib .xb-cur small{font:800 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:#7a5a3a;padding-left:8px}
+#xbib .xb-cur input,#xbib .xb-cur select{min-height:40px;border-radius:8px;border:1px solid #c9b99c;background:#fffaf0;color:#1a1410;font:600 14px var(--body);padding:0 8px;margin-left:8px}
+#xbib .xb-s{display:flex;align-items:center;gap:8px;border-radius:12px;padding:8px 10px;background:#2a1c10;box-shadow:inset 0 0 0 1px #5a4a30}
+#xbib .xb-s.cur{box-shadow:inset 0 0 0 2px #ffcf5a}
+#xbib .xb-si{flex:1;min-width:0;display:flex;flex-direction:column}
+#xbib .xb-si b{font:800 14px var(--body);color:#f5e9d6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#xbib .xb-si span{font:500 11.5px var(--body);color:#c9b99c}
+#xbib .xb-on{font:800 11px var(--body);color:#ffcf5a}
+#xbib .xb-n{margin:0;font:500 12.5px/1.4 var(--body);color:#c9b99c}
+#xroom.r-biblio #pjBody{border-radius:14px;padding:10px;background:linear-gradient(180deg,#2a1c10,#1c120a);box-shadow:inset 0 0 0 1px #5a4a30}
+#xroom.r-biblio #pjBody>.note{color:#e8dccb}
+#xroom.r-biblio .pjcard{background:linear-gradient(90deg,#7a1510 0 10px,#f5e9d6 10px)!important;border:0!important;border-radius:4px 12px 12px 4px!important;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+#xroom.r-biblio .pjcard .pjinfo,#xroom.r-biblio .pjcard .pjinfo *{color:#1a1410!important}
+#xroom.r-biblio .pjcard .pjcover{margin-left:10px}
+#xroom.r-biblio .pjcoverbig{border-radius:6px;box-shadow:0 8px 18px rgba(0,0,0,.6)}
+#xroom.r-biblio .trk{border-radius:10px}
+</style>
 <style id="xfitcss">
 /* 2.19.0 : chaque pièce s'adapte à l'écran (petit téléphone, grand, couché, ordi) */
 body.txfull #vTexte{padding:max(6px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-right,0px)) 0 max(6px,env(safe-area-inset-left,0px))!important}
 body.txfull #viewW .txtop{flex-wrap:wrap}
-body.txfull #txFull,body.txfull #txFullX{background:#ff2a1f!important;color:#fff!important;box-shadow:0 3px 0 #7a1510!important}
+body.txfull #vTexte #txFull,body.txfull #vTexte #txFullX{background:#ff2a1f!important;color:#fff!important;box-shadow:0 3px 0 #7a1510!important}
 body.txfull #txFullX{order:-1}
 #xrDeck .xd-k{min-width:0;flex:1 1 34px;max-width:48px}
 #xrDeck .xd-tools{flex:none}
@@ -11623,7 +11693,7 @@ body.txfull #txFullX{order:-1}
 </style>
 <script id="xplanjs">
 /* pièces refaites : la pancarte EN TRAVAUX s'enlève au fur et à mesure */
-window.XP_DONE=['cabine','regie','bureau','master','disquaire'];
+window.XP_DONE=['cabine','regie','bureau','master','disquaire','biblio'];
 /* ===== XelPlan : le studio vu du dessus, deux étages, le Xel qui circule par les couloirs (StudioXel 2.11.0) =====
    Uniquement de la navigation et de l'apparence : aucun réglage du son. */
 (function(){
@@ -11913,10 +11983,14 @@ function mount(host,opt){
       act:{bac:()=>XS.insImport(),platine:()=>dqListen(),ardoise:()=>dqGo('dqTempoC'),vol:()=>dqGo('dqVolC'),ciseaux:()=>dqGo('dqMkC')},
       after:()=>{ g('xdq').scrollTop=0; ROOM.disquaire.sync(); },
       sync:()=>dqSync()},
-    biblio:{view:'vProjets',bg:'#2a1c10',say:'Tes classeurs : chaque projet a sa pochette et sa tracklist.',
-      svg:`<rect x="20" y="20" width="360" height="200" fill="#4a3020"/>`+[0,1,2].map(r=>`<rect x="20" y="${80+r*60}" width="360" height="8" fill="#2c1a0c"/>`).join('')+[...Array(12)].map((_,i)=>`<rect x="${36+(i%6)*56}" y="${30+Math.floor(i/6)*60}" width="40" height="50" rx="3" fill="${['#7a1510','#17406e','#1f5a4a','#6b5a2e','#4b2b6b','#c9a26b'][i%6]}"/>`).join('')
-        +H('carton','Retrouver une ancienne prise',`<rect x="140" y="160" width="120" height="56" rx="4" fill="#b08a5a"/><text x="200" y="194" text-anchor="middle" font-size="12" font-weight="800" fill="#2c1a0c">ANCIENNES PRISES</text>`),
-      act:{carton:click('[data-rescue]')}},
+    biblio:{view:'vProjets',bg:'#2a1c10',say:'Tes classeurs : un par projet. La boîte : tes sessions. Le carton : tes anciennes prises.',
+      help:'Sur l’étagère, chaque classeur est un projet (single, EP, album) : touche-le pour l’ouvrir, le « + » en crée un. La boîte « Sessions » range tous tes sons enregistrés : ouvre, renomme, lie à un titre. Le carton retrouve une ancienne prise.',
+      svg:`<rect width="400" height="300" fill="#2a1c10"/><rect x="14" y="10" width="372" height="170" rx="6" fill="#3a2414" stroke="#1c120a" stroke-width="5"/><rect x="14" y="92" width="372" height="8" fill="#1c120a"/><rect x="14" y="172" width="372" height="10" fill="#1c120a"/><g id="xbShelf"></g><rect y="182" width="400" height="118" fill="#1c120a"/>`
+        +H('sess','Mes sessions',`<rect x="20" y="206" width="132" height="78" rx="6" fill="#6b5a2e" stroke="#2c1a0c" stroke-width="4"/><rect x="20" y="206" width="132" height="18" rx="6" fill="#7d6a38"/><rect x="62" y="232" width="48" height="22" rx="4" fill="#f5e9d6"/><text x="86" y="247" text-anchor="middle" font-size="10" font-weight="900" fill="#2c1a0c">SESSIONS</text><text id="xbSessT" x="86" y="274" text-anchor="middle" font-size="9" font-weight="700" fill="#f5e9d6">tes sons</text>`)
+        +H('carton','Retrouver une ancienne prise',`<rect x="250" y="210" width="132" height="74" rx="4" fill="#b08a5a" stroke="#5a3a1a" stroke-width="3"/><path d="M250 210l20-14h92l20 14" fill="#c9a26b" stroke="#5a3a1a" stroke-width="3"/><text x="316" y="246" text-anchor="middle" font-size="11" font-weight="900" fill="#2c1a0c">ANCIENNES</text><text x="316" y="262" text-anchor="middle" font-size="11" font-weight="900" fill="#2c1a0c">PRISES</text>`),
+      act:{pj:h=>{ if(h?.dataset.id){ XS.pjOpen(h.dataset.id); xbTab('pj'); xbGo(); } },pjnew:()=>{ xbTab('pj'); q('#pjNew')?.click(); xbGo(); },sess:()=>{ xbTab('sess'); xbGo(); },carton:click('[data-rescue]')},
+      after:()=>{ xbTab('pj'); xbSync(true); },
+      sync:()=>xbSync()},
     projection:{view:'vPartager',bg:'#1a0f14',say:'L’écran pour ton Reel, le projecteur pour partager.',
       svg:`<rect x="40" y="20" width="320" height="150" rx="6" fill="#f5e9d6"/><rect x="52" y="30" width="296" height="130" fill="#1a0f14"/>`+H('reel','Créer mon Reel',`<text x="200" y="100" text-anchor="middle" font-size="18" font-weight="800" fill="#ff6a9a">TON REEL</text>`)+H('proj','Le projecteur',`<rect x="170" y="210" width="60" height="34" rx="6" fill="#2a2a2e"/><circle cx="200" cy="227" r="10" fill="#9fd0ff"/>`),
       act:{reel:click('#bVideo'),proj:()=>g('bVideo')?.scrollIntoView({block:'center'})},after:()=>setTimeout(()=>g('bVideo')?.scrollIntoView({block:'center'}),150)},
@@ -11938,12 +12012,13 @@ function mount(host,opt){
       if(id==='wc'){ window.planBack&&planBack(); return toast('🚧 Les toilettes sont en travaux… le Xel se recoiffe quand même 🚽'); }
       return;
     }
+    if(document.body.classList.contains('txfull')) q('#txFull')?.click();
     putBack(); window.planHide&&planHide();
     nav(r.view)();
     const v=g(r.view); if(!v) return;
     mark=document.createComment('xroom'); v.parentNode.insertBefore(mark,v); g('xrBody').appendChild(v); moved=v; v.hidden=false;
     cur=id; g('xrName').textContent=(window.XelPlan&&XelPlan.ROOMS[id]?.n)||id; g('xrSay').textContent=r.say; sayShow();
-    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'||id==='master'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:id==='bureau'?338:id==='disquaire'?178:12}" y="${id==='cabine'?150:id==='bureau'?96:id==='disquaire'?30:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
+    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'||id==='master'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:id==='bureau'?338:id==='disquaire'?178:id==='biblio'?172:12}" y="${id==='cabine'?150:id==='bureau'?96:id==='disquaire'?30:id==='biblio'?196:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
     g('xrWip').hidden=(window.XP_DONE||[]).includes(id);
     ov.className='r-'+id; closeDrawer(); if(window.__xrFill) window.__xrFill(id); document.body.classList.toggle('xr-regie',id==='regie'); if(id==='regie') setTimeout(()=>drawStrips(true),60);
     ov.hidden=false; g('xrBody').scrollTop=0; if(r.after) r.after();
@@ -11952,7 +12027,7 @@ function mount(host,opt){
   function sayShow(){ const b=g('xrSay'); b.hidden=false; b.classList.remove('xr-out'); clearTimeout(sayT); sayT=setTimeout(()=>{ b.classList.add('xr-out'); setTimeout(()=>{ if(b.classList.contains('xr-out')) b.hidden=true; },400); },5000); }
   g('xrSay').addEventListener('click',()=>{ clearTimeout(sayT); g('xrSay').hidden=true; });
   g('xrHelp').onclick=()=>{ const r=ROOM[cur]; if(!r) return; if(r.help){ g('xrSay').textContent=r.help; sayShow(); clearTimeout(sayT); sayT=setTimeout(()=>{ g('xrSay').classList.add('xr-out'); setTimeout(()=>{ if(g('xrSay').classList.contains('xr-out')) g('xrSay').hidden=true; },400); },9000); return; } g('xrSay').textContent=r.say; sayShow(); const qh=q('#'+r.view+' .qhelp'); if(qh) setTimeout(()=>qh.click(),150); };
-  window.closeRoom=function(){ closeDrawer(); putBack(); ov.hidden=true; ov.className=''; document.body.classList.remove('xr-regie'); cur=null; };
+  window.closeRoom=function(){ if(document.body.classList.contains('txfull')) q('#txFull')?.click(); closeDrawer(); putBack(); ov.hidden=true; ov.className=''; document.body.classList.remove('xr-regie'); cur=null; };
   /* ---- le magnéto de la Cabine : les touches appuient sur les vraies ---- */
   g('xdHome').onclick=click('#bHome'); g('xdPlay').onclick=click('#bPlay'); g('xdStop').onclick=click('#bStop'); g('xdRep').onclick=click('#bRep'); g('xdUndo').onclick=click('#bUndo');
   /* ---- le tiroir : tous les autres outils de l'ancien écran, sans en oublier un ---- */
@@ -12027,6 +12102,44 @@ function mount(host,opt){
     const ns=JSON.stringify(i.mk); if(ns!==dqSig){ dqSig=ns; g('dqMk').innerHTML=i.mk.length?i.mk.map(m=>'<button class="dq-p" data-mki="'+m.i+'">'+String(m.n).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+' · '+m.f+'</button>').join(''):'<p class="dq-n">Pas encore de parties. Pose un repère pendant l’écoute, ou cale-les en écoutant.</p>'; }
     dq.querySelectorAll('[data-dq]').forEach(b=>{ b.disabled=!i.has; });
   }
+  DRAWERS.biblio=[
+    ['Projets',[['+ Nouveau projet',()=>{ xbTab('pj'); q('#pjNew')?.click(); return null; }],['← Tous les projets',()=>{ xbTab('pj'); q('#pjBack')?.click(); return null; }],['🖼️ Mettre la pochette',()=>{ xbTab('pj'); const c=q('#pjCover'); if(c) c.click(); else toast('Ouvre d’abord un projet (touche son classeur).'); return null; }],['+ Ajouter un titre',()=>{ xbTab('pj'); const c=q('#pjAddTrack'); if(c) c.click(); else toast('Ouvre d’abord un projet (touche son classeur).'); return null; }]]],
+    ['Sessions',[['🗂️ Mes sessions',()=>{ xbTab('sess'); return null; }],['+ Nouvelle session',()=>{ XS.sessNew(); return null; }]]],
+    ['Rangement',[['🛟 Anciennes prises','[data-rescue]']]],
+    ['Aide et réglages',[['? Aide de la bibliothèque',()=>{ g('xrHelp').click(); return null; }],['⚙️ Réglages','#bSet']]]
+  ];
+  const xb=document.createElement('div'); xb.id='xbib';
+  xb.innerHTML='<div class="xb-tabs"><button class="xb-t" data-xb="pj" aria-pressed="true">📚 Projets</button><button class="xb-t" data-xb="sess" aria-pressed="false">🗂️ Sessions</button><span class="xb-sp"></span><button class="xb-a" id="xbBack" hidden>← Tous les projets</button><button class="xb-a" id="xbNew">+ Nouveau projet</button></div>'
+    +'<div id="xbSess"><div class="xb-cur"><small>Session ouverte</small><input id="xbName" maxlength="60" placeholder="Nom de la session" aria-label="Nom de la session ouverte"><select id="xbLink" aria-label="Lier la session à un titre de projet"></select></div>'
+    +'<button class="xb-a main" id="xbSNew">+ Nouvelle session</button><div id="xbList"></div></div>';
+  g('xrBody').appendChild(xb);
+  let xbCur='pj', xbSig='', xbShelfSig='', xbArm=null;
+  function xbTab(t){ xbCur=t; ov.classList.toggle('bib-sess',t==='sess'); xb.querySelectorAll('[data-xb]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.xb===t))); if(t==='sess'){ xbLinks(); xbSync(true); } }
+  function xbGo(){ setTimeout(()=>{ g('xrBody').scrollTop=0; },60); }
+  function xbLinks(){ const L=XS.sessLinks(), s0=XS.sess(); g('xbLink').innerHTML=L.map(([v,t])=>'<option value="'+v.replace(/"/g,'&quot;')+'">'+t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</option>').join(''); g('xbLink').value=s0.link; }
+  const xesc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  xb.addEventListener('click',e=>{ const t=e.target.closest('[data-xb]'); if(t){ xbTab(t.dataset.xb); return; }
+    const o=e.target.closest('[data-xo]'), d=e.target.closest('[data-xd]');
+    if(o){ XS.sessOpen(o.dataset.xo); setTimeout(()=>xbSync(true),400); return; }
+    if(d){ const id=d.dataset.xd; if(xbArm!==id){ xbArm=id; xbSync(true); setTimeout(()=>{ if(xbArm===id){ xbArm=null; xbSync(true); } },3000); return; } xbArm=null; XS.sessDel(id); toast('Session supprimée.'); setTimeout(()=>xbSync(true),300); } });
+  g('xbBack').onclick=()=>{ q('#pjBack')?.click(); xbSync(true); };
+  g('xbNew').onclick=()=>{ q('#pjNew')?.click(); xbSync(true); };
+  g('xbSNew').onclick=()=>{ XS.sessNew(); setTimeout(()=>{ xbLinks(); xbSync(true); },400); };
+  g('xbName').addEventListener('input',e=>XS.sessSet('name',e.target.value));
+  g('xbLink').addEventListener('change',e=>XS.sessSet('link',e.target.value));
+  function xbSync(force){ const P=XS.pj(), S0=XS.sess(); if(!P) return;
+    g('xbBack').hidden=!P.open||xbCur!=='pj'; g('xbNew').hidden=!!P.open||xbCur!=='pj';
+    const col=['#5a6478','#6fa8ff','#c58bff','#f2b544','#ff8a65','#4fd1b5'];
+    const sh=JSON.stringify([P.list,P.open]); if(force||sh!==xbShelfSig){ xbShelfSig=sh; const box=g('xbShelf');
+      if(box){ const items=P.list.slice(0,17); box.innerHTML=items.map((p,k)=>{ const row=k<9?0:1, x=24+(k%9)*40, y=row?106:22, c=col[Math.min(5,Math.floor(p.pr/20))];
+          return `<g class="xr-hot" data-h="pj" data-id="${xesc(p.id)}" role="button" tabindex="0" aria-label="Ouvrir le projet ${xesc(p.t)}"><rect x="${x}" y="${y}" width="34" height="66" rx="3" fill="${p.id===P.open?'#ffcf5a':['#7a1510','#17406e','#1f5a4a','#6b5a2e','#4b2b6b','#c9a26b'][k%6]}" stroke="#120a05" stroke-width="2"/><rect x="${x+4}" y="${y+50}" width="26" height="10" rx="2" fill="#f5e9d6"/><rect x="${x+4}" y="${y+50}" width="${Math.round(26*p.pr/100)}" height="10" rx="2" fill="${c}"/><text transform="rotate(-90 ${x+20} ${y+46})" x="${x+20}" y="${y+46}" font-size="9" font-weight="800" fill="${p.id===P.open?'#121214':'#f5e9d6'}">${xesc(p.t.slice(0,9))}</text></g>`; }).join('');
+        const k=items.length; if(k<18){ const row=k<9?0:1, x=24+(k%9)*40, y=row?106:22; box.innerHTML+=`<g class="xr-hot" data-h="pjnew" role="button" tabindex="0" aria-label="Nouveau projet"><rect x="${x}" y="${y}" width="34" height="66" rx="3" fill="none" stroke="#f5e9d6" stroke-width="2" stroke-dasharray="5 4"/><text x="${x+17}" y="${y+42}" text-anchor="middle" font-size="24" font-weight="800" fill="#f5e9d6">+</text></g>`; } } }
+    const st=g('xbSessT'); if(st){ const n=S0.list.length; st.textContent=n?n+' session'+(n>1?'s':''):'tes sons'; }
+    if(xbCur!=='sess') return;
+    if(document.activeElement!==g('xbName')&&g('xbName').value!==S0.name) g('xbName').value=S0.name;
+    const sg=JSON.stringify([S0.list,S0.cur,xbArm]); if(!force&&sg===xbSig) return; xbSig=sg;
+    g('xbList').innerHTML=S0.list.length?S0.list.map(x=>'<div class="xb-s'+(x.id===S0.cur?' cur':'')+'"><div class="xb-si"><b>'+xesc(x.n)+'</b><span>'+xesc(x.lab)+' · '+x.dur+' · '+x.d+'</span></div>'+(x.id===S0.cur?'<span class="xb-on">ouverte</span>':'<button class="xb-a" data-xo="'+xesc(x.id)+'">Ouvrir</button>')+'<button class="xb-a'+(xbArm===x.id?' del':'')+'" data-xd="'+xesc(x.id)+'" aria-label="Supprimer la session">'+(xbArm===x.id?'Sûr ?':'✕')+'</button></div>').join(''):'<p class="xb-n">Aucune session sauvegardée pour l’instant. Importe une instru ou enregistre une prise : la session se sauvegarde toute seule.</p>';
+  }
   let DRAWER=DRAWERS.cabine;
   function fillDrawer(id){ DRAWER=DRAWERS[id]||[]; dr.innerHTML=DRAWER.map(([h,l],gi)=>'<h4>'+h+'</h4><div class="xd-g">'+l.map(([t,sel],bi)=>'<button data-g="'+gi+'" data-b="'+bi+'"'+(sel?'':' disabled')+'>'+t+'</button>').join('')+'</div>').join('')+'<button id="xdClose">Fermer le tiroir</button>'; }
   window.__xrFill=fillDrawer;
@@ -12054,7 +12167,7 @@ function mount(host,opt){
     if(k==='strip'){ q('#mixChips .tchip[data-id="'+h.dataset.id+'"]')?.click(); setTimeout(()=>{ drawStrips(true); g('strip')?.scrollIntoView({block:'start',behavior:'smooth'}); },120); return; }
     if(k==='mute'||k==='solo'){ rowOf(h.dataset.id)?.querySelector('.chip.'+k)?.click(); setTimeout(()=>drawStrips(true),80); return; }
     if(k==='fader'||k==='pan'){ return; }
-    const f=ROOM[cur]?.act?.[k]; if(f) f();
+    const f=ROOM[cur]?.act?.[k]; if(f) f(h);
   });
   svgEl.addEventListener('keydown',e=>{ const h=e.target.closest&&e.target.closest('[data-h]'); if(h&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); h.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
   let sig='';
