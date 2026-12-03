@@ -933,7 +933,7 @@ body{background:#121214}
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.10.8 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.10.9 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -1410,7 +1410,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.10.8';
+const APP_PUB = '2.10.9';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -1539,6 +1539,33 @@ async function jrWeekly(force){
   return ok;
 }
 setTimeout(() => jrWeekly(false), 20000);
+/* ---- 2.10.9 : autodiagnostic, une fois par jour, en arrière-plan. Jamais pendant une prise ou une lecture.
+   Il demande au site si ses fichiers sont là (sans les télécharger), regarde le moteur audio, la sauvegarde et les modules.
+   Tout va bien : une ligne dans le journal. Un souci : dans le journal et, si les statistiques sont activées, dans le rapport technique. ---- */
+const DIAG_FILES = ['rimes.txt', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'intro-normal.mp4'];
+async function selfCheck(force){
+  const day = new Date().toISOString().slice(0, 10);
+  if(!force && store.get('diagDay', '') === day) return null;
+  if(S.recording || S.recPrep || S.playing || busy || S.calib){ setTimeout(() => selfCheck(force), 60000); return null; }
+  store.set('diagDay', day);
+  const bad = [], ok = [];
+  const web = location.protocol === 'https:' && navigator.onLine !== false;
+  if(web){
+    for(const f of DIAG_FILES){
+      try{ const r = await fetch(f, { method: 'HEAD', cache: 'no-store' }); (r.ok ? ok : bad).push(r.ok ? f : f + ' absent du site (HTTP ' + r.status + ')'); }
+      catch(e){ /* réseau coupé en route : pas un souci de l'appli */ }
+    }
+  }
+  try{ if(ctx){ if(ctx.sampleRate < 44100) bad.push('moteur audio à ' + ctx.sampleRate + ' Hz'); else ok.push('moteur ' + ctx.sampleRate + ' Hz'); } }catch(e){}
+  try{ await dbDo('sessions', 'readonly', st => st.count()); ok.push('sauvegarde'); }catch(e){ bad.push('sauvegarde du téléphone inaccessible : ' + (e && e.message || e)); }
+  try{ if(navigator.storage?.estimate){ const e = await navigator.storage.estimate(); if(e.quota && e.usage / e.quota > 0.85) bad.push('stockage presque plein (' + Math.round(e.usage / e.quota * 100) + ' %)'); else ok.push('place'); } }catch(e){}
+  if(web){ if(AJ.lufs && AJ.tp && AJ.dat) ok.push('modules'); else bad.push('modules du master non chargés (' + ['dat', 'lufs', 'tp'].filter(k => !AJ[k]).join(', ') + ')'); }
+  try{ if(web && 'serviceWorker' in navigator){ const r = await navigator.serviceWorker.getRegistration(); if(r) ok.push('hors connexion'); else bad.push('copie hors connexion non installée'); } }catch(e){}
+  if(bad.length){ bad.forEach(m => { jr('w', '⚠️ autodiagnostic : ' + m); try{ jrUnusual('autodiagnostic : ' + m, 'autodiag'); }catch(e){} }); }
+  else jr('i', 'autodiagnostic : tout est bon (' + ok.length + ' vérifications)');
+  return { ok, bad };
+}
+setTimeout(() => selfCheck(false), 20000);
 setInterval(() => jrWeekly(false), 3600000);
 /* ---- Accès caché : 7 appuis rapides sur « Version … » dans Réglages ---- */
 { let taps = [];
