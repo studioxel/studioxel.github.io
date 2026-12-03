@@ -833,6 +833,29 @@ html.xi-wait::after{content:'';position:fixed;inset:0;background:#000;z-index:99
 @keyframes xtf{0%,60%{opacity:1}100%{opacity:0}}
 
 </style>
+<style id="lisible">
+/* 2.10.6 : lisibilité. Titres, onglets et boutons en Archivo ; plus de lueur rouge ; rouge plus clair pour les textes ; REC bien rouge */
+:root{--display:"Archivo","Arial Narrow",system-ui,sans-serif;--muted:#b9bbc2;--accent:#ff6a5f;--rec:#ff2a1f}
+body{background:#121214}
+.card{background:#1c1c20;border:1px solid #33333a;box-shadow:none}
+.cardhead{border-bottom:1px solid #2a2a2f}
+.cardhead h2{font:700 18px/1.2 var(--body);letter-spacing:0}
+.banner{border:1px solid #33333a;box-shadow:none}
+.nav{background:#1c1c20;border:1px solid #33333a;box-shadow:none}
+.nav button{font:650 13px/1 var(--body);letter-spacing:0;color:#c9cbd1}
+.nav button[aria-selected=true]{background:#f2eee8;color:#121214;box-shadow:none;transform:none}
+.sbtn,.toggle,.tbtn{border:1px solid #44444c;box-shadow:none}
+.sbtn,.tbtn{background:#26262b}
+.sbtn:active,.toggle:active,.tbtn:active{transform:scale(.97);box-shadow:none}
+.sbtn.primary{background:#f2eee8;color:#121214;border:1px solid #f2eee8;box-shadow:none;font-family:var(--body);font-weight:700;letter-spacing:0}
+.tbtn.rec{background:#ff2a1f;color:#fff;border:2px solid #ff2a1f;font-family:var(--body);font-weight:800;letter-spacing:.04em;box-shadow:none}
+.tbtn.rec.on{background:#ff2a1f;color:#fff;border-color:#F5E9D6;box-shadow:0 0 0 3px #ff2a1f,0 0 18px rgba(255,42,31,.8)}
+.wmurl{font-family:var(--body);font-weight:700}
+.gearo small.gearno{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+/* le Xel posé en haut à droite des cartes ne cache plus les boutons de l'en-tête */
+.xelhost>.cardhead{padding-right:66px}
+.gearnone{margin-top:10px}
+</style>
 </head>
 <body>
 
@@ -903,7 +926,7 @@ html.xi-wait::after{content:'';position:fixed;inset:0;background:#000;z-index:99
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.10.5 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.10.6 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -1380,7 +1403,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.10.5';
+const APP_PUB = '2.10.6';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -2507,6 +2530,28 @@ function releaseMic(force){
   setTimeout(() => { if(S.playing) ensureCtx(); }, 300);
   $('#meter').style.width = '0%';
 }
+/* 2.10.6 : on n'enregistre qu'avec des écouteurs. Haut-parleur (choisi) ou CarPlay (détecté) : la prise est bloquée, l'écoute reste permise */
+function recBlock(){
+  if(/carplay/i.test(S.routeInfo?.name || '')) return 'car';
+  if(S.outMode === 'hp') return 'hp';
+  if(S.outMode === 'car') return 'car';
+  return null;
+}
+function recBlockAsk(kind){
+  track('rec-bloque-' + kind);
+  const w = document.createElement('div'); w.className = 'welcome'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Écouteurs');
+  w.innerHTML = `<div class="wpanel"><h2>🎧 Mets tes écouteurs d'abord</h2><p>${kind === 'car'
+    ? 'Ton tél est branché sur la voiture : le micro de la voiture enregistre en qualité appel, et l\'instru sort des haut-parleurs. Le son serait forcément mauvais.<br><br>Débranche le tél de la voiture, mets tes écouteurs, et on y va.'
+    : 'Là, l\'instru sort du haut-parleur : le micro l\'entend autant que ta voix, et le son serait forcément mauvais.<br><br>Branche des écouteurs filaires ou connecte tes AirPods, et on y va.'} En attendant, tu peux écrire tes textes ou retoucher ton mix.</p>
+    ${kind === 'hp' ? '<button class="wbig" data-c="ear">J\'ai mis mes écouteurs</button>' : ''}<button class="${kind === 'hp' ? 'wlink' : 'wbig'}" data-c="ok">Compris</button></div>`;
+  w.addEventListener('click', async e => {
+    const c = e.target.closest('[data-c]')?.dataset.c; if(!c) return;
+    w.remove();
+    if(c === 'ear'){ const g = await gearAsk(); track('materiel-' + g.e + '-' + g.v); S.outMode = g.e; await detectHeadset('force');
+      toast(g.none ? 'Sans écouteurs, pas d\'enregistrement : tu peux écrire, écouter et mixer.' : 'C\'est bon 🎧 Touche REC.'); }
+  });
+  document.body.appendChild(w);
+}
 async function record(){
   if(S.recording){ pause(); return; }
   if(S.recPrep) return;
@@ -2540,6 +2585,7 @@ async function record0(){
   ensureCtx();
   await probeDefault();
   await detectHeadset(true);
+  { const blk = recBlock(); if(blk){ recBlockAsk(blk); return; } }
   if(!calDone()){ await forceCal(false); await detectHeadset(true); }
   if(S.mon && routeKey() === 'bt'){ S.monAuto = false; monOff(); toast('🎧 Retour voix coupé : en Bluetooth ta voix te revient en retard dans les oreilles et te fait rapper en retard.'); }
   if(mic && micEC !== wantEC() && !S.mon) releaseMic(true);
@@ -2998,17 +3044,19 @@ function gearAsk(){
     w.className = 'welcome'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Avec quoi tu enregistres ?');
     let e = null, v = null;
     const draw = () => {
-      if(v === 'ecout' && (e === 'hp' || e === 'car')) v = null;
+      if(v === 'ecout' && e === 'bt') v = null;
       const vd = e && v ? gearVerdict(e, v) : null, L = vd ? GLV[vd.lv] : null;
       w.innerHTML = `<div class="wpanel gearw">
       <h2>🎙️ Avec quoi tu enregistres ?</h2>
       <p class="note">Les deux comptent : ce que t'écoutes et ce qui capte ta voix.</p>
       <details class="gtips"><summary>Mes conseils pour un bon son</summary><p>Une pièce calme avec du tissu (rideaux, lit, vêtements), pas la salle de bain. Ta bouche à 15–20 cm du micro. Le tél en mode avion pendant la prise.</p></details>
       <div class="gsec">🎧 Tu écoutes l'instru avec</div>
-      <div class="gearl">${Object.keys(EARS).map(k => `<button class="gearo${e === k ? ' on' : ''}" data-e="${k}"><span>${EARS[k].ic}</span>${EARS[k].t}</button>`).join('')}</div>
+      <div class="gearl">${['casque', 'bt'].map(k => `<button class="gearo${e === k ? ' on' : ''}" data-e="${k}"><span>${EARS[k].ic}</span>${EARS[k].t}</button>`).join('')}</div>
       <div class="gsec">🎙️ Ta voix passe par</div>
-      <div class="gearl">${Object.keys(VOICES).map(k => `<button class="gearo${v === k ? ' on' : ''}${k === 'usb' ? ' wide' : ''}" data-v="${k}"${k === 'ecout' && (e === 'hp' || e === 'car') ? ' disabled' : ''}><span>${VOICES[k].ic}</span>${VOICES[k].t}</button>`).join('')}</div>
-      ${vd ? `<p class="gearv ${L.c}"><b>${L.w}</b>${vd.t}</p>` + (vd.lv === 'bad' ? `<button class="wbig" data-c="back">Je change</button><button class="wlink" data-c="ok">J'enregistre quand même</button>` : `<button class="wbig" data-c="ok">C'est parti →</button>`) : ''}
+      <div class="gearl">${Object.keys(VOICES).map(k => `<button class="gearo${v === k ? ' on' : ''}${k === 'usb' ? ' wide' : ''}" data-v="${k}"${k === 'ecout' && e === 'bt' ? ' disabled' : ''}><span>${VOICES[k].ic}</span>${VOICES[k].t}${k === 'ecout' && e === 'bt' ? '<small class="gearno">pas en Bluetooth</small>' : ''}</button>`).join('')}</div>
+      ${vd ? `<p class="gearv ${L.c}"><b>${L.w}</b>${vd.t}</p>` + (vd.lv === 'bad' ? `<button class="wbig" data-c="back">Je change</button>` : `<button class="wbig" data-c="ok">C'est parti →</button>`) : ''}
+      <p class="note gearnone">Pour enregistrer, il faut des écouteurs : le haut-parleur et la voiture servent seulement à écouter.</p>
+      <button class="wlink" data-c="none">Pas d'écouteurs pour l'instant</button>
     </div>`;
       if(vd) setTimeout(() => { const b = w.querySelector('.wbig'); if(b) { const l = w.querySelector('.wlink') || b; l.scrollIntoView({ block: 'nearest' }); }; }, 30);
     };
@@ -3018,6 +3066,7 @@ function gearAsk(){
       if(b.dataset.v){ v = b.dataset.v; draw(); return; }
       if(b.dataset.c === 'back'){ e = null; v = null; draw(); w.querySelector('.wpanel').scrollTop = 0; return; }
       if(b.dataset.c === 'ok'){ w.remove(); res({ e, v }); }
+      if(b.dataset.c === 'none'){ w.remove(); res({ e: 'hp', v: 'tel', none: true }); }
     });
     draw();
     document.body.appendChild(w);
@@ -3029,7 +3078,8 @@ async function setupNew(){
   sess.name = n; try{ $('#sessName').value = n; showSessTitle(); }catch(e){}
   const g = await gearAsk(); track('materiel-' + g.e + '-' + g.v);
   S.outMode = g.e; await detectHeadset('force');
-  await forceCal(false);
+  if(g.none) toast('OK : sans écouteurs, tu peux écrire, écouter et mixer. Pour enregistrer, branche des écouteurs 🎧');
+  else await forceCal(false);
   calDev = devKey(); sessOn = true;
   if(!store.get('recTip', false)){ store.set('recTip', true); setTimeout(() => { if(!S.recording) toast('Avant ta première prise : écouteurs sur les oreilles, tél en mode avion. C\'est parti 🎤'); }, 3800); }
 }
@@ -9644,7 +9694,7 @@ const TOUR = [
   { sel: ['#list .row:nth-child(2) .chip'], t: 'R, M, S', b: 'R arme la piste : c\'est là que ta voix va s\'enregistrer. M coupe la piste, S l\'écoute toute seule. De base t\'as Instru, Couplets pour tes couplets, Refrain (déjà un peu doublé pour sonner plus large), Back et Ambiance. Arme Couplets avant ton premier couplet.' },
   { sel: ['#bRec'], t: 'REC', b: 'Piste armée ? Touche REC : 4 bips de décompte et c\'est à toi. La barre MICRO en haut bouge avec ta voix, ta prise se dessine sur la piste en direct, et ton texte s\'affiche en bas s\'il est écrit (onglet Texte). Retouche REC pour t\'arrêter. Si la piste a déjà une prise, la nouvelle se pose par-dessus à cet endroit (Annuler pour revenir), et tu réentends 1 mesure de ta prise d\'avant pour reprendre le flow pile au bon moment (pré-roulement, réglable). Pour garder les deux, ajoute une piste avec le + ou duplique avec ⧉ : c\'est toi qui décides.' },
   { sel: ['#bMon'], t: 'Retour 🎧', b: 'Allume-le pour t\'entendre en direct avec les effets de la piste armée, auto-tune compris, même sans enregistrer : parfait pour chauffer ta voix. Avec des écouteurs c\'est l\'idéal, et je l\'allume tout seul dès que je les détecte. Sur le haut-parleur du téléphone, il ne s\'allume pas : le micro est collé au haut-parleur, ça sifflerait à coup sûr. En Bluetooth (voiture, enceinte), si ça siffle, je supprime le sifflement tout seul.' },
-  { sel: ['#routeDd'], t: 'Ton écoute', b: 'À chaque nouvelle séance, je te demande avec quoi tu écoutes et par où passe ta voix, et je te dis franchement si le son sera bon. Ensuite, à côté de Réglages, tu vois le duo que je détecte, par exemple 🎧 AirPods · 🎙️ Tél. ✅ = bon son, 🟡 = correct, ❌ = mauvais son. Ça change tout seul quand tu branches ou ranges tes écouteurs ; si le téléphone ne suit pas, touche 🔄.\nLe meilleur son : un casque filaire. Avec des AirPods, j\'enregistre avec le micro du téléphone, bien meilleur que celui des écouteurs.' },
+  { sel: ['#routeDd'], t: 'Ton écoute', b: 'À chaque nouvelle séance, je te demande avec quoi tu écoutes et par où passe ta voix, et je te dis franchement si le son sera bon. Ensuite, à côté de Réglages, tu vois le duo que je détecte, par exemple 🎧 AirPods · 🎙️ Tél. ✅ = bon son, 🟡 = correct, ❌ = mauvais son. Ça change tout seul quand tu branches ou ranges tes écouteurs ; si le téléphone ne suit pas, touche 🔄.\nLe meilleur son : un casque filaire. Avec des AirPods, j\'enregistre avec le micro du téléphone, bien meilleur que celui des écouteurs.\nPour enregistrer, il faut des écouteurs : le haut-parleur et la voiture (CarPlay) servent seulement à écouter.' },
   { sel: ['#bHome', '#bPlay', '#bStop', '#bRep', '#tProg'], t: 'Lecture', b: '▶ lance ou met en pause, ⏹ arrête, ⏮ revient au début. 🔁 répète en boucle le passage chanté où tu es, parfait pour régler tes effets. La barre en dessous montre où tu en es dans le son : touche-la ou glisse dessus pour te déplacer, les petits traits sont tes repères. Réécoute ta prise juste après l\'avoir posée, c\'est là que tu sais si elle est bonne.' },
   { sel: ['#bUndo'], t: 'Annuler', b: 'Une bêtise ? Annuler revient en arrière, étape par étape : une prise, un effet, une piste supprimée, tout s\'annule.' },
   { sel: ['#list .row:nth-child(2) .l2'], t: 'Volume et pan', b: 'VOL règle le niveau de la piste, PAN la place à gauche ou à droite. Je cale déjà les niveaux tout seul, tu peaufines si besoin. Astuce : le lead au centre, les backs un peu sur les côtés.' },
