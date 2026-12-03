@@ -855,6 +855,13 @@ body{background:#121214}
 /* le Xel posé en haut à droite des cartes ne cache plus les boutons de l'en-tête */
 .xelhost>.cardhead{padding-right:66px}
 .gearnone{margin-top:10px}
+/* 2.10.8 : chaque piste est un bloc à part, bordé de sa couleur */
+#list .row{margin:0 0 8px;border-bottom:0;border-radius:12px;box-shadow:0 0 0 1px #3a3a42}
+#list .row>.hdr{border-left:6px solid var(--tc,#888);border-radius:11px 0 0 11px;background:#1c1c20;background:color-mix(in srgb,var(--tc,#888) 14%,#1c1c20)}
+#list .row .lockname b{font-size:15px}
+/* 2.10.8 : un appui long sur l'onde ne sélectionne plus le texte de la page (menu Copier de l'iPhone) ; les champs restent utilisables */
+#vPistes .scroller,#selBar,#selInfo{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#vPistes input,#vPistes textarea,#vPistes select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 </style>
 </head>
 <body>
@@ -926,7 +933,7 @@ body{background:#121214}
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.10.7 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.10.8 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -1403,7 +1410,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.10.7';
+const APP_PUB = '2.10.8';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -3193,7 +3200,7 @@ function renderTracks(){
   S.tracks.forEach(t => {
     const row = document.createElement('div');
     const lk = isLocked(t);
-    row.className = 'row' + (lk ? ' locked' : '') + (t.keep ? ' kept' : ''); row.dataset.id = t.id; row.dataset.preset = t.preset;
+    row.className = 'row' + (lk ? ' locked' : '') + (t.keep ? ' kept' : ''); row.dataset.id = t.id; row.dataset.preset = t.preset; row.style.setProperty('--tc', t.color || '#888');
     row.innerHTML = `
       <div class="hdr">
         <div class="l1"><button class="swatch" data-act="color" style="background:${t.color}" aria-expanded="${colorOpen === t.id}" aria-label="Couleur de la piste" title="Changer la couleur"></button>
