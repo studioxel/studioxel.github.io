@@ -933,7 +933,7 @@ body{background:#121214}
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.18.0 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.19.0 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -1425,7 +1425,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.18.0';
+const APP_PUB = '2.19.0';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -4328,6 +4328,13 @@ $('#txN').innerHTML = [1, 2, 4, 8, 12, 16].map(v => `<button data-txn="${v}">${v
 /* ce qu'on entend arrive un peu après ce qui joue (Bluetooth surtout) */
 /* 2.12.0 : ce que le plan et la cabine ont le droit d'appeler (lecture et raccourcis seulement) */
 window.XS = { rec: () => !!S.recording, toast: m => toast(m), tour: () => startTour(true) };
+/* 2.19.0 : le Disquaire lit et règle la vraie piste Instru */
+XS.ins = () => { const t = trRole('instru'); if(!t) return null;
+  return { id: t.id, has: !!t.buffer, name: t.srcName || '', dur: t.buffer ? fmt(t.buffer.duration, true) : '', vol: t.vol, solo: !!t.solo, keep: !!t.keep, semi: t.semi || 0, bpm: S.bpm,
+    key: S.instruKey ? NOTES[S.instruKey.key] + ' ' + SCALES[S.instruKey.scale].name.toLowerCase() : '', playing: !!S.playing,
+    mk: S.markers.map((m, i) => ({ i, n: m.name, t: m.t, f: fmt(m.t, true) })).sort((a, b) => a.t - b.t) }; };
+XS.insImport = () => { let t = trRole('instru'); if(!t){ t = addTrack('Instru', 'instru'); renderTracks(); } importFor = t; $('#file').click(); };
+XS.insXf = (kind, d) => instruXf(trRole('instru'), kind, d);
 function heardLat(){ const o = ctx.outputLatency || 0; return (o > 0.005 ? o : routeKey() === 'bt' ? 0.17 : 0.02) + (ctx.baseLatency || 0); }
 function loopOrigin(){
   if(txFrom === 'zero') return 0;
@@ -7023,7 +7030,7 @@ function txSecMeta(lines){
 }
 function txFsSet(i){ i = clamp(+i || 0, 0, TX_FS.length - 1); store.set('txFs', i); document.documentElement.style.setProperty('--txfs', TX_FS[i] + 'px'); const b = $('#txAa'); if(b) b.textContent = 'Aa ' + TX_FS[i]; if(txCM) txCM.requestMeasure(); }
 function txCorrSet(on){ store.set('txCorr', !!on); const b = $('#txCorr'); if(b){ b.setAttribute('aria-pressed', String(!!on)); b.textContent = 'Correction : ' + (on ? 'oui' : 'non'); } if(txCM) txCM.dispatch({ effects: txCM._corr.reconfigure(txCM._corrAttr()) }); else { ta.spellcheck = !!on; ta.setAttribute('autocorrect', on ? 'on' : 'off'); ta.setAttribute('autocapitalize', on ? 'sentences' : 'off'); } }
-function txFull(on){ document.body.classList.toggle('txfull', on); const b = $('#txFull'); if(b) b.setAttribute('aria-pressed', String(on)); if(on){ window.scrollTo(0, 0); } if(txCM){ txCM.requestMeasure(); if(on) setTimeout(() => txCM.focus(), 60); } }
+function txFull(on){ document.body.classList.toggle('txfull', on); const b = $('#txFull'); if(b){ b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '✕ Quitter le plein écran' : '⤢ Plein écran'; b.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran'); } if(on){ window.scrollTo(0, 0); } if(txCM){ txCM.requestMeasure(); if(on) setTimeout(() => txCM.focus(), 60); } }
 /* la ligne où est le curseur, et sa partie */
 function txCurLine(){ const L = ta.value.split('\n'); const idx = ta.value.slice(0, ta.selectionStart).split('\n').length - 1; return { L, idx }; }
 function txSecRange(){
@@ -8128,11 +8135,15 @@ async function transformInstru(t){
   }
   restart(); renderTracks(); renderMix();
 }
-$('#strip').addEventListener('click', async e => {
+$('#strip').addEventListener('click', e => {
   const b = e.target.closest('.stepper button'); if(!b) return;
-  const t = selTrack(); if(!t || busy) return;
+  instruXf(selTrack(), b.parentElement.dataset.xf, +b.dataset.d);
+});
+/* la tonalité et la vitesse de l'instru : le rack de la Régie et le Disquaire passent par ici */
+async function instruXf(t, kind, d){
+  if(!t || busy) return;
+  if(!t.buffer){ toast('Pose d\'abord ton instru.'); return; }
   if(t.keep){ keepToast(); return; }
-  const kind = b.parentElement.dataset.xf, d = +b.dataset.d;
   pushUndo(kind === 'semi' ? 'la tonalité de l\'instru' : 'la vitesse de l\'instru');
   if(t.origTake == null){ t.origTake = t.take; t.bpmOrig = t.bpmOrig || S.bpm; t.semi = t.semi || 0; }
   if(kind === 'semi') t.semi = clamp((t.semi || 0) + d, -6, 6);
@@ -8141,7 +8152,7 @@ $('#strip').addEventListener('click', async e => {
   try{ await transformInstru(t); toast(kind === 'semi' ? 'Instru transposée : ' + ((t.semi > 0 ? '+' : '') + t.semi) + ' demi-ton(s).' : 'Instru à ' + S.bpm + ' BPM.'); }
   catch(err){ toast('Transformation impossible : ' + err.message); }
   setBusy(false);
-});
+}
 
 /* ---------- Export léger, partage, vidéo, pistes séparées ---------- */
 let lastMaster = null, lastMp3 = null, lastVideo = null, lastStems = null, lameP = null;
@@ -9763,6 +9774,8 @@ const TOUR = [
   { sel: ['#plusBtn'], t: 'Le bouton +', b: 'Ajoute une piste, pose un repère (couplet, refrain), lance une boucle pour refaire juste une phrase, et retrouve toutes tes sessions. Tout se sauvegarde tout seul.' },
   { sel: ['.nav [data-plan]'], t: 'Le plan du studio 🏠', b: 'Ton studio vu du dessus, sur deux étages. Touche une pièce : je marche jusque-là par les couloirs et on rentre dedans. Chaque pièce ouvre le vrai écran avec tous ses outils. « Mode déco » pour ranger les pièces comme tu veux. Et essaie de me taper, pour voir.' },
   { t: 'La Cabine 🎙️', b: 'Dans la Cabine : le micro enregistre, la lampe ON AIR s’allume, le casque c’est ton retour, les cassettes tes anciennes prises. En dessous, le magnéto : compteur, ⏮ ▶ ■ ⟳ ↶, et tes bandes (R pour armer, M, S, volume, pan, couleur, import). Le Tiroir range tout le reste : boucle, repères, zoom, tailles, sessions, aide.' },
+  { t: 'Le Disquaire 🎵', b: 'Chez le disquaire : le bac importe ton instru, la platine l’écoute seule, l’ardoise montre son tempo et sa tonalité, le bouton règle son volume, les ciseaux montrent ses parties. En dessous : tonalité et vitesse de l’instru, d’un demi-ton ou de 2 BPM à la fois.' },
+  { t: 'L’écran du téléphone 📱', b: 'Chaque pièce s’adapte à ton écran : petit téléphone, grand, couché ou ordi. Dans le carnet en plein écran, le bouton rouge « ✕ Quitter le plein écran » est toujours en haut.' },
   { t: 'Le Mastering 💿', b: 'Dans le Mastering : chaque disque est un style (Naturel, Rap moderne, Chaud), le sélecteur choisit le volume (Streaming ou Fort), la platine lance l’écoute, « Sans master » compare, le VU-mètre montre ta sortie, « Exporter » presse ton son. Les réglages avancés sont en dessous et dans Outils.' },
   { t: 'Le Bureau ✍️', b: 'Dans le Bureau : le dictionnaire (rimes), le dictaphone (dicter), le métronome (caler sur le tempo), la lampe (plein écran). Dessous, ton carnet : les intercalaires de couleur ajoutent une section, les outils sont rangés autour. « 🎤 Prompteur » pour le texte qui défile. Tout le reste (calage, vitesse, rythmique) est dans Outils.' },
   { t: 'La Régie 🎛️', b: 'Dans la Régie, ta console : une tranche par piste. Glisse le fader pour le volume, tourne le bouton (glisse à gauche ou à droite) pour le pan, M pour couper, S pour écouter seule, touche le nom pour choisir la piste. Juste en dessous, le rack d’effets de la piste choisie : touche un module pour le régler, son interrupteur pour l’allumer. Puis l’onde, pour travailler un bout précis. Avant / après et Rééquilibrer sont sur la console, le reste dans Outils.' },
@@ -11532,6 +11545,63 @@ body.txfull #xroom .xr-body{isolation:auto;z-index:auto}
 #xroom.r-master #masterPad .meter{background:#0e0814;border-radius:8px}
 #xroom.r-master details.adv{background:#1a1028;border-radius:12px;border:1px solid #3a2a50;padding:4px 8px}
 </style>
+<style id="xdqcss">
+/* 2.19.0 : le vrai Disquaire. L'écran Pistes reste dessous, caché : le comptoir règle la vraie piste Instru */
+#xdq{display:none}
+#xroom.r-disquaire #vPistes{display:none!important}
+#xroom.r-disquaire #xrDeck{display:flex}
+#xroom.r-disquaire .xr-top .xr-k,#xroom.r-disquaire .xr-clock{display:none}
+#xroom.r-disquaire #xdq{display:flex;flex-direction:column;gap:10px;padding:2px 2px 16px;color:#e8f5ee}
+#xdq .dq-sleeve{display:flex;gap:12px;align-items:center;border-radius:14px;padding:12px;background:linear-gradient(135deg,#0f2a22,#123d31 60%,#0b1f19);box-shadow:inset 0 0 0 1px #2c5a4a,0 8px 20px rgba(0,0,0,.5)}
+#xdq .dq-disc{flex:none;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#6fe3bd 0 18%,#111 19% 30%,#1c1c1c 31% 33%,#111 34% 60%,#1c1c1c 61% 63%,#111 64%);box-shadow:0 4px 10px rgba(0,0,0,.6)}
+#xdq .dq-meta{display:flex;flex-direction:column;min-width:0}
+#xdq .dq-meta small{font:700 11px var(--body);color:#9fd6c2;letter-spacing:.06em;text-transform:uppercase}
+#xdq .dq-meta b{font:800 17px var(--body);color:#f5e9d6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#xdq .dq-meta span{font:600 12.5px var(--body);color:#cfe9dd}
+#xdq .dq-btns{display:flex;flex-wrap:wrap;gap:8px}
+#xdq .dq-b{flex:1 1 140px;min-height:44px;border-radius:12px;border:1px solid #2c5a4a;background:#123d31;color:#f5e9d6;font:700 13px var(--body)}
+#xdq .dq-b.main{background:linear-gradient(180deg,#6fe3bd,#3fb48e);color:#0b1f19;border:0;box-shadow:0 3px 0 #1f6b52}
+#xdq .dq-b[aria-pressed=true]{background:#ffcf5a;color:#121214;border-color:#ffcf5a}
+#xdq .dq-card{border-radius:14px;padding:10px 12px;background:#0f2a22;box-shadow:inset 0 0 0 1px #2c5a4a;display:flex;flex-direction:column;gap:8px}
+#xdq .dq-card.dq-flash{animation:dqflash 1s}
+@keyframes dqflash{30%{box-shadow:inset 0 0 0 3px #ffcf5a}}
+#xdq .dq-h{display:flex;justify-content:space-between;align-items:center;font:800 13.5px var(--body);color:#f5e9d6}
+#xdq .dq-h output{font:700 12px var(--body);color:#ffcf5a}
+#xdq input[type=range]{width:100%;accent-color:#6fe3bd;min-height:32px}
+#xdq .dq-st{display:flex;align-items:center;gap:10px}
+#xdq .dq-st button{width:48px;height:44px;border-radius:12px;border:0;background:linear-gradient(180deg,#d9dde4,#8a929e);color:#1a1a1a;font:800 20px var(--body);box-shadow:0 3px 0 #4a5058}
+#xdq .dq-st button:disabled{opacity:.4}
+#xdq .dq-st output{flex:1;text-align:center;font:800 16px var(--body);color:#f5e9d6;font-variant-numeric:tabular-nums}
+#xdq .dq-n{margin:0;font:500 12px/1.35 var(--body);color:#9fd6c2}
+#xdq .dq-mk{display:flex;flex-wrap:wrap;gap:6px}
+#xdq .dq-p{min-height:38px;border-radius:10px;border:0;background:#f5e9d6;color:#121214;font:700 12.5px var(--body);padding:0 10px}
+#xroom.r-disquaire #dqDisc{transform-box:view-box;transform-origin:236px 166px}
+#xroom.r-disquaire #dqDisc.spin{animation:dqspin 1.8s linear infinite}
+@keyframes dqspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#xroom.r-disquaire #dqDisc.spin{animation:none}#xdq .dq-card.dq-flash{animation:none}}
+</style>
+<style id="xfitcss">
+/* 2.19.0 : chaque pièce s'adapte à l'écran (petit téléphone, grand, couché, ordi) */
+body.txfull #vTexte{padding:max(6px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-right,0px)) 0 max(6px,env(safe-area-inset-left,0px))!important}
+body.txfull #viewW .txtop{flex-wrap:wrap}
+body.txfull #txFull,body.txfull #txFullX{background:#ff2a1f!important;color:#fff!important;box-shadow:0 3px 0 #7a1510!important}
+body.txfull #txFullX{order:-1}
+#xrDeck .xd-k{min-width:0;flex:1 1 34px;max-width:48px}
+#xrDeck .xd-tools{flex:none}
+@media (max-width:380px){#xrDeck{gap:4px;padding:6px}#xrDeck .xd-c{font-size:13px;padding:3px 6px}#xrDeck .xd-k{height:36px;font-size:13px}#xrDeck .xd-tools{padding:0 8px;font-size:11.5px}#xroom .xr-top b{font-size:14px;min-width:70px}}
+@media (orientation:portrait) and (max-height:700px){#xroom .xr-scene{height:min(28vh,290px)}}
+@media (orientation:landscape) and (max-height:560px){
+  #xroom{display:grid;grid-template-columns:minmax(220px,40%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:10px;row-gap:6px}
+  #xroom .xr-top{grid-column:1/-1;grid-row:1}
+  #xroom .xr-scene{grid-column:1;grid-row:2;height:auto;min-height:0}
+  #xroom .xr-fold{grid-column:1;grid-row:3}
+  #xroom #xrDeck{grid-column:1;grid-row:4}
+  #xroom .xr-body{grid-column:2;grid-row:2/5}
+  #xroom.nosc{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}
+  #xroom.nosc .xr-fold{grid-row:2}#xroom.nosc #xrDeck{grid-row:3}#xroom.nosc .xr-body{grid-column:1;grid-row:4}
+  #xroom .xr-say{font-size:11.5px}
+}
+</style>
 <style id="xplancss">
 /* 2.11.0 : le plan du studio vu du dessus */
 #xplan{position:fixed;inset:0;z-index:28;background:#0b0809;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));-webkit-user-select:none;user-select:none}
@@ -11553,7 +11623,7 @@ body.txfull #xroom .xr-body{isolation:auto;z-index:auto}
 </style>
 <script id="xplanjs">
 /* pièces refaites : la pancarte EN TRAVAUX s'enlève au fur et à mesure */
-window.XP_DONE=['cabine','regie','bureau','master'];
+window.XP_DONE=['cabine','regie','bureau','master','disquaire'];
 /* ===== XelPlan : le studio vu du dessus, deux étages, le Xel qui circule par les couloirs (StudioXel 2.11.0) =====
    Uniquement de la navigation et de l'apparence : aucun réglage du son. */
 (function(){
@@ -11828,9 +11898,21 @@ function mount(host,opt){
         const fort=q('#mTarget [aria-pressed="true"]')?.dataset.v==='-9'; g('xrVolT')&&(g('xrVolT').textContent=fort?'Fort':'Streaming'); g('xrVolK')?.setAttribute('x2',fort?'360':'340');
         g('xrAB')?.setAttribute('fill',q('#bAB')?.getAttribute('aria-pressed')==='true'?'#ffcf5a':'#17406e');
         const w=parseFloat(q('#outMeter2')?.style.width||'0')||0, a=(-60+Math.min(100,w)*1.2)*Math.PI/180; g('xrNeedle')?.setAttribute('x2',String(57+Math.sin(a)*34)); g('xrNeedle')?.setAttribute('y2',String(100-Math.cos(a)*34)); }},
-    disquaire:{view:'vPistes',bg:'#0f2a22',say:'Le bac à instrus. Touche-le pour déposer ton propre disque.',
-      svg:`<rect x="20" y="90" width="360" height="110" rx="10" fill="url(#xrWood)" stroke="#2c1a0c" stroke-width="5"/>`+H('bac','Importer mon instru',[...Array(16)].map((_,i)=>`<rect x="${34+i*21}" y="100" width="14" height="90" fill="${['#111','#ff2a1f','#111','#6fe3bd','#111','#ffcf5a'][i%6]}"/>`).join('')+T(200,228,'Touche le bac : ton instru'))+`${T(200,260,'XEL BEATZ arrive bientôt','#9fd6c2')}`,
-      act:{bac:click('#list [aria-label="Importer un fichier audio"]')}},
+    disquaire:{view:'vPistes',bg:'#0f2a22',say:'Le bac : ton instru. La platine : l’écouter seule. L’ardoise : son tempo. Les ciseaux : ses parties.',
+      help:'Le bac importe ton instru. La platine l’écoute seule (touche encore pour arrêter). L’ardoise montre son tempo et sa tonalité. Le bouton règle son volume. Les ciseaux montrent ses parties. En dessous, tu changes sa tonalité et sa vitesse.',
+      svg:`<rect width="400" height="150" fill="#12352b"/><rect y="150" width="400" height="150" fill="#0b1f19"/>`
+        +`<rect x="18" y="16" width="56" height="72" rx="3" fill="#ff2a1f"/><circle cx="46" cy="50" r="19" fill="#111"/><circle cx="46" cy="50" r="6" fill="#ffcf5a"/>`
+        +`<rect x="84" y="22" width="54" height="64" rx="3" fill="#ffcf5a"/><text x="111" y="60" text-anchor="middle" font-size="16" font-weight="900" fill="#121214">RAP</text>`
+        +`<rect x="18" y="100" width="122" height="30" rx="8" fill="#08140f" stroke="#6fe3bd" stroke-width="2"/><text x="79" y="114" text-anchor="middle" font-size="11" font-weight="900" fill="#6fe3bd">XEL BEATZ</text><text x="79" y="125" text-anchor="middle" font-size="8" font-weight="700" fill="#9fd6c2">bientôt</text>`
+        +H('ardoise','Le tempo et la tonalité de ton instru',`<rect x="250" y="14" width="136" height="94" rx="6" fill="#1b2420" stroke="#8a6a3a" stroke-width="6"/><text x="318" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="#cfe9dd">TON INSTRU</text><text id="dqBpmT" x="318" y="66" text-anchor="middle" font-size="21" font-weight="900" fill="#f5e9d6">— BPM</text><text id="dqKeyT" x="318" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#6fe3bd">tonalité ?</text>`)
+        +`<rect x="160" y="150" width="240" height="150" fill="url(#xrWood)" stroke="#2c1a0c" stroke-width="4"/>`
+        +H('platine','Écouter l’instru seule',`<rect x="176" y="118" width="150" height="98" rx="10" fill="#22262c" stroke="#0a0a0c" stroke-width="4"/><g id="dqDisc"><circle cx="236" cy="166" r="40" fill="#111"/><circle cx="236" cy="166" r="30" fill="none" stroke="#2a2a2a" stroke-width="2"/><circle cx="236" cy="166" r="13" fill="#6fe3bd"/><rect x="232" y="128" width="8" height="10" fill="#ffcf5a"/></g><circle cx="236" cy="166" r="3" fill="#111"/><rect x="292" y="130" width="6" height="54" rx="3" fill="#9aa2ad" transform="rotate(18 295 130)"/><text id="dqPlT" x="251" y="210" text-anchor="middle" font-size="9" font-weight="800" fill="#cfe9dd">▶ ÉCOUTER</text>`)
+        +H('vol','Volume de l’instru',`<circle cx="356" cy="182" r="18" fill="#2a3240" stroke="#55606d" stroke-width="3"/><line id="dqVolK" x1="356" y1="182" x2="356" y2="168" stroke="#ffcf5a" stroke-width="3" stroke-linecap="round"/><text x="356" y="214" text-anchor="middle" font-size="9" font-weight="800" fill="#f5e9d6">VOLUME</text>`)
+        +H('ciseaux','Les parties de l’instru',`<rect x="186" y="232" width="200" height="50" rx="8" fill="#1a120a" opacity=".55"/><circle cx="210" cy="266" r="7" fill="none" stroke="#ff2a1f" stroke-width="4"/><circle cx="226" cy="266" r="7" fill="none" stroke="#ff2a1f" stroke-width="4"/><line x1="213" y1="260" x2="236" y2="240" stroke="#cfd6de" stroke-width="4"/><line x1="223" y1="260" x2="200" y2="240" stroke="#cfd6de" stroke-width="4"/><text id="dqMkT" x="300" y="262" text-anchor="middle" font-size="11" font-weight="800" fill="#f5e9d6">PARTIES (0)</text>`)
+        +H('bac','Importer mon instru',[...Array(8)].map((_,i)=>`<rect x="${26+i*15}" y="${172+(i%3)*4}" width="13" height="44" rx="2" fill="${['#ff2a1f','#111','#6fe3bd','#ffcf5a','#111','#c08cff','#f5e9d6','#111'][i]}" transform="rotate(${(i%2?4:-4)} ${32+i*15} 214)"/>`).join('')+`<rect x="16" y="200" width="136" height="84" rx="6" fill="url(#xrWood)" stroke="#2c1a0c" stroke-width="4"/><text x="84" y="236" text-anchor="middle" font-size="12" font-weight="900" fill="#f5e9d6">📂 TON INSTRU</text><text x="84" y="254" text-anchor="middle" font-size="9" font-weight="700" fill="#e8dccb">touche pour l’importer</text>`),
+      act:{bac:()=>XS.insImport(),platine:()=>dqListen(),ardoise:()=>dqGo('dqTempoC'),vol:()=>dqGo('dqVolC'),ciseaux:()=>dqGo('dqMkC')},
+      after:()=>{ g('xdq').scrollTop=0; ROOM.disquaire.sync(); },
+      sync:()=>dqSync()},
     biblio:{view:'vProjets',bg:'#2a1c10',say:'Tes classeurs : chaque projet a sa pochette et sa tracklist.',
       svg:`<rect x="20" y="20" width="360" height="200" fill="#4a3020"/>`+[0,1,2].map(r=>`<rect x="20" y="${80+r*60}" width="360" height="8" fill="#2c1a0c"/>`).join('')+[...Array(12)].map((_,i)=>`<rect x="${36+(i%6)*56}" y="${30+Math.floor(i/6)*60}" width="40" height="50" rx="3" fill="${['#7a1510','#17406e','#1f5a4a','#6b5a2e','#4b2b6b','#c9a26b'][i%6]}"/>`).join('')
         +H('carton','Retrouver une ancienne prise',`<rect x="140" y="160" width="120" height="56" rx="4" fill="#b08a5a"/><text x="200" y="194" text-anchor="middle" font-size="12" font-weight="800" fill="#2c1a0c">ANCIENNES PRISES</text>`),
@@ -11861,7 +11943,7 @@ function mount(host,opt){
     const v=g(r.view); if(!v) return;
     mark=document.createComment('xroom'); v.parentNode.insertBefore(mark,v); g('xrBody').appendChild(v); moved=v; v.hidden=false;
     cur=id; g('xrName').textContent=(window.XelPlan&&XelPlan.ROOMS[id]?.n)||id; g('xrSay').textContent=r.say; sayShow();
-    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'||id==='master'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:id==='bureau'?338:12}" y="${id==='cabine'?150:id==='bureau'?96:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
+    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'||id==='master'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:id==='bureau'?338:id==='disquaire'?178:12}" y="${id==='cabine'?150:id==='bureau'?96:id==='disquaire'?30:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
     g('xrWip').hidden=(window.XP_DONE||[]).includes(id);
     ov.className='r-'+id; closeDrawer(); if(window.__xrFill) window.__xrFill(id); document.body.classList.toggle('xr-regie',id==='regie'); if(id==='regie') setTimeout(()=>drawStrips(true),60);
     ov.hidden=false; g('xrBody').scrollTop=0; if(r.after) r.after();
@@ -11869,7 +11951,7 @@ function mount(host,opt){
   let sayT=null;
   function sayShow(){ const b=g('xrSay'); b.hidden=false; b.classList.remove('xr-out'); clearTimeout(sayT); sayT=setTimeout(()=>{ b.classList.add('xr-out'); setTimeout(()=>{ if(b.classList.contains('xr-out')) b.hidden=true; },400); },5000); }
   g('xrSay').addEventListener('click',()=>{ clearTimeout(sayT); g('xrSay').hidden=true; });
-  g('xrHelp').onclick=()=>{ const r=ROOM[cur]; if(!r) return; g('xrSay').textContent=r.say; sayShow(); const qh=q('#'+r.view+' .qhelp'); if(qh) setTimeout(()=>qh.click(),150); };
+  g('xrHelp').onclick=()=>{ const r=ROOM[cur]; if(!r) return; if(r.help){ g('xrSay').textContent=r.help; sayShow(); clearTimeout(sayT); sayT=setTimeout(()=>{ g('xrSay').classList.add('xr-out'); setTimeout(()=>{ if(g('xrSay').classList.contains('xr-out')) g('xrSay').hidden=true; },400); },9000); return; } g('xrSay').textContent=r.say; sayShow(); const qh=q('#'+r.view+' .qhelp'); if(qh) setTimeout(()=>qh.click(),150); };
   window.closeRoom=function(){ closeDrawer(); putBack(); ov.hidden=true; ov.className=''; document.body.classList.remove('xr-regie'); cur=null; };
   /* ---- le magnéto de la Cabine : les touches appuient sur les vraies ---- */
   g('xdHome').onclick=click('#bHome'); g('xdPlay').onclick=click('#bPlay'); g('xdStop').onclick=click('#bStop'); g('xdRep').onclick=click('#bRep'); g('xdUndo').onclick=click('#bUndo');
@@ -11899,6 +11981,52 @@ function mount(host,opt){
     ['Sortie',[['Exporter mon son','#bMaster'],['Exporter sans master','#bRawExp']]],
     ['Aide',[['? Aide du mastering','#vMaster .qhelp'],['⚙️ Réglages','#bSet']]]
   ];
+  DRAWERS.disquaire=[
+    ['Ton instru',[['📂 Importer une instru',()=>{ XS.insImport(); return null; }],['🎧 Écouter seule / arrêter',()=>{ dqListen(); return null; }]]],
+    ['Les parties',[['📍 Poser un repère ici','#mkAdd'],['👆 Caler mes parties en écoutant',()=>{ dqCal(); return null; }]]],
+    ['Aide et réglages',[['? Aide du disquaire',()=>{ g('xrHelp').click(); return null; }],['⚙️ Réglages','#bSet']]]
+  ];
+  const dq=document.createElement('div'); dq.id='xdq';
+  dq.innerHTML='<div class="dq-sleeve"><div class="dq-disc" aria-hidden="true"></div><div class="dq-meta"><small>Ton instru</small><b id="dqName">Pas encore d’instru</b><span id="dqInfo">Touche le bac ou « Importer » pour la poser.</span></div></div>'
+    +'<div class="dq-btns"><button class="dq-b main" id="dqImp">📂 Importer mon instru</button><button class="dq-b" id="dqPl" aria-pressed="false">🎧 Écouter l’instru seule</button></div>'
+    +'<div class="dq-card" id="dqVolC"><div class="dq-h">Volume de l’instru <output id="dqVolO">0 dB</output></div><input type="range" id="dqVol" min="0" max="2" step="0.01" value="0.85" aria-label="Volume de l’instru"></div>'
+    +'<div class="dq-card"><div class="dq-h">Tonalité</div><div class="dq-st"><button data-dq="semi:-1" aria-label="Un demi-ton plus bas">−</button><output id="dqSemi">0 demi-ton</output><button data-dq="semi:1" aria-label="Un demi-ton plus haut">+</button></div><p class="dq-n" id="dqKey">La tonalité est trouvée toute seule à l’import.</p></div>'
+    +'<div class="dq-card" id="dqTempoC"><div class="dq-h">Vitesse</div><div class="dq-st"><button data-dq="bpm:-2" aria-label="Plus lent">−</button><output id="dqBpm">90 BPM</output><button data-dq="bpm:2" aria-label="Plus rapide">+</button></div><p class="dq-n">De 75 % à 125 % de la vitesse d’origine. Les échos et le métronome suivent.</p></div>'
+    +'<div class="dq-card" id="dqMkC"><div class="dq-h">Les parties de l’instru</div><div class="dq-mk" id="dqMk"></div><div class="dq-btns"><button class="dq-b" id="dqMkAdd">📍 Poser un repère ici</button><button class="dq-b" id="dqCal">👆 Caler mes parties en écoutant</button></div></div>';
+  g('xrBody').appendChild(dq);
+  const insRow=()=>q('#list .row[data-preset="instru"]');
+  function dqGo(id){ const c=g(id); if(!c) return; c.scrollIntoView({block:'center',behavior:'smooth'}); c.classList.remove('dq-flash'); void c.offsetWidth; c.classList.add('dq-flash'); }
+  function dqListen(){ const i=XS.ins(); if(!i||!i.has){ toast('Pose d’abord ton instru : touche le bac.'); return; }
+    const so=insRow()?.querySelector('.chip.solo'); if(!so) return;
+    if(i.solo){ so.click(); if(i.playing) q('#bStop')?.click(); } else { so.click(); if(!i.playing) q('#bPlay')?.click(); } setTimeout(dqSync,80); }
+  function dqCal(){ const i=XS.ins(); if(!i||!i.has){ toast('Pose d’abord ton instru : touche le bac.'); return; } window.openRoom('bureau'); setTimeout(()=>{ q('#tabP')?.click(); setTimeout(()=>q('#iCheck')?.click(),200); },120); }
+  let dqHold=false, dqSig='';
+  g('dqImp').onclick=()=>XS.insImport();
+  g('dqPl').onclick=dqListen;
+  g('dqMkAdd').onclick=()=>{ q('#mkAdd')?.click(); setTimeout(dqSync,80); };
+  g('dqCal').onclick=dqCal;
+  const dv=g('dqVol');
+  dv.addEventListener('pointerdown',()=>{ dqHold=true; }); window.addEventListener('pointerup',()=>{ dqHold=false; });
+  dv.addEventListener('input',()=>{ const el=insRow()?.querySelector('input[data-act="vol"]'); if(!el) return; el.value=dv.value; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); dqSync(); });
+  dq.addEventListener('click',e=>{ const b=e.target.closest('[data-dq]'), m=e.target.closest('[data-mki]');
+    if(b){ const [k,d]=b.dataset.dq.split(':'); const i=XS.ins(); if(!i||!i.has){ toast('Pose d’abord ton instru : touche le bac.'); return; } Promise.resolve(XS.insXf(k,+d)).then(()=>setTimeout(dqSync,50)); }
+    if(m){ q('#mkRow [data-mk="'+m.dataset.mki+'"]')?.click(); setTimeout(dqSync,80); } });
+  function dqSync(){ const i=XS.ins(); const T=(id,t)=>{ const e=g(id); if(e&&e.textContent!==t) e.textContent=t; };
+    if(!i){ T('dqName','Pas encore d’instru'); T('dqInfo','Touche le bac ou « Importer » pour la poser.'); return; }
+    T('dqName',i.has?(i.name||'Ton instru'):'Pas encore d’instru');
+    T('dqInfo',i.has?i.dur+' · '+i.bpm+' BPM'+(i.key?' · '+i.key:''):'Touche le bac ou « Importer » pour la poser.');
+    T('dqBpmT',i.bpm+' BPM'); T('dqKeyT',i.key?i.key+(i.semi?' ('+(i.semi>0?'+':'')+i.semi+')':''):(i.has?'tonalité ?':'pas d’instru'));
+    const on=i.solo&&i.playing; T('dqPlT',on?'■ ARRÊTER':'▶ ÉCOUTER'); g('dqPl').setAttribute('aria-pressed',String(on)); T('dqPl',on?'■ Arrêter l’écoute':'🎧 Écouter l’instru seule');
+    g('dqDisc')?.classList.toggle('spin',!!i.playing);
+    const a=(-135+Math.min(2,i.vol)/2*270)*Math.PI/180; g('dqVolK')?.setAttribute('x2',String(356+Math.sin(a)*14)); g('dqVolK')?.setAttribute('y2',String(182-Math.cos(a)*14));
+    if(!dqHold&&document.activeElement!==dv) dv.value=String(i.vol);
+    T('dqVolO',i.vol>0?(20*Math.log10(i.vol)).toFixed(1)+' dB':'muet');
+    T('dqSemi',(i.semi>0?'+':'')+i.semi+' demi-ton'+(Math.abs(i.semi)>1?'s':'')); T('dqBpm',i.bpm+' BPM');
+    T('dqKey',i.key?'Tonalité trouvée : '+i.key+'.':'La tonalité est trouvée toute seule à l’import.');
+    T('dqMkT','PARTIES ('+i.mk.length+')');
+    const ns=JSON.stringify(i.mk); if(ns!==dqSig){ dqSig=ns; g('dqMk').innerHTML=i.mk.length?i.mk.map(m=>'<button class="dq-p" data-mki="'+m.i+'">'+String(m.n).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+' · '+m.f+'</button>').join(''):'<p class="dq-n">Pas encore de parties. Pose un repère pendant l’écoute, ou cale-les en écoutant.</p>'; }
+    dq.querySelectorAll('[data-dq]').forEach(b=>{ b.disabled=!i.has; });
+  }
   let DRAWER=DRAWERS.cabine;
   function fillDrawer(id){ DRAWER=DRAWERS[id]||[]; dr.innerHTML=DRAWER.map(([h,l],gi)=>'<h4>'+h+'</h4><div class="xd-g">'+l.map(([t,sel],bi)=>'<button data-g="'+gi+'" data-b="'+bi+'"'+(sel?'':' disabled')+'>'+t+'</button>').join('')+'</div>').join('')+'<button id="xdClose">Fermer le tiroir</button>'; }
   window.__xrFill=fillDrawer;
