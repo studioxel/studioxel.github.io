@@ -933,7 +933,7 @@ body{background:#121214}
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.14.0 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.15.0 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -1425,7 +1425,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.14.0';
+const APP_PUB = '2.15.0';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -9763,6 +9763,7 @@ const TOUR = [
   { sel: ['#plusBtn'], t: 'Le bouton +', b: 'Ajoute une piste, pose un repère (couplet, refrain), lance une boucle pour refaire juste une phrase, et retrouve toutes tes sessions. Tout se sauvegarde tout seul.' },
   { sel: ['.nav [data-plan]'], t: 'Le plan du studio 🏠', b: 'Ton studio vu du dessus, sur deux étages. Touche une pièce : je marche jusque-là par les couloirs et on rentre dedans. Chaque pièce ouvre le vrai écran avec tous ses outils. « Mode déco » pour ranger les pièces comme tu veux. Et essaie de me taper, pour voir.' },
   { t: 'La Cabine 🎙️', b: 'Dans la Cabine : le micro enregistre, la lampe ON AIR s’allume, le casque c’est ton retour, les cassettes tes anciennes prises. En dessous, le magnéto : compteur, ⏮ ▶ ■ ⟳ ↶, et tes bandes (R pour armer, M, S, volume, pan, couleur, import). Le Tiroir range tout le reste : boucle, repères, zoom, tailles, sessions, aide.' },
+  { t: 'La Régie 🎛️', b: 'Dans la Régie : ta console, une tranche par piste (touche-la pour la choisir). En dessous, l’écran avec l’onde de la piste et le rack d’effets : chaque module s’allume quand l’effet est actif, touche-le pour ses réglages. Avant / après et Rééquilibrer sont sur la console, le reste dans Outils.' },
   { t: 'Les pièces du studio 🏠', b: 'Depuis le plan, chaque pièce s’ouvre en grand : en haut la pièce (ses objets sont des raccourcis : le micro enregistre, le casque allume ton retour, le frigo sauvegarde…), en dessous le vrai écran avec tous ses outils et tous ses effets. « ‹ Plan » pour ressortir, ▴ pour replier la pièce.' },
   { sel: ['#cabSc'], t: 'La cabine 🎙️', b: 'En haut de Pistes, ta cabine : touche le micro pour enregistrer (maintiens-le pour le plan du studio), le casque pour ton retour, le pupitre pour ton texte, les cassettes pour retrouver une ancienne prise. La lampe ON AIR s’allume pendant la prise. ▾ pour la replier.' },
   { sel: ['#bSet'], t: 'Réglages', b: 'Ils s\'ouvrent en plein écran ; « ✕ Fermer » (en haut ou tout en bas) te ramène où tu étais. Tout est rangé par rubriques : enregistrement (tempo, décompte, métronome, latence), et ta sauvegarde. Le reste se fait tout seul, et chaque chose se coupe sur place. Et si tu veux refaire ton premier son pas à pas : « 🎤 Premier son guidé ». Tout en bas : les infos légales (conditions, confidentialité) et le bouton pour couper les statistiques anonymes.' },
@@ -11442,7 +11443,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 #xrDeck{display:none;flex:none;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;border-radius:16px;padding:8px;background:linear-gradient(180deg,#2a2729,#181617);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -5px 12px rgba(0,0,0,.6)}
 #xroom.r-cabine #xrDeck{display:flex}
 #xrDeck .xd-c{flex:none;font:700 17px var(--body);color:#ffb070;background:#0c0a08;border-radius:8px;padding:3px 10px;box-shadow:inset 0 2px 6px rgba(0,0,0,.8);font-variant-numeric:tabular-nums;letter-spacing:.03em}
-#xrDeck .xd-k{min-width:40px;flex:none;height:40px;border-radius:9px;border:0;background:linear-gradient(180deg,#d9dde4,#8a929e);color:#1a1a1a;font:800 14px var(--body);box-shadow:0 4px 0 #4a5058,0 6px 10px rgba(0,0,0,.5)}
+#xrDeck .xd-k{min-width:36px;flex:none;height:38px;border-radius:9px;border:0;background:linear-gradient(180deg,#d9dde4,#8a929e);color:#1a1a1a;font:800 14px var(--body);box-shadow:0 4px 0 #4a5058,0 6px 10px rgba(0,0,0,.5)}
 #xrDeck .xd-k:active,#xrDeck .xd-k.on{transform:translateY(3px);box-shadow:0 1px 0 #4a5058}
 #xrDeck .xd-k.on{background:linear-gradient(180deg,#ffcf5a,#c9922a)}
 #xrDeck .xd-tools{flex:none;margin-left:auto;min-height:40px;border-radius:10px;border:1px solid #5a4a30;background:#2a2016;color:#f2deb0;font:700 12px var(--body);padding:0 10px}
@@ -11462,6 +11463,24 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 #xrDrawer .xd-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}
 #xrDrawer button{min-height:42px;border-radius:10px;border:1px solid #5a4a30;background:#221a12;color:#f5e9d6;font:600 12.5px var(--body)}
 #xrDrawer button.on{background:#f5e9d6;color:#121214}
+</style>
+<style id="xregcss">
+/* 2.15.0 : la vraie Régie. La console (tes pistes en tranches), l'écran de contrôle (l'onde), le rack d'effets (chaque tuile devient un module). Tous les effets et réglages restent ceux d'avant. */
+#xroom.r-regie .xr-top .xr-k,#xroom.r-regie .xr-clock{display:none}
+#xroom.r-regie #xrDeck{display:flex}
+#xroom.r-regie #vMix>.cardhead,#xroom.r-regie #mixChips,#xroom.r-regie .mxhint,#xroom.r-regie #oneClick:empty{display:none!important}
+#xroom.r-regie #vMix{background:transparent;border:0;box-shadow:none;padding:0}
+#xroom.r-regie #vMix .pad{padding-left:0;padding-right:0}
+#xroom.r-regie #mxStick{background:linear-gradient(180deg,#0d1a2b,#08111c);border-radius:14px;padding:6px;box-shadow:inset 0 0 0 2px #1f3550,0 6px 16px rgba(0,0,0,.5)}
+#xroom.r-regie .mtgrid{gap:8px}
+#xroom.r-regie .mt{position:relative;background:linear-gradient(180deg,#3a3f48,#23262c)!important;border:1px solid #556!important;border-radius:10px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 4px 10px rgba(0,0,0,.5)!important;color:#eef4ff}
+#xroom.r-regie .mt::before,#xroom.r-regie .mt::after{content:"";position:absolute;top:5px;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9dde4,#5a616b);pointer-events:none}
+#xroom.r-regie .mt::before{left:5px}#xroom.r-regie .mt::after{right:5px}
+#xroom.r-regie .mt .mtb{background:transparent!important;color:#eef4ff}
+#xroom.r-regie .mt .mtv{font-family:ui-monospace,Menlo,monospace;color:#7fe0ff;background:#06121c;border-radius:4px;padding:1px 5px}
+#xroom.r-regie .mt.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 0 1px #5aa8ff,0 4px 14px rgba(90,168,255,.25)!important}
+#xroom.r-regie details.mxacc{background:linear-gradient(180deg,#13253d,#0b1626);border-radius:14px;border:1px solid #1f3550}
+body.xr-regie .mxsheet{background:linear-gradient(180deg,#172a42,#0b1626)!important;border-top:2px solid #5aa8ff!important;color:#eef4ff}
 </style>
 <style id="xplancss">
 /* 2.11.0 : le plan du studio vu du dessus */
@@ -11733,10 +11752,11 @@ function mount(host,opt){
         +H('metro','Caler sur le tempo',`<path d="M220 176 L240 110 L260 176 Z" fill="#c9a26b" stroke="#2c1a0c" stroke-width="3"/>${T(240,196,'Tempo')}`)
         +H('lampe','Prompteur',`<circle cx="320" cy="110" r="22" fill="#ffe2a0"/><rect x="316" y="130" width="8" height="44" fill="#3a3a3a"/>${T(320,196,'Prompteur')}`),
       act:{dico:click(()=>[...document.querySelectorAll('#vTexte button')].find(b=>/Rimes/.test(b.textContent))),dicta:click(()=>[...document.querySelectorAll('#vTexte button')].find(b=>/Dicter/.test(b.textContent))),metro:click(()=>[...document.querySelectorAll('#vTexte button')].find(b=>/Caler sur le tempo/.test(b.textContent))),lampe:click('#tabP')}},
-    regie:{view:'vMix',bg:'#0d1a2b',say:'La console : tous les effets de ta piste sont en dessous.',
-      svg:`<rect y="40" width="400" height="16" fill="#9fd0ff" opacity=".5"/>${T(200,32,'la vitre de la cabine','#bcd7ff')}<rect x="20" y="80" width="360" height="150" rx="12" fill="#1b1f26" stroke="#0b0d11" stroke-width="5"/>`+[0,1,2,3,4,5,6,7].map(i=>`<rect x="${40+i*42}" y="96" width="12" height="110" rx="4" fill="#3a4250"/><rect x="${36+i*42}" y="${110+(i*17)%70}" width="20" height="12" rx="3" fill="#e6ebf2"/>`).join('')
-        +H('ab','Écouter sans effets',`<rect x="140" y="246" width="120" height="34" rx="8" fill="#17406e"/>${T(200,268,'Avant / après','#fff')}`),
-      act:{ab:click(()=>[...document.querySelectorAll('#vMix button')].find(b=>/sans effets/.test(b.textContent)))}},
+    regie:{view:'vMix',bg:'#0b1726',say:'Ta console : touche une tranche pour choisir la piste. Le rack d’effets est en dessous.',
+      svg:`<rect y="18" width="400" height="14" fill="#9fd0ff" opacity=".45"/>${T(200,14,'la vitre de la cabine','#bcd7ff')}<rect x="8" y="44" width="384" height="226" rx="14" fill="#1b1f26" stroke="#0b0d11" stroke-width="5"/><g id="xrStrips"></g>`
+        +H('ab','Avant / après',`<rect x="20" y="276" width="170" height="22" rx="6" fill="#17406e"/>${T(105,291,'Avant / après','#fff')}`)
+        +H('level','Rééquilibrer les niveaux',`<rect x="210" y="276" width="170" height="22" rx="6" fill="#17406e"/>${T(295,291,'Rééquilibrer','#fff')}`),
+      act:{ab:click('#bMixAB'),level:click('#bLevel')}},
     master:{view:'vMaster',bg:'#1a1222',say:'Choisis ton disque en dessous, puis presse-le.',
       svg:`<rect x="90" y="60" width="220" height="170" rx="12" fill="#2a1840" stroke="#0a0710" stroke-width="5"/>`+H('disc','La platine',`<circle cx="200" cy="145" r="66" fill="#111"/><circle cx="200" cy="145" r="62" fill="none" stroke="#2a2a2a" stroke-width="2"/><circle cx="200" cy="145" r="22" fill="#c08cff"/>`)+`<rect x="292" y="84" width="10" height="80" rx="4" fill="#9aa2ad" transform="rotate(20 297 84)"/>`,
       act:{disc:click(()=>[...document.querySelectorAll('#vMaster button')].find(b=>/sans master/.test(b.textContent)))}},
@@ -11773,16 +11793,16 @@ function mount(host,opt){
     const v=g(r.view); if(!v) return;
     mark=document.createComment('xroom'); v.parentNode.insertBefore(mark,v); g('xrBody').appendChild(v); moved=v; v.hidden=false;
     cur=id; g('xrName').textContent=(window.XelPlan&&XelPlan.ROOMS[id]?.n)||id; g('xrSay').textContent=r.say;
-    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:12}" y="${id==='cabine'?150:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`;
-    ov.className='r-'+id; closeDrawer();
+    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:12}" y="${id==='cabine'?150:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
+    ov.className='r-'+id; closeDrawer(); if(window.__xrFill) window.__xrFill(id); document.body.classList.toggle('xr-regie',id==='regie'); if(id==='regie') setTimeout(()=>drawStrips(true),60);
     ov.hidden=false; g('xrBody').scrollTop=0; if(r.after) r.after();
   };
-  window.closeRoom=function(){ closeDrawer(); putBack(); ov.hidden=true; ov.className=''; cur=null; };
+  window.closeRoom=function(){ closeDrawer(); putBack(); ov.hidden=true; ov.className=''; document.body.classList.remove('xr-regie'); cur=null; };
   /* ---- le magnéto de la Cabine : les touches appuient sur les vraies ---- */
   g('xdHome').onclick=click('#bHome'); g('xdPlay').onclick=click('#bPlay'); g('xdStop').onclick=click('#bStop'); g('xdRep').onclick=click('#bRep'); g('xdUndo').onclick=click('#bUndo');
   /* ---- le tiroir : tous les autres outils de l'ancien écran, sans en oublier un ---- */
   const btxt=(sel,re)=>()=>[...document.querySelectorAll(sel)].find(b=>re.test(b.textContent));
-  const DRAWER=[
+  const DRAWERS={}; DRAWERS.cabine=[
     ['Pistes',[['+ Nouvelle piste','#addTrack'],['Poser un repère ici','#mkAdd'],['Retour 🎧','#bMon'],['Couleur, nom, import : sur chaque bande',null]]],
     ['Boucle',[['Boucle','#loopBtn'],['2 mesures','#loopBars [data-b="2"]'],['4 mesures','#loopBars [data-b="4"]'],['8 mesures','#loopBars [data-b="8"]'],['Couper la boucle','#loopPill']]],
     ['Affichage',[['Zoom −','#zOut'],['Zoom +','#zIn'],['Fines','[data-tsz="s"]'],['Moyennes','[data-tsz="m"]'],['Grandes','[data-tsz="l"]']]],
@@ -11790,7 +11810,13 @@ function mount(host,opt){
     ['Aide et réglages',[['Guide-moi','#guideBar [data-g="auto"]'],['Je gère moi-même','#guideBar [data-g="manual"]'],['? Aide de la cabine','#vPistes .qhelp'],['🛟 Anciennes prises','[data-rescue]'],['⚙️ Réglages','#bSet']]]
   ];
   const dr=document.createElement('div'); dr.id='xrDrawer'; dr.hidden=true;
-  dr.innerHTML=DRAWER.map(([h,l],gi)=>'<h4>'+h+'</h4><div class="xd-g">'+l.map(([t,sel],bi)=>'<button data-g="'+gi+'" data-b="'+bi+'"'+(sel?'':' disabled')+'>'+t+'</button>').join('')+'</div>').join('')+'<button id="xdClose">Fermer le tiroir</button>';
+  DRAWERS.regie=[
+    ['Écoute',[['Avant / après (sans effets)','#bMixAB'],['Rééquilibrer les niveaux','#bLevel'],['🎯 Suit le chant','#mixFollow'],['🔁 Zone à écouter en boucle',()=>{ const d=q('#vMix details[data-acc="zone"]'); if(d){ d.open=true; setTimeout(()=>d.scrollIntoView({block:'start'}),60); } return null; }]]],
+    ['Aide et réglages',[['? Aide de la régie','#vMix .qhelp'],['⚙️ Réglages','#bSet'],['Retour 🎧','#bMon']]]
+  ];
+  let DRAWER=DRAWERS.cabine;
+  function fillDrawer(id){ DRAWER=DRAWERS[id]||[]; dr.innerHTML=DRAWER.map(([h,l],gi)=>'<h4>'+h+'</h4><div class="xd-g">'+l.map(([t,sel],bi)=>'<button data-g="'+gi+'" data-b="'+bi+'"'+(sel?'':' disabled')+'>'+t+'</button>').join('')+'</div>').join('')+'<button id="xdClose">Fermer le tiroir</button>'; }
+  window.__xrFill=fillDrawer;
   ov.appendChild(dr);
   function closeDrawer(){ dr.hidden=true; g('xdTools').textContent='▲ Outils'; g('xdTools').setAttribute('aria-expanded','false'); }
   g('xdTools').onclick=()=>{ const o=dr.hidden; dr.hidden=!o; g('xdTools').textContent=o?'▼ Outils':'▲ Outils'; g('xdTools').setAttribute('aria-expanded',String(o)); };
@@ -11798,7 +11824,7 @@ function mount(host,opt){
     const b=e.target.closest('button'); if(!b) return; if(b.id==='xdClose') return closeDrawer();
     const sel=DRAWER[+b.dataset.g][1][+b.dataset.b][1]; if(!sel) return;
     const el=typeof sel==='string'?q(sel):sel(); closeDrawer();
-    if(!el) return toast('Pas disponible pour l’instant');
+    if(!el){ if(typeof sel!=='function') toast('Pas disponible pour l’instant'); return; }
     if(sel==='#loopBtn'||String(sel).startsWith('#loopBars')){ if(String(sel).startsWith('#loopBars')&&q('#loopBars')?.hidden) q('#loopBtn')?.click(); }
     el.click();
   });
@@ -11812,9 +11838,22 @@ function mount(host,opt){
   svgEl.addEventListener('click',e=>{
     const h=e.target.closest('[data-h]'); if(!h||long) return; const k=h.dataset.h;
     if(k==='xel'){ dz++; h.setAttribute('x',dz%2?(cur==='cabine'?20:300):(cur==='cabine'?90:12)); h.setAttribute('href',pose('jumpB')); setTimeout(()=>h.setAttribute('href',pose('wink')),260); g('xrSay').textContent=['Raté !','Hé, je bosse là','Concentre-toi 😏'][dz%3]; return; }
+    if(k==='strip'){ q('#mixChips .tchip[data-id="'+h.dataset.id+'"]')?.click(); setTimeout(()=>drawStrips(true),120); return; }
     const f=ROOM[cur]?.act?.[k]; if(f) f();
   });
   svgEl.addEventListener('keydown',e=>{ const h=e.target.closest&&e.target.closest('[data-h]'); if(h&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); h.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
+  let sig='';
+  function drawStrips(force){
+    const box=g('xrStrips'); if(!box) return;
+    const ch=[...document.querySelectorAll('#mixChips .tchip')];
+    const ns=ch.map(c=>c.dataset.id+c.getAttribute('aria-pressed')+c.textContent).join('|'); if(!force&&ns===sig) return; sig=ns;
+    const n=Math.max(1,ch.length), w=Math.min(84,360/n), x0=200-w*n/2;
+    box.innerHTML=ch.map((c,i)=>{ const on=c.getAttribute('aria-pressed')==='true', col=c.querySelector('i')?.style.background||'#5aa8ff', x=x0+i*w, cx=x+w/2, name=c.textContent.trim().slice(0,9);
+      return `<g class="xr-hot" data-h="strip" data-id="${c.dataset.id}" role="button" tabindex="0" aria-label="Choisir la piste ${name}"><rect x="${x+3}" y="52" width="${w-6}" height="210" rx="8" fill="${on?'#20334d':'#141922'}" stroke="${on?'#ffcf5a':'#2a3444'}" stroke-width="${on?3:1.5}"/><rect x="${x+6}" y="56" width="${w-12}" height="6" rx="3" fill="${col}"/>`
+        +[0,1,2].map(k=>`<circle cx="${cx}" cy="${80+k*26}" r="8" fill="#2a3240" stroke="#55606d" stroke-width="2"/><line x1="${cx}" y1="${80+k*26}" x2="${cx+5}" y2="${75+k*26}" stroke="#e6ebf2" stroke-width="2"/>`).join('')
+        +`<rect x="${cx-3}" y="160" width="6" height="80" rx="3" fill="#05090f"/><rect x="${cx-12}" y="${on?176:196}" width="24" height="14" rx="3" fill="#e6ebf2"/><text x="${cx}" y="256" text-anchor="middle" font-size="${w<60?9:11}" font-weight="800" fill="${on?'#ffcf5a':'#bcd7ff'}">${name}</text></g>`; }).join('');
+  }
+  setInterval(()=>{ if(cur==='regie') drawStrips(false); },600);
   setInterval(()=>{
     if(ov.hidden) return;
     let r=false; try{ r=!!(window.XS&&XS.rec()); }catch(e){}
