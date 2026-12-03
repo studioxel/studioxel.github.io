@@ -35,7 +35,13 @@ textarea{width:100%;min-height:160px;background:#0a090d;color:var(--fg);border:1
 </head>
 <body>
 <main>
-<header><h1>🧪 Labo audio StudioXel</h1><p class="sub">Page de test séparée de l'appli v1.2 · prise actuelle ou brute, fréquence automatique ou imposée à 48 kHz</p></header>
+<header><h1>🧪 Labo audio StudioXel</h1><p class="sub">Page de test séparée de l'appli v1.3 · prise actuelle ou brute, fréquence, sauvegarde progressive</p></header>
+
+<section class="card" id="cRecov" hidden>
+<h2>🛟 Prises interrompues</h2>
+<p class="note" style="margin-top:0">Ces prises ont été coupées avant la fin (fermeture, plantage, appel…). Voici ce que la sauvegarde progressive a gardé.</p>
+<div class="res" id="recov"></div>
+</section>
 
 <section class="card">
 <h2>1 · Réglages du test</h2>
@@ -93,7 +99,7 @@ textarea{width:100%;min-height:160px;background:#0a090d;color:var(--fg);border:1
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-const VERSION = 'labo-1.2';
+const VERSION = 'labo-1.3';
 const WK = `class Cap extends AudioWorkletProcessor{
   constructor(){super();this.on=false;this.buf=new Float32Array(4096);this.n=0;this.last=-1;this.gaps=0;this.gapFr=0;this.empty=0;this.first=-1;
     this.port.onmessage=e=>{if(e.data==='go'){this.on=true}else if(e.data==='stop'){this.flush();this.on=false;this.port.postMessage({end:true,gaps:this.gaps,gapFr:this.gapFr,empty:this.empty,first:this.first,last:this.last})}}}
@@ -163,7 +169,7 @@ async function start(){
   const sink = ctx.createGain(); sink.gain.value = 0; src.connect(wk); wk.connect(sink); sink.connect(ctx.destination);
   let endInfo = null; const ended = new Promise(r => wk.port.onmessage = e => {
     const d = e.data;
-    if(d.d){ pcm.push(Int16Array.from(d.d, v => v >= 1 ? 32767 : v <= -1 ? -32767 : v * 32767)); pcmLen += d.d.length; }
+    if(d.d){ const q = Int16Array.from(d.d, v => v >= 1 ? 32767 : v <= -1 ? -32767 : v * 32767); pcm.push(q); pcmLen += d.d.length; bkPush(q); }
     else if(d.pk != null){ $('#lvl').style.width = Math.min(100, d.pk * 140) + '%'; }
     else if(d.end){ endInfo = d; r(); }
   });
@@ -175,6 +181,7 @@ async function start(){
   const started = new Promise(r => rec.onstart = () => { R.mrStartFrame = Math.round(ctx.currentTime * ctx.sampleRate); r(); });
   const stopped = new Promise(r => rec.onstop = r);
   running = true; R.wall0 = performance.now(); R.ctx0 = ctx.currentTime;
+  await bkBegin();
   R.goFrame = Math.round(ctx.currentTime * ctx.sampleRate); wk.port.postMessage('go'); rec.start(1000); await started;
   ev('départ · micro « ' + R.mic + ' » · ' + R.ctxSr + ' Hz');
   $('#bRec').textContent = '■ Arrêter'; $('#bRec').classList.add('on');
@@ -189,6 +196,8 @@ async function start(){
     running = false; clearInterval(tick); stopMetro(); if(refSrc){ try{ refSrc.stop(); }catch(e){} refSrc = null; }
     R.wallDur = (performance.now() - R.wall0) / 1000; R.ctxDur = ctx.currentTime - R.ctx0;
     wk.port.postMessage('stop'); rec.stop(); await Promise.all([ended, stopped]);
+    R.step = 'sauvegarde progressive : derniers morceaux et relecture'; save();
+    try{ await bkEnd(); }catch(e){ R.bkErr = (R.bkErr ? R.bkErr + ' · ' : '') + e.message; }
     R.gaps = endInfo.gaps; R.gapMs = endInfo.gapFr / ctx.sampleRate * 1000; R.empty = endInfo.empty; R.pcmFirst = endInfo.first; R.capDelayMs = endInfo.first >= 0 ? (endInfo.first - R.goFrame) / ctx.sampleRate * 1000 : null;
     mic.getTracks().forEach(t => t.stop());
     mrBlob = new Blob(ch, { type: rec.mimeType }); R.mrMime = rec.mimeType; R.mrBytes = mrBlob.size;
@@ -217,6 +226,77 @@ function startMetro(){
   }, 150);
 }
 function stopMetro(){ if(metro){ clearInterval(metro); metro = null; } }
+
+/* ---------- sauvegarde progressive : la prise brute écrite par morceaux de 2 s dans une base à part (« sxlabo »), jamais celle de l'appli ---------- */
+let bkDb = null, bkTake = null, bkPend = [], bkPendN = 0, bkSeq = 0, bkPos = 0, bkQ = Promise.resolve();
+function bkOpen(){
+  if(bkDb) return Promise.resolve(bkDb);
+  return new Promise((res, rej) => { const r = indexedDB.open('sxlabo', 1);
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('takes', { keyPath: 'id' }); const c = d.createObjectStore('chunks', { keyPath: ['take', 'seq'] }); c.createIndex('take', 'take'); };
+    r.onsuccess = () => { bkDb = r.result; res(bkDb); }; r.onerror = () => rej(r.error); });
+}
+function bkTx(store, mode, fn){ return bkOpen().then(d => new Promise((res, rej) => { const t = d.transaction(store, mode); let out; const q = fn(t.objectStore(store)); if(q) q.onsuccess = () => out = q.result; t.oncomplete = () => res(out); t.onerror = () => rej(t.error || new Error('écriture refusée')); t.onabort = () => rej(t.error || new Error('écriture annulée')); })); }
+async function bkBegin(){
+  bkPend = []; bkPendN = 0; bkSeq = 0; bkPos = 0; bkTake = null; bkQ = Promise.resolve();
+  const B = R.bk = { ok: 0, err: 0, ms: [], maxMs: 0 };
+  try{ if(navigator.storage && navigator.storage.persist){ B.persist = await navigator.storage.persist(); B.persisted = navigator.storage.persisted ? await navigator.storage.persisted() : null; } else B.persist = 'non dispo'; }catch(e){ B.persist = 'erreur'; }
+  try{ if(navigator.storage && navigator.storage.estimate){ const e = await navigator.storage.estimate(); B.quota = e.quota; B.usage = e.usage; } }catch(e){}
+  try{ bkTake = { id: 'p' + Date.now(), date: new Date().toISOString(), sr: ctx.sampleRate, mic: R.mic, mode: R.mode, status: 'en cours' };
+    await bkTx('takes', 'readwrite', st => st.put(bkTake)); }
+  catch(e){ B.openErr = e.message; bkTake = null; ev('sauvegarde progressive impossible : ' + e.message); }
+}
+function bkPush(q){ if(!bkTake) return; bkPend.push(q); bkPendN += q.length; if(bkPendN >= ctx.sampleRate * 2) bkWrite(); }
+function bkWrite(){
+  if(!bkTake || !bkPendN) return bkQ;
+  const data = new Int16Array(bkPendN); let k = 0; for(const q of bkPend){ data.set(q, k); k += q.length; }
+  const rec = { take: bkTake.id, seq: bkSeq++, start: bkPos, n: data.length, sr: bkTake.sr, t: Date.now(), data };
+  bkPos += data.length; bkPend = []; bkPendN = 0;
+  const B = R.bk, t0 = performance.now();
+  bkQ = bkQ.then(() => bkTx('chunks', 'readwrite', st => st.put(rec))).then(() => { const ms = performance.now() - t0; B.ok++; B.ms.push(ms); if(ms > B.maxMs) B.maxMs = ms; },
+    e => { B.err++; const full = e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || '')); B.lastErr = (full ? 'STOCKAGE PLEIN · ' : '') + (e && e.message); ev((full ? '⚠️ stockage plein : ' : '⚠️ écriture ratée : ') + (e && e.message)); });
+  return bkQ;
+}
+/* page cachée ou fermée : on écrit tout de suite ce qui attend (au mieux) */
+document.addEventListener('visibilitychange', () => { if(running && document.hidden) bkWrite(); });
+window.addEventListener('pagehide', () => { if(running) bkWrite(); });
+async function bkRead(id){ return (await bkTx('chunks', 'readonly', st => st.index('take').getAll(id))) || []; }
+function bkCheck(ch){
+  ch.sort((a, b) => a.seq - b.seq); let miss = 0, dup = 0, hole = 0, pos = 0, last = -1, n = 0;
+  for(const c of ch){ if(c.seq === last){ dup++; continue; } if(c.seq !== last + 1) miss += c.seq - last - 1; if(c.start !== pos) hole++; pos = c.start + c.n; last = c.seq; n += c.n; }
+  return { count: ch.length, miss, dup, hole, n, sr: ch.length ? ch[0].sr : 0 };
+}
+async function bkEnd(){
+  if(!bkTake) return;
+  bkWrite(); await bkQ;
+  const B = R.bk, ch = await bkRead(bkTake.id), c = bkCheck(ch);
+  B.read = c; B.match = c.n === pcmLen;
+  /* sauvegarde « définitive » simulée : la prise complète est bien relue, on peut vider les morceaux */
+  if(B.match && !c.miss && !c.dup && !c.hole){
+    await bkTx('chunks', 'readwrite', st => { ch.forEach(x => st.delete([x.take, x.seq])); });
+    await bkTx('takes', 'readwrite', st => st.put({ ...bkTake, status: 'fini', n: c.n }));
+    B.cleaned = true;
+  } else B.cleaned = false;
+  const ms = B.ms.slice().sort((a, b) => a - b); B.medMs = ms.length ? ms[ms.length >> 1] : null;
+  bkTake = null;
+}
+async function bkScan(){
+  try{
+    if(indexedDB.databases){ const l = await indexedDB.databases(); if(!l.some(x => x.name === 'sxlabo')) return; }
+    const takes = (await bkTx('takes', 'readonly', st => st.getAll())) || [], open = takes.filter(t => t.status === 'en cours');
+    const box = $('#recov'); box.innerHTML = '';
+    for(const t of open){
+      const ch = await bkRead(t.id), c = bkCheck(ch), d = c.sr ? c.n / c.sr : 0;
+      const row = document.createElement('div');
+      row.innerHTML = `<span>${new Date(t.date).toLocaleString('fr-FR')} · ${esc(t.mic || '?')}<br>${d.toFixed(1)} s récupérées · ${c.count} morceaux${c.miss || c.dup || c.hole ? ' · <span class="bad">' + c.miss + ' manquant(s), ' + c.dup + ' doublon(s), ' + c.hole + ' trou(s)</span>' : ' · <span class="ok">continu</span>'}</span><span><button data-a="dl">⬇️ WAV</button> <button data-a="rm">Supprimer</button></span>`;
+      row.querySelector('[data-a=dl]').onclick = () => { ch.sort((a, b) => a.seq - b.seq); give(new Blob([wavHead(c.n, c.sr), ...ch.map(x => x.data)], { type: 'audio/wav' }), 'labo-recuperee-' + t.id + '.wav'); };
+      row.querySelector('[data-a=rm]').onclick = async () => { await bkTx('chunks', 'readwrite', st => { ch.forEach(x => st.delete([x.take, x.seq])); }); await bkTx('takes', 'readwrite', st => st.put({ ...t, status: 'supprimée' })); row.remove(); if(!box.children.length) $('#cRecov').hidden = true; };
+      box.appendChild(row);
+      try{ const L = JSON.parse(localStorage.getItem('labo-recup') || '[]'); if(!L.some(x => x.id === t.id)){ L.push({ id: t.id, date: t.date, s: +d.toFixed(1), morceaux: c.count, manquants: c.miss, doublons: c.dup, trous: c.hole }); localStorage.setItem('labo-recup', JSON.stringify(L.slice(-10))); } }catch(e){}
+    }
+    $('#cRecov').hidden = !open.length;
+  }catch(e){}
+}
+const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- instru de référence : kick, caisse claire, charleys, et deux sons fixes à 14 et 17 kHz ---------- */
 const RSR = 48000;
@@ -323,7 +403,8 @@ function show(){
     ['Instru : fichier d\'origine', hfTxt(R.hf && R.hf.src)], ['Instru après import', hfTxt(R.hf && R.hf.dec)],
     ['Export comme l\'appli', hfTxt(R.hf && R.hf.expApp)], ['Export forcé à 48 kHz', hfTxt(R.hf && R.hf.exp48)],
     ['Import et export à 48 kHz', R.hf && R.hf.fixErr ? '<span class="bad">impossible</span>' : hfTxt(R.hf && R.hf.fix)],
-    ['Voix brute', hfTxt(R.hf && R.hf.voice)], ['Départ de la capture brute', f1(R.capDelayMs, ' ms')],
+    ['Voix brute', hfTxt(R.hf && R.hf.voice)],
+    ['Sauvegarde progressive', !R.bk ? '–' : R.bk.openErr ? '<span class="bad">impossible</span>' : (R.bk.err ? '<span class="bad">' + R.bk.err + ' ratée(s)</span> · ' : '') + R.bk.ok + ' morceaux · relecture ' + (R.bk.match && R.bk.read && !R.bk.read.miss && !R.bk.read.hole ? '<span class="ok">complète</span>' : '<span class="bad">incomplète</span>') + ' · écriture max ' + f1(R.bk.maxMs, ' ms')], ['Départ de la capture brute', f1(R.capDelayMs, ' ms')],
     ['Latence annoncée', 'entrée+moteur ' + R.base + ' ms · sortie ' + R.outLat],
     ['Durée réelle', f1(R.wallDur, ' s')], ['Durée prise brute', f1(R.pcmDur, ' s')], ['Durée prise compressée', R.mrErr ? '<span class="bad">décodage impossible</span>' : f1(R.mrDur, ' s')],
     ['Trous dans la prise brute', R.gaps ? `<span class="bad">${R.gaps} (${f1(R.gapMs, ' ms')})</span>` : '<span class="ok">aucun</span>'],
@@ -412,6 +493,14 @@ function report(){
       if(R.hf.fixErr) L.push('  import 48 kHz impossible : ' + R.hf.fixErr); }
     if(R.hfErr) L.push('Test des aigus impossible : ' + R.hfErr);
   }
+  if(R.bk){ const B = R.bk, mo = v => v != null ? Math.round(v / 1048576) + ' Mo' : '?';
+    L.push('Sauvegarde progressive : stockage persistant ' + B.persist + (B.persisted != null ? ' (accordé : ' + B.persisted + ')' : '') + ' · place ' + mo(B.usage) + ' utilisés sur ' + mo(B.quota));
+    if(B.openErr) L.push('  impossible : ' + B.openErr);
+    else L.push('  morceaux écrits ' + B.ok + ' · ratés ' + B.err + ' · écriture médiane ' + f1(B.medMs, ' ms') + ' · max ' + f1(B.maxMs, ' ms') + (B.lastErr ? ' · ' + B.lastErr : ''));
+    if(B.read) L.push('  relecture : ' + B.read.count + ' morceaux · ' + B.read.miss + ' manquant(s) · ' + B.read.dup + ' doublon(s) · ' + B.read.hole + ' trou(s) · identique à la prise : ' + B.match + ' · morceaux vidés : ' + B.cleaned);
+  }
+  if(R.bkErr) L.push('Erreur sauvegarde : ' + R.bkErr);
+  try{ const L2 = JSON.parse(localStorage.getItem('labo-recup') || '[]'); if(L2.length){ L.push('Prises interrompues retrouvées au lancement :'); L2.forEach(x => L.push('  ' + x.date + ' · ' + x.s + ' s · ' + x.morceaux + ' morceaux · manquants ' + x.manquants + ' · doublons ' + x.doublons + ' · trous ' + x.trous)); } }catch(e){}
   if(R.abAns) L.push('Écoute aveugle : préférée = ' + R.abAns + ' (A = ' + R.abA + ')');
   L.push('Événements :'); events.forEach(e => L.push('  ' + e));
   return L.join('\n');
@@ -423,6 +512,7 @@ $('#bRec').onclick = () => { if(running) stop(); else if(!R || R.step === 'fini'
 
 /* rapport du dernier test, même après un plantage */
 try{ const last = localStorage.getItem('labo-last'); if(last){ $('#rep').value = last; } }catch(e){}
+bkScan();
 </script>
 </body>
 </html>
