@@ -35,15 +35,18 @@ textarea{width:100%;min-height:160px;background:#0a090d;color:var(--fg);border:1
 </head>
 <body>
 <main>
-<header><h1>🧪 Labo audio StudioXel</h1><p class="sub">Page de test séparée de l'appli · v1 · compare la prise actuelle (compressée) et la prise brute (PCM)</p></header>
+<header><h1>🧪 Labo audio StudioXel</h1><p class="sub">Page de test séparée de l'appli v1.2 · prise actuelle ou brute, fréquence automatique ou imposée à 48 kHz</p></header>
 
 <section class="card">
 <h2>1 · Réglages du test</h2>
+<p class="note" style="margin:0 0 6px">Fréquence du moteur audio</p>
+<div class="row" id="mode"><button data-m="auto" aria-pressed="true">Automatique (comme l'appli)</button><button data-m="48">Imposée à 48 kHz</button></div>
+<p class="note" style="margin:10px 0 6px">Durée</p>
 <div class="row" id="dur">
 <button data-d="60" aria-pressed="true">1 min</button><button data-d="300">5 min</button><button data-d="900">15 min</button><button data-d="1800">30 min</button><button data-d="0">Libre</button>
 </div>
 <div class="row" style="margin-top:10px">
-<label><input type="checkbox" id="oMetro" checked> Métronome pendant la prise (comme une instru)</label>
+<label><input type="checkbox" id="oMetro" checked> Instru de référence pendant la prise (avec des aigus au-dessus de 12 kHz)</label>
 <label><input type="checkbox" id="oMon"> Retour voix dans les écouteurs</label>
 </div>
 <p class="note">Pendant la prise, parle ou rappe régulièrement : il faut de la voix pour mesurer le décalage. Note ce que tu fais (écran verrouillé, écouteurs branchés ou enlevés…) : la page l'enregistre aussi toute seule.</p>
@@ -56,7 +59,7 @@ textarea{width:100%;min-height:160px;background:#0a090d;color:var(--fg);border:1
 <div class="live">
 <div><span>Temps</span><span id="vT">0:00</span></div>
 <div><span>Fréquence</span><span id="vSr">–</span></div>
-<div><span>Trous PCM</span><span id="vGap">0</span></div>
+<div><span>À-coups</span><span id="vGap">0</span></div>
 <div><span>Mémoire</span><span id="vMem">–</span></div>
 </div>
 <div id="log"></div>
@@ -65,6 +68,8 @@ textarea{width:100%;min-height:160px;background:#0a090d;color:var(--fg);border:1
 <section class="card" id="cRes" hidden>
 <h2>3 · Résultats</h2>
 <div class="res" id="res"></div>
+<p class="note">Pendant le test, tu as entendu des crépitements ou des coupures dans l'instru ?</p>
+<div class="row" id="crk"><button data-c="non">Non</button><button data-c="oui">Oui</button></div>
 <div class="row" style="margin-top:10px"><button id="dlP">⬇️ WAV brut (PCM)</button><button id="dlM">⬇️ WAV actuel (compressé)</button></div>
 </section>
 
@@ -88,7 +93,7 @@ textarea{width:100%;min-height:160px;background:#0a090d;color:var(--fg);border:1
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-const VERSION = 'labo-1.1';
+const VERSION = 'labo-1.2';
 const WK = `class Cap extends AudioWorkletProcessor{
   constructor(){super();this.on=false;this.buf=new Float32Array(4096);this.n=0;this.last=-1;this.gaps=0;this.gapFr=0;this.empty=0;this.first=-1;
     this.port.onmessage=e=>{if(e.data==='go'){this.on=true}else if(e.data==='stop'){this.flush();this.on=false;this.port.postMessage({end:true,gaps:this.gaps,gapFr:this.gapFr,empty:this.empty,first:this.first,last:this.last})}}}
@@ -107,7 +112,11 @@ const WK = `class Cap extends AudioWorkletProcessor{
 registerProcessor('sx-cap',Cap)`;
 
 let dur = +(new URLSearchParams(location.search).get('d') || 60), ctx = null, mic = null, rec = null, wk = null, running = false, R = null, events = [], memMax = 0, tick = null, metro = null, monG = null;
-let pcm = [], pcmLen = 0, mrBlob = null, mrBuf = null;
+let pcm = [], pcmLen = 0, mrBlob = null, mrBuf = null, mode = 'auto', refSrc = null, refDec = null, refF = null;
+const AC = window.AudioContext || window.webkitAudioContext;
+document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { if(running) return; document.querySelectorAll('#mode button').forEach(x => x.setAttribute('aria-pressed', x === b)); mode = b.dataset.m; });
+/* fréquence que le téléphone donne à un moteur neuf, sans rien imposer */
+function nativeSr(){ try{ const c = new AC(); const v = c.sampleRate; c.close && c.close(); return v; }catch(e){ return '?'; } }
 const t0w = () => R ? (performance.now() - R.wall0) / 1000 : 0;
 const fmtT = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function ev(m){ const t = running ? fmtT(t0w()) : '—'; events.push(t + ' ' + m); const L = $('#log'); L.textContent = events.slice(-12).join('\n'); L.scrollTop = 1e6; save(); }
@@ -120,22 +129,28 @@ function mem(){ try{ const m = performance.memory; if(m){ const v = m.usedJSHeap
 /* événements système */
 document.addEventListener('visibilitychange', () => running && ev('page ' + (document.hidden ? 'cachée (écran verrouillé ou autre appli)' : 'revenue')));
 window.addEventListener('pagehide', () => running && ev('page fermée'));
-try{ navigator.mediaDevices.addEventListener('devicechange', () => running && ev('changement de périphérique audio')); }catch(e){}
+try{ navigator.mediaDevices.addEventListener('devicechange', () => { if(!running) return;
+  let lab = '?', msr = '?'; try{ const t = mic.getAudioTracks()[0]; lab = t.label; msr = (t.getSettings() || {}).sampleRate || '?'; }catch(e){}
+  ev('changement de périphérique · micro « ' + lab + ' » ' + msr + ' Hz · un moteur neuf serait à ' + nativeSr() + ' Hz · le moteur du test reste à ' + ctx.sampleRate + ' Hz'); }); }catch(e){}
 
 async function start(){
   events = []; pcm = []; pcmLen = 0; mrBlob = null; mrBuf = null; memMax = 0; $('#cRes').hidden = true; $('#cAB').hidden = true;
   try{ if(navigator.audioSession) navigator.audioSession.type = 'play-and-record'; }catch(e){}
+  const srBefore = nativeSr();
   try{
     mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
   }catch(e){ ev('micro refusé : ' + e.message); return; }
-  ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  const srAfter = nativeSr();
+  let ctxErr = null;
+  if(mode === '48'){ try{ ctx = new AC({ latencyHint: 'interactive', sampleRate: 48000 }); }catch(e){ ctxErr = e.message; ctx = new AC({ latencyHint: 'interactive' }); } }
+  else ctx = new AC({ latencyHint: 'interactive' });
   await ctx.resume();
   ctx.onstatechange = () => running && ev('moteur audio : ' + ctx.state);
   const tr = mic.getAudioTracks()[0], set = (tr.getSettings && tr.getSettings()) || {};
   tr.onmute = () => ev('micro coupé par le système'); tr.onunmute = () => ev('micro rendu'); tr.onended = () => ev('micro arrêté');
-  R = { ua: navigator.userAgent, mic: tr.label || '?', micSr: set.sampleRate || '?', micCh: set.channelCount || '?', ctxSr: ctx.sampleRate,
+  R = { mode, srBefore, srAfter, ctxErr, stalls: 0, ua: navigator.userAgent, mic: tr.label || '?', micSr: set.sampleRate || '?', micCh: set.channelCount || '?', ctxSr: ctx.sampleRate,
         base: Math.round((ctx.baseLatency || 0) * 1000), outLat: (v => v >= 0 && v < 2000 ? v + ' ms' : 'non fournie')(Math.round((ctx.outputLatency || 0) * 1000)), dur, metro: $('#oMetro').checked, mon: $('#oMon').checked, date: new Date().toISOString() };
-  $('#vSr').textContent = ctx.sampleRate + ' Hz';
+  $('#vSr').textContent = ctx.sampleRate + ' Hz' + (mode === '48' ? ' (imposé)' : '');
   try{ await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WK], { type: 'application/javascript' }))); }
   catch(e){ ev('AudioWorklet impossible : ' + e.message); R.err = 'worklet'; save(); return; }
   const src = ctx.createMediaStreamSource(mic);
@@ -153,25 +168,28 @@ async function start(){
     else if(d.end){ endInfo = d; r(); }
   });
   if(R.mon){ monG = ctx.createGain(); monG.gain.value = 0.9; src.connect(monG); monG.connect(ctx.destination); }
-  if(R.metro) startMetro();
+  if(R.metro){ try{ await startRef(); }catch(e){ ev('instru de référence impossible : ' + e.message); } }
   rec = new MediaRecorder(dst.stream); const ch = [];
   rec.ondataavailable = e => e.data.size && ch.push(e.data);
   rec.onerror = e => ev('erreur MediaRecorder : ' + (e.error && e.error.message));
   const started = new Promise(r => rec.onstart = () => { R.mrStartFrame = Math.round(ctx.currentTime * ctx.sampleRate); r(); });
   const stopped = new Promise(r => rec.onstop = r);
   running = true; R.wall0 = performance.now(); R.ctx0 = ctx.currentTime;
-  wk.port.postMessage('go'); rec.start(1000); await started;
+  R.goFrame = Math.round(ctx.currentTime * ctx.sampleRate); wk.port.postMessage('go'); rec.start(1000); await started;
   ev('départ · micro « ' + R.mic + ' » · ' + R.ctxSr + ' Hz');
   $('#bRec').textContent = '■ Arrêter'; $('#bRec').classList.add('on');
+  let lastW = performance.now(), lastC = ctx.currentTime;
   tick = setInterval(() => {
+    const w = performance.now(), c = ctx.currentTime, d = (c - lastC) - (w - lastW) / 1000; lastW = w; lastC = c;
+    if(Math.abs(d) > 0.08 && !document.hidden){ R.stalls++; $('#vGap').textContent = R.stalls + ' à-coup(s)'; ev('à-coup du son : ' + Math.round(d * 1000) + ' ms'); }
     const s = t0w(); $('#vT').textContent = fmtT(s) + (dur ? ' / ' + fmtT(dur) : ''); $('#vMem').textContent = mem();
     if(dur && s >= dur) stop();
   }, 500);
   R.stop = async () => {
-    running = false; clearInterval(tick); stopMetro();
+    running = false; clearInterval(tick); stopMetro(); if(refSrc){ try{ refSrc.stop(); }catch(e){} refSrc = null; }
     R.wallDur = (performance.now() - R.wall0) / 1000; R.ctxDur = ctx.currentTime - R.ctx0;
     wk.port.postMessage('stop'); rec.stop(); await Promise.all([ended, stopped]);
-    R.gaps = endInfo.gaps; R.gapMs = endInfo.gapFr / ctx.sampleRate * 1000; R.empty = endInfo.empty; R.pcmFirst = endInfo.first;
+    R.gaps = endInfo.gaps; R.gapMs = endInfo.gapFr / ctx.sampleRate * 1000; R.empty = endInfo.empty; R.pcmFirst = endInfo.first; R.capDelayMs = endInfo.first >= 0 ? (endInfo.first - R.goFrame) / ctx.sampleRate * 1000 : null;
     mic.getTracks().forEach(t => t.stop());
     mrBlob = new Blob(ch, { type: rec.mimeType }); R.mrMime = rec.mimeType; R.mrBytes = mrBlob.size;
     R.step = 'décodage de la prise compressée…'; save();
@@ -180,6 +198,8 @@ async function start(){
     catch(e){ R.mrErr = e.message || String(e); }
     R.step = 'analyse'; save();
     analyse();
+    R.step = 'test des aigus et des exports'; save();
+    try{ await hfTests(); }catch(e){ R.hfErr = e.message; }
     R.step = 'fini'; save(); show();
     $('#bRec').textContent = '● Relancer un test'; $('#bRec').classList.remove('on');
   };
@@ -197,6 +217,62 @@ function startMetro(){
   }, 150);
 }
 function stopMetro(){ if(metro){ clearInterval(metro); metro = null; } }
+
+/* ---------- instru de référence : kick, caisse claire, charleys, et deux sons fixes à 14 et 17 kHz ---------- */
+const RSR = 48000;
+function makeRef(){
+  const n = RSR * 16, x = new Float32Array(n), sp = 60 / 90; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 1073741823.5 - 1;
+  for(let b = 0; b * sp < 16; b++){
+    const o = Math.round(b * sp * RSR);
+    for(let i = 0; i < RSR * 0.35 && o + i < n; i++){ const t = i / RSR; x[o + i] += 0.55 * Math.sin(2 * Math.PI * (48 + 40 * Math.exp(-t * 30)) * t) * Math.exp(-t * 9); }
+    if(b % 2){ for(let i = 0; i < RSR * 0.2 && o + i < n; i++) x[o + i] += 0.22 * rnd() * Math.exp(-i / RSR * 22); }
+    for(const h of [0, 0.5]){ const oh = o + Math.round(h * sp * RSR); let y1 = 0, y2 = 0, xp = 0, yp = 0; const a = 1 / (1 + 2 * Math.PI * 9000 / RSR);
+      for(let i = 0; i < RSR * 0.08 && oh + i < n; i++){ const v = rnd(); y1 = a * (y1 + v - xp); xp = v; y2 = a * (y2 + y1 - yp); yp = y1; x[oh + i] += 0.35 * y2 * Math.exp(-i / RSR * 55); } }
+  }
+  for(let i = 0; i < n; i++){ const t = i / RSR; x[i] += 0.02 * Math.sin(2 * Math.PI * 14000 * t) + 0.02 * Math.sin(2 * Math.PI * 17000 * t); }
+  return x;
+}
+function wav16(x, sr){ const o = Int16Array.from(x, v => v >= 1 ? 32767 : v <= -1 ? -32767 : v * 32767); const h = wavHead(o.length, sr); const b = new Uint8Array(44 + o.byteLength); b.set(new Uint8Array(h), 0); b.set(new Uint8Array(o.buffer), 44); return b.buffer; }
+async function startRef(){
+  refF = refF || makeRef();
+  /* même chemin qu'un import dans l'appli : le fichier est décodé par le moteur d'écoute */
+  refDec = await ctx.decodeAudioData(wav16(refF, RSR));
+  refSrc = ctx.createBufferSource(); refSrc.buffer = refDec; refSrc.loop = true;
+  const g = ctx.createGain(); g.gain.value = 0.5; refSrc.connect(g); g.connect(ctx.destination); refSrc.start(ctx.currentTime + 0.1);
+}
+/* part d'énergie au-dessus de 12 kHz (en dB sous le total) et présence du son fixe à 17 kHz */
+function hfOf(d, sr){
+  let N = 1 << 15; while(N > d.length && N > 1024) N >>= 1;
+  const p = Math.max(0, Math.floor((d.length - N) / 2)), re = new Float64Array(N), im = new Float64Array(N);
+  for(let i = 0; i < N; i++) re[i] = (d[p + i] || 0) * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+  fft(re, im);
+  let tot = 0, hi = 0, k17 = 0, bg = 0, nb = 0; const df = sr / N;
+  for(let k = 1; k < N / 2; k++){ const e = re[k] * re[k] + im[k] * im[k], f = k * df; tot += e; if(f >= 12000) hi += e;
+    if(Math.abs(f - 17000) < 2 * df) k17 = Math.max(k17, e); else if(f > 15500 && f < 16500){ bg += e; nb++; } }
+  return { sr, db: tot ? 10 * Math.log10(hi / tot + 1e-12) : null, t17: sr / 2 > 17000 && k17 > 0 && nb ? 10 * Math.log10(k17 / (bg / nb + 1e-20)) > 20 : false };
+}
+async function renderAt(buf, sr){
+  const n = Math.ceil(buf.duration * sr), off = new OfflineAudioContext(1, n, sr), s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start(0);
+  return (await off.startRendering());
+}
+async function hfTests(){
+  const H = R.hf = {};
+  refF = refF || makeRef();
+  H.src = hfOf(refF, RSR);
+  if(refDec){
+    H.dec = hfOf(refDec.getChannelData(0), refDec.sampleRate);
+    const e1 = await renderAt(refDec, ctx.sampleRate); H.expApp = hfOf(e1.getChannelData(0), e1.sampleRate);
+    const e2 = await renderAt(refDec, 48000); H.exp48 = hfOf(e2.getChannelData(0), e2.sampleRate);
+  }
+  try{
+    /* correction envisagée : décoder l'import à 48 kHz, à part du moteur d'écoute, puis exporter à 48 kHz */
+    const d48 = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(wav16(refF, RSR));
+    const e3 = await renderAt(d48, 48000); H.fix = hfOf(e3.getChannelData(0), e3.sampleRate);
+  }catch(e){ H.fixErr = e.message; }
+  if(pcmLen > ctx.sampleRate) H.voice = hfOf(pcmAt(Math.floor(pcmLen / 2) - 16384 > 0 ? Math.floor(pcmLen / 2) - 16384 : 0, 32768), ctx.sampleRate);
+}
+const hfTxt = h => !h ? '–' : h.sr + ' Hz · aigus ' + (h.db == null || h.db < -90 ? 'absents' : h.db < -35 ? 'quasi absents (' + f1(h.db, ' dB') + ')' : f1(h.db, ' dB')) + (h.sr / 2 > 17000 ? ' · 17 kHz ' + (h.t17 ? 'présent' : 'absent') : ' · 17 kHz impossible');
+document.querySelectorAll('#crk button').forEach(b => b.onclick = () => { if(!R) return; R.crackle = b.dataset.c; document.querySelectorAll('#crk button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#rep').value = report(); save(); });
 
 /* ---------- analyse ---------- */
 function pcmAt(i0, n){ const o = new Float32Array(n); let k = 0, base = 0; for(const c of pcm){ if(base + c.length <= i0){ base += c.length; continue; } for(let j = Math.max(0, i0 - base); j < c.length && k < n; j++) o[k++] = c[j] / 32767; base += c.length; if(k >= n) break; } return o; }
@@ -240,7 +316,14 @@ const f1 = (v, u) => v == null || !isFinite(v) ? '–' : v.toFixed(1) + (u || ''
 function lagTxt(l){ if(!l) return 'non mesuré'; if(l.quiet) return 'trop de silence'; return f1(l.ms, ' ms') + (l.sure ? '' : ' (incertain)'); }
 function show(){
   const rows = [
-    ['Appareil (micro)', R.mic], ['Fréquence moteur / micro', R.ctxSr + ' / ' + R.micSr + ' Hz'],
+    ['Mode', R.mode === '48' ? '48 kHz imposée' + (R.ctxErr ? ' <span class="bad">(refusé : ' + R.ctxErr + ')</span>' : '') : 'automatique'],
+    ['Fréquence avant / après micro', R.srBefore + ' / ' + R.srAfter + ' Hz'],
+    ['Appareil (micro)', R.mic], ['Fréquence moteur / micro', (R.ctxSr < 44100 ? '<span class="bad">' + R.ctxSr + '</span>' : R.ctxSr) + ' / ' + R.micSr + ' Hz'],
+    ['À-coups du son', R.stalls ? '<span class="bad">' + R.stalls + '</span>' : '<span class="ok">aucun</span>'],
+    ['Instru : fichier d\'origine', hfTxt(R.hf && R.hf.src)], ['Instru après import', hfTxt(R.hf && R.hf.dec)],
+    ['Export comme l\'appli', hfTxt(R.hf && R.hf.expApp)], ['Export forcé à 48 kHz', hfTxt(R.hf && R.hf.exp48)],
+    ['Import et export à 48 kHz', R.hf && R.hf.fixErr ? '<span class="bad">impossible</span>' : hfTxt(R.hf && R.hf.fix)],
+    ['Voix brute', hfTxt(R.hf && R.hf.voice)], ['Départ de la capture brute', f1(R.capDelayMs, ' ms')],
     ['Latence annoncée', 'entrée+moteur ' + R.base + ' ms · sortie ' + R.outLat],
     ['Durée réelle', f1(R.wallDur, ' s')], ['Durée prise brute', f1(R.pcmDur, ' s')], ['Durée prise compressée', R.mrErr ? '<span class="bad">décodage impossible</span>' : f1(R.mrDur, ' s')],
     ['Trous dans la prise brute', R.gaps ? `<span class="bad">${R.gaps} (${f1(R.gapMs, ' ms')})</span>` : '<span class="ok">aucun</span>'],
@@ -252,6 +335,7 @@ function show(){
   ];
   $('#res').innerHTML = rows.map(r => `<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
   $('#cRes').hidden = false; $('#dlM').disabled = !mrBuf; $('#cAB').hidden = !(mrBuf && R.lag0 && R.lag0.ms != null);
+  document.querySelectorAll('#crk button').forEach(x => x.setAttribute('aria-pressed', 'false'));
   R.abA = Math.random() < 0.5 ? 'brute' : 'compressée'; R.abAns = null; $('#abRev').textContent = '';
   $('#rep').value = report();
 }
@@ -308,8 +392,9 @@ function report(){
   L.push('StudioXel · Labo audio · ' + VERSION + ' · ' + R.date);
   L.push('Navigateur : ' + R.ua);
   L.push('Micro : ' + R.mic + ' · ' + R.micSr + ' Hz · canaux ' + R.micCh);
+  L.push('Mode : ' + (R.mode === '48' ? '48 kHz imposée' + (R.ctxErr ? ' (refusé : ' + R.ctxErr + ')' : '') : 'automatique') + ' · fréquence native avant micro ' + R.srBefore + ' Hz · après micro ' + R.srAfter + ' Hz');
   L.push('Moteur : ' + R.ctxSr + ' Hz · latence entrée ' + R.base + ' ms · sortie ' + R.outLat);
-  L.push('Test : ' + (R.dur ? R.dur / 60 + ' min' : 'libre') + ' · métronome ' + (R.metro ? 'oui' : 'non') + ' · retour voix ' + (R.mon ? 'oui' : 'non'));
+  L.push('Test : ' + (R.dur ? Math.round(R.dur / 6) / 10 + ' min' : 'libre') + ' · instru de référence ' + (R.metro ? 'oui' : 'non') + ' · retour voix ' + (R.mon ? 'oui' : 'non'));
   if(R.step) L.push('Étape atteinte : ' + R.step);
   if(R.wallDur != null){
     L.push('Durées : réelle ' + f1(R.wallDur, ' s') + ' · horloge son ' + f1(R.ctxDur, ' s') + ' · brute ' + f1(R.pcmDur, ' s') + ' · compressée ' + (R.mrErr ? 'ÉCHEC (' + R.mrErr + ')' : f1(R.mrDur, ' s')));
@@ -319,6 +404,13 @@ function report(){
     L.push('Décalage compressée/brute : début ' + lagTxt(R.lag0) + ' · fin ' + lagTxt(R.lag1) + ' · dérive ' + (R.drift != null ? f1(R.drift, ' ms') : '–'));
     if(R.lag0 && R.lag0.conf != null) L.push('Confiance corrélation : début ' + R.lag0.conf.toFixed(2) + (R.lag1 && R.lag1.conf != null ? ' · fin ' + R.lag1.conf.toFixed(2) : ''));
     L.push('Prise brute : pic ' + f1(R.pcmPeakDb, ' dBFS') + ' · moyenne ' + f1(R.pcmRmsDb, ' dBFS') + ' · mémoire max ' + (R.memMax || '–'));
+  }
+  if(R.wallDur != null){
+    L.push('À-coups du son : ' + (R.stalls || 0) + ' · départ capture brute ' + f1(R.capDelayMs, ' ms') + ' · crépitements entendus : ' + (R.crackle || 'non renseigné'));
+    if(R.hf){ L.push('Aigus (énergie au-dessus de 12 kHz, son fixe à 17 kHz) :');
+      [['instru d\'origine', 'src'], ['instru après import', 'dec'], ['export comme l\'appli', 'expApp'], ['export forcé 48 kHz', 'exp48'], ['import + export 48 kHz', 'fix'], ['voix brute', 'voice']].forEach(([n, k]) => L.push('  ' + n + ' : ' + hfTxt(R.hf[k])));
+      if(R.hf.fixErr) L.push('  import 48 kHz impossible : ' + R.hf.fixErr); }
+    if(R.hfErr) L.push('Test des aigus impossible : ' + R.hfErr);
   }
   if(R.abAns) L.push('Écoute aveugle : préférée = ' + R.abAns + ' (A = ' + R.abA + ')');
   L.push('Événements :'); events.forEach(e => L.push('  ' + e));
