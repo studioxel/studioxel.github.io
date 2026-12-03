@@ -933,7 +933,7 @@ body{background:#121214}
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.15.0 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.16.0 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -1425,7 +1425,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.15.0';
+const APP_PUB = '2.16.0';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -9763,7 +9763,7 @@ const TOUR = [
   { sel: ['#plusBtn'], t: 'Le bouton +', b: 'Ajoute une piste, pose un repère (couplet, refrain), lance une boucle pour refaire juste une phrase, et retrouve toutes tes sessions. Tout se sauvegarde tout seul.' },
   { sel: ['.nav [data-plan]'], t: 'Le plan du studio 🏠', b: 'Ton studio vu du dessus, sur deux étages. Touche une pièce : je marche jusque-là par les couloirs et on rentre dedans. Chaque pièce ouvre le vrai écran avec tous ses outils. « Mode déco » pour ranger les pièces comme tu veux. Et essaie de me taper, pour voir.' },
   { t: 'La Cabine 🎙️', b: 'Dans la Cabine : le micro enregistre, la lampe ON AIR s’allume, le casque c’est ton retour, les cassettes tes anciennes prises. En dessous, le magnéto : compteur, ⏮ ▶ ■ ⟳ ↶, et tes bandes (R pour armer, M, S, volume, pan, couleur, import). Le Tiroir range tout le reste : boucle, repères, zoom, tailles, sessions, aide.' },
-  { t: 'La Régie 🎛️', b: 'Dans la Régie : ta console, une tranche par piste (touche-la pour la choisir). En dessous, l’écran avec l’onde de la piste et le rack d’effets : chaque module s’allume quand l’effet est actif, touche-le pour ses réglages. Avant / après et Rééquilibrer sont sur la console, le reste dans Outils.' },
+  { t: 'La Régie 🎛️', b: 'Dans la Régie, ta console : une tranche par piste. Glisse le fader pour le volume, tourne le bouton (glisse à gauche ou à droite) pour le pan, M pour couper, S pour écouter seule, touche le nom pour choisir la piste. Juste en dessous, le rack d’effets de la piste choisie : touche un module pour le régler, son interrupteur pour l’allumer. Puis l’onde, pour travailler un bout précis. Avant / après et Rééquilibrer sont sur la console, le reste dans Outils.' },
   { t: 'Les pièces du studio 🏠', b: 'Depuis le plan, chaque pièce s’ouvre en grand : en haut la pièce (ses objets sont des raccourcis : le micro enregistre, le casque allume ton retour, le frigo sauvegarde…), en dessous le vrai écran avec tous ses outils et tous ses effets. « ‹ Plan » pour ressortir, ▴ pour replier la pièce.' },
   { sel: ['#cabSc'], t: 'La cabine 🎙️', b: 'En haut de Pistes, ta cabine : touche le micro pour enregistrer (maintiens-le pour le plan du studio), le casque pour ton retour, le pupitre pour ton texte, les cassettes pour retrouver une ancienne prise. La lampe ON AIR s’allume pendant la prise. ▾ pour la replier.' },
   { sel: ['#bSet'], t: 'Réglages', b: 'Ils s\'ouvrent en plein écran ; « ✕ Fermer » (en haut ou tout en bas) te ramène où tu étais. Tout est rangé par rubriques : enregistrement (tempo, décompte, métronome, latence), et ta sauvegarde. Le reste se fait tout seul, et chaque chose se coupe sur place. Et si tu veux refaire ton premier son pas à pas : « 🎤 Premier son guidé ». Tout en bas : les infos légales (conditions, confidentialité) et le bouton pour couper les statistiques anonymes.' },
@@ -11482,6 +11482,15 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 #xroom.r-regie details.mxacc{background:linear-gradient(180deg,#13253d,#0b1626);border-radius:14px;border:1px solid #1f3550}
 body.xr-regie .mxsheet{background:linear-gradient(180deg,#172a42,#0b1626)!important;border-top:2px solid #5aa8ff!important;color:#eef4ff}
 </style>
+<style id="xreg2css">
+/* 2.16.0 : la Régie branchée de A à Z, et les pancartes EN TRAVAUX */
+#xroom.r-regie #vMix>.pad{display:flex;flex-direction:column}
+#xroom.r-regie #vMix #strip{order:-1}
+#xroom.r-regie #vMix #strip::before{content:"Le rack d’effets de la piste choisie · touche un module pour le régler, l’interrupteur pour l’allumer";display:block;font:600 12px var(--body);color:#9fc4ee;margin:0 2px 8px}
+#xroom.r-regie .xr-scene{height:min(40vh,330px)}
+#xroom .xr-wip{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;background:repeating-linear-gradient(-45deg,#ffcf1a 0 14px,#111 14px 28px);color:#111;border-radius:10px;padding:4px;font:900 12px var(--body);text-align:center}
+#xroom .xr-wip::first-line{background:#ffcf1a}
+</style>
 <style id="xplancss">
 /* 2.11.0 : le plan du studio vu du dessus */
 #xplan{position:fixed;inset:0;z-index:28;background:#0b0809;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));-webkit-user-select:none;user-select:none}
@@ -11502,6 +11511,8 @@ body.xr-regie .mxsheet{background:linear-gradient(180deg,#172a42,#0b1626)!import
 @media (prefers-reduced-motion:reduce){.xp-deco{animation:none}}
 </style>
 <script id="xplanjs">
+/* pièces refaites : la pancarte EN TRAVAUX s'enlève au fur et à mesure */
+window.XP_DONE=['cabine','regie'];
 /* ===== XelPlan : le studio vu du dessus, deux étages, le Xel qui circule par les couloirs (StudioXel 2.11.0) =====
    Uniquement de la navigation et de l'apparence : aucun réglage du son. */
 (function(){
@@ -11576,7 +11587,7 @@ function mount(host,opt){
       const [x,y]=SLOTS[i], r=ROOMS[id], left=x<500;
       const g=el('g',{class:'xp-room'+(deco?' xp-deco':'')+(pick===i?' xp-pick':''),transform:`translate(${x} ${y})`,'data-i':i,'data-r':id,role:'button',tabindex:0,'aria-label':r.n});
       g.innerHTML=`<rect width="${W}" height="${H}" fill="url(#xp-${r.f})"/><ellipse class="xp-glow" cx="210" cy="200" rx="205" ry="195" fill="${r.l}" opacity=".16"/>${FURN[id]}`+
-        `<text x="22" y="48" class="xp-lbl">${r.n}</text><text x="22" y="80" class="xp-sub">${r.s}</text>`+
+        ((window.XP_DONE||[]).includes(id)||id==='libre'?'':`<g class="xp-wip" pointer-events="none"><rect x="60" y="250" width="300" height="26" fill="#ffcf1a" transform="rotate(-8 210 263)"/><path d="M70 268l20-22M110 262l20-22M150 256l20-22M190 250l20-22M230 244l20-22M270 238l20-22M310 232l20-22" stroke="#111" stroke-width="10" transform="rotate(-8 210 263)"/><rect x="110" y="292" width="200" height="52" rx="6" fill="#ffcf1a" stroke="#111" stroke-width="4"/><text x="210" y="326" text-anchor="middle" font-weight="900" font-size="26" fill="#111">EN TRAVAUX</text></g>`)+`<text x="22" y="48" class="xp-lbl">${r.n}</text><text x="22" y="80" class="xp-sub">${r.s}</text>`+
         `<path d="${left?`M420 250V400H0V0H420V150`:`M0 150V0H420V400H0V250`}" fill="none" stroke="#0d0b0c" stroke-width="16" stroke-linejoin="round"/>`+
         `<path d="${left?'M420 150A100 100 0 0 1 320 250':'M0 150A100 100 0 0 0 100 250'}" fill="none" stroke="#6b5a4a" stroke-width="3" stroke-dasharray="6 6"/>`;
       gRooms.appendChild(g);
@@ -11752,7 +11763,7 @@ function mount(host,opt){
         +H('metro','Caler sur le tempo',`<path d="M220 176 L240 110 L260 176 Z" fill="#c9a26b" stroke="#2c1a0c" stroke-width="3"/>${T(240,196,'Tempo')}`)
         +H('lampe','Prompteur',`<circle cx="320" cy="110" r="22" fill="#ffe2a0"/><rect x="316" y="130" width="8" height="44" fill="#3a3a3a"/>${T(320,196,'Prompteur')}`),
       act:{dico:click(()=>[...document.querySelectorAll('#vTexte button')].find(b=>/Rimes/.test(b.textContent))),dicta:click(()=>[...document.querySelectorAll('#vTexte button')].find(b=>/Dicter/.test(b.textContent))),metro:click(()=>[...document.querySelectorAll('#vTexte button')].find(b=>/Caler sur le tempo/.test(b.textContent))),lampe:click('#tabP')}},
-    regie:{view:'vMix',bg:'#0b1726',say:'Ta console : touche une tranche pour choisir la piste. Le rack d’effets est en dessous.',
+    regie:{view:'vMix',bg:'#0b1726',say:'Glisse un fader pour le volume, tourne un bouton pour le pan, M et S pour couper ou isoler. Touche un nom : son rack d’effets s’ouvre dessous.',
       svg:`<rect y="18" width="400" height="14" fill="#9fd0ff" opacity=".45"/>${T(200,14,'la vitre de la cabine','#bcd7ff')}<rect x="8" y="44" width="384" height="226" rx="14" fill="#1b1f26" stroke="#0b0d11" stroke-width="5"/><g id="xrStrips"></g>`
         +H('ab','Avant / après',`<rect x="20" y="276" width="170" height="22" rx="6" fill="#17406e"/>${T(105,291,'Avant / après','#fff')}`)
         +H('level','Rééquilibrer les niveaux',`<rect x="210" y="276" width="170" height="22" rx="6" fill="#17406e"/>${T(295,291,'Rééquilibrer','#fff')}`),
@@ -11775,17 +11786,17 @@ function mount(host,opt){
       act:{frigo:click('#vPartager [data-bk=save]'),rest:click(()=>[...document.querySelectorAll('#vPartager button')].find(b=>/Restaurer/.test(b.textContent)))},after:()=>setTimeout(()=>q('#vPartager [data-bk=save]')?.scrollIntoView({block:'center'}),150)}
   };
   const ov=document.createElement('div'); ov.id='xroom'; ov.hidden=true; ov.setAttribute('role','dialog');
-  ov.innerHTML='<div class="xr-top"><button class="sbtn" id="xrPlan">‹ Plan</button><b id="xrName"></b><button class="xr-k" id="xrHome" aria-label="Au début">⏮</button><button class="xr-k" id="xrPlay" aria-label="Lecture">▶</button><button class="xr-k rec" id="xrRec" aria-label="Enregistrer">●</button><span class="xr-clock" id="xrClock">0:00.0</span></div><div class="xr-scene" id="xrScene"><div class="xr-say" id="xrSay"></div><svg id="xrSvg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet"></svg></div><button class="xr-fold" id="xrFold">▴ Replier la pièce</button><div id="xrDeck"><span class="xd-c" id="xdClock">0:00.0</span><button class="xd-k" id="xdHome" aria-label="Au début">⏮</button><button class="xd-k" id="xdPlay" aria-label="Lecture">▶</button><button class="xd-k" id="xdStop" aria-label="Stop">■</button><button class="xd-k" id="xdRep" aria-label="Répéter le passage">⟳</button><button class="xd-k" id="xdUndo" aria-label="Annuler">↶</button><button class="xd-tools" id="xdTools" aria-expanded="false">▲ Outils</button></div><div class="xr-body" id="xrBody"></div>';
+  ov.innerHTML='<div class="xr-top"><button class="sbtn" id="xrPlan">‹ Plan</button><b id="xrName"></b><button class="xr-k" id="xrHome" aria-label="Au début">⏮</button><button class="xr-k" id="xrPlay" aria-label="Lecture">▶</button><button class="xr-k rec" id="xrRec" aria-label="Enregistrer">●</button><span class="xr-clock" id="xrClock">0:00.0</span></div><div class="xr-scene" id="xrScene"><div class="xr-say" id="xrSay"></div><div class="xr-wip" id="xrWip" hidden>🚧 EN TRAVAUX · cette pièce sera bientôt refaite, ses outils marchent déjà</div><svg id="xrSvg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet"></svg></div><button class="xr-fold" id="xrFold">▴ Replier la pièce</button><div id="xrDeck"><span class="xd-c" id="xdClock">0:00.0</span><button class="xd-k" id="xdHome" aria-label="Au début">⏮</button><button class="xd-k" id="xdPlay" aria-label="Lecture">▶</button><button class="xd-k" id="xdStop" aria-label="Stop">■</button><button class="xd-k" id="xdRep" aria-label="Répéter le passage">⟳</button><button class="xd-k" id="xdUndo" aria-label="Annuler">↶</button><button class="xd-tools" id="xdTools" aria-expanded="false">▲ Outils</button></div><div class="xr-body" id="xrBody"></div>';
   document.body.appendChild(ov);
   let cur=null, moved=null, home=null, mark=null;
   function putBack(){ if(moved&&mark&&mark.parentNode){ mark.parentNode.insertBefore(moved,mark); mark.remove(); } moved=null; mark=null; }
   window.openRoom=function(id){
     const r=ROOM[id];
     if(!r){
-      if(id==='technique'){ window.planHide&&planHide(); g('bSet')?.click(); return; }
-      if(id==='sport'){ window.planHide&&planHide(); nav('vPistes')(); try{ XS.tour(); }catch(e){} return; }
-      if(id==='hall'){ window.planBack&&planBack(); return toast('Le Hall et la commu arrivent bientôt 🎤'); }
-      if(id==='wc'){ window.planBack&&planBack(); return toast('Le Xel se recoiffe… et la corbeille est déjà vide 🚽'); }
+      if(id==='technique'){ window.planHide&&planHide(); toast('🚧 Local technique en travaux : voici tes réglages en attendant'); g('bSet')?.click(); return; }
+      if(id==='sport'){ window.planHide&&planHide(); nav('vPistes')(); toast('🚧 Salle de sport en travaux : la visite guidée en attendant'); try{ XS.tour(); }catch(e){} return; }
+      if(id==='hall'){ window.planBack&&planBack(); return toast('🚧 Le Hall est en travaux : la commu arrive bientôt 🎤'); }
+      if(id==='wc'){ window.planBack&&planBack(); return toast('🚧 Les toilettes sont en travaux… le Xel se recoiffe quand même 🚽'); }
       return;
     }
     putBack(); window.planHide&&planHide();
@@ -11794,6 +11805,7 @@ function mount(host,opt){
     mark=document.createComment('xroom'); v.parentNode.insertBefore(mark,v); g('xrBody').appendChild(v); moved=v; v.hidden=false;
     cur=id; g('xrName').textContent=(window.XelPlan&&XelPlan.ROOMS[id]?.n)||id; g('xrSay').textContent=r.say;
     g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:12}" y="${id==='cabine'?150:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
+    g('xrWip').hidden=(window.XP_DONE||[]).includes(id);
     ov.className='r-'+id; closeDrawer(); if(window.__xrFill) window.__xrFill(id); document.body.classList.toggle('xr-regie',id==='regie'); if(id==='regie') setTimeout(()=>drawStrips(true),60);
     ov.hidden=false; g('xrBody').scrollTop=0; if(r.after) r.after();
   };
@@ -11838,22 +11850,45 @@ function mount(host,opt){
   svgEl.addEventListener('click',e=>{
     const h=e.target.closest('[data-h]'); if(!h||long) return; const k=h.dataset.h;
     if(k==='xel'){ dz++; h.setAttribute('x',dz%2?(cur==='cabine'?20:300):(cur==='cabine'?90:12)); h.setAttribute('href',pose('jumpB')); setTimeout(()=>h.setAttribute('href',pose('wink')),260); g('xrSay').textContent=['Raté !','Hé, je bosse là','Concentre-toi 😏'][dz%3]; return; }
-    if(k==='strip'){ q('#mixChips .tchip[data-id="'+h.dataset.id+'"]')?.click(); setTimeout(()=>drawStrips(true),120); return; }
+    if(k==='strip'){ q('#mixChips .tchip[data-id="'+h.dataset.id+'"]')?.click(); setTimeout(()=>{ drawStrips(true); g('strip')?.scrollIntoView({block:'start',behavior:'smooth'}); },120); return; }
+    if(k==='mute'||k==='solo'){ rowOf(h.dataset.id)?.querySelector('.chip.'+k)?.click(); setTimeout(()=>drawStrips(true),80); return; }
+    if(k==='fader'||k==='pan'){ return; }
     const f=ROOM[cur]?.act?.[k]; if(f) f();
   });
   svgEl.addEventListener('keydown',e=>{ const h=e.target.closest&&e.target.closest('[data-h]'); if(h&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); h.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
   let sig='';
+  function rowOf(id){ return q('#list .row[data-id="'+id+'"]'); }
   function drawStrips(force){
-    const box=g('xrStrips'); if(!box) return;
+    const box=g('xrStrips'); if(!box||drag) return;
     const ch=[...document.querySelectorAll('#mixChips .tchip')];
-    const ns=ch.map(c=>c.dataset.id+c.getAttribute('aria-pressed')+c.textContent).join('|'); if(!force&&ns===sig) return; sig=ns;
-    const n=Math.max(1,ch.length), w=Math.min(84,360/n), x0=200-w*n/2;
-    box.innerHTML=ch.map((c,i)=>{ const on=c.getAttribute('aria-pressed')==='true', col=c.querySelector('i')?.style.background||'#5aa8ff', x=x0+i*w, cx=x+w/2, name=c.textContent.trim().slice(0,9);
-      return `<g class="xr-hot" data-h="strip" data-id="${c.dataset.id}" role="button" tabindex="0" aria-label="Choisir la piste ${name}"><rect x="${x+3}" y="52" width="${w-6}" height="210" rx="8" fill="${on?'#20334d':'#141922'}" stroke="${on?'#ffcf5a':'#2a3444'}" stroke-width="${on?3:1.5}"/><rect x="${x+6}" y="56" width="${w-12}" height="6" rx="3" fill="${col}"/>`
-        +[0,1,2].map(k=>`<circle cx="${cx}" cy="${80+k*26}" r="8" fill="#2a3240" stroke="#55606d" stroke-width="2"/><line x1="${cx}" y1="${80+k*26}" x2="${cx+5}" y2="${75+k*26}" stroke="#e6ebf2" stroke-width="2"/>`).join('')
-        +`<rect x="${cx-3}" y="160" width="6" height="80" rx="3" fill="#05090f"/><rect x="${cx-12}" y="${on?176:196}" width="24" height="14" rx="3" fill="#e6ebf2"/><text x="${cx}" y="256" text-anchor="middle" font-size="${w<60?9:11}" font-weight="800" fill="${on?'#ffcf5a':'#bcd7ff'}">${name}</text></g>`; }).join('');
+    const info=ch.map(c=>{ const r=rowOf(c.dataset.id), v=r?.querySelector('input[data-act="vol"]'), p=r?.querySelector('input[data-act="pan"]');
+      return { id:c.dataset.id, on:c.getAttribute('aria-pressed')==='true', col:c.querySelector('i')?.style.background||'#5aa8ff', name:c.textContent.trim(),
+        vol:v?+v.value:0.85, pan:p?+p.value:0, m:r?.querySelector('.chip.mute')?.getAttribute('aria-pressed')==='true', so:r?.querySelector('.chip.solo')?.getAttribute('aria-pressed')==='true', lock:false }; });
+    const ns=JSON.stringify(info); if(!force&&ns===sig) return; sig=ns;
+    const n=Math.max(1,info.length), w=Math.min(84,372/n), x0=200-w*n/2;
+    box.innerHTML=info.map((t,i)=>{ const x=x0+i*w, cx=x+w/2, sm=w<60, fy=230-Math.min(2,t.vol)/2*80-5, ang=t.pan*135, db=t.vol>0?(20*Math.log10(t.vol)).toFixed(1):'-∞';
+      return `<g data-id="${t.id}"><rect class="xr-hot" data-h="strip" data-id="${t.id}" x="${x+3}" y="46" width="${w-6}" height="228" rx="8" fill="${t.on?'#20334d':'#141922'}" stroke="${t.on?'#ffcf5a':'#2a3444'}" stroke-width="${t.on?3:1.5}"/>`
+        +`<rect x="${x+6}" y="50" width="${w-12}" height="6" rx="3" fill="${t.col}" pointer-events="none"/>`
+        +`<text class="xr-hot" data-h="strip" data-id="${t.id}" x="${cx}" y="72" text-anchor="middle" font-size="${sm?9:11}" font-weight="800" fill="${t.on?'#ffcf5a':'#bcd7ff'}">${t.name.slice(0,sm?7:10)}</text>`
+        +`<g class="xr-hot" data-h="mute" data-id="${t.id}" role="button" aria-label="Muet ${t.name}"><rect x="${cx-(sm?13:16)}" y="80" width="${sm?12:15}" height="16" rx="3" fill="${t.m?'#ffcf5a':'#2a3240'}"/><text x="${cx-(sm?7:8.5)}" y="92" text-anchor="middle" font-size="10" font-weight="800" fill="${t.m?'#121214':'#e6ebf2'}">M</text></g>`
+        +`<g class="xr-hot" data-h="solo" data-id="${t.id}" role="button" aria-label="Solo ${t.name}"><rect x="${cx+1}" y="80" width="${sm?12:15}" height="16" rx="3" fill="${t.so?'#ffcf5a':'#2a3240'}"/><text x="${cx+(sm?7:8.5)}" y="92" text-anchor="middle" font-size="10" font-weight="800" fill="${t.so?'#121214':'#e6ebf2'}">S</text></g>`
+        +`<g class="xr-hot" data-h="pan" data-id="${t.id}" role="slider" aria-label="Pan ${t.name}" aria-valuenow="${t.pan}"><circle cx="${cx}" cy="116" r="${sm?11:13}" fill="#2a3240" stroke="#55606d" stroke-width="2"/><line x1="${cx}" y1="116" x2="${cx+Math.sin(ang*Math.PI/180)*(sm?9:11)}" y2="${116-Math.cos(ang*Math.PI/180)*(sm?9:11)}" stroke="#ffcf5a" stroke-width="3" stroke-linecap="round"/></g>`
+        +`<text x="${cx}" y="142" text-anchor="middle" font-size="9" fill="#8fa9cc" pointer-events="none">${t.pan===0?'C':(t.pan<0?'G ':'D ')+Math.round(Math.abs(t.pan)*100)}</text>`
+        +`<g class="xr-hot" data-h="fader" data-id="${t.id}" role="slider" aria-label="Volume ${t.name}" aria-valuenow="${t.vol}"><rect x="${cx-14}" y="150" width="28" height="90" fill="transparent"/><rect x="${cx-3}" y="150" width="6" height="80" rx="3" fill="#05090f"/><rect x="${cx-13}" y="${fy-2}" width="26" height="14" rx="3" fill="${t.lock?'#8a929e':'#e6ebf2'}"/></g>`
+        +`<text x="${cx}" y="262" text-anchor="middle" font-size="9" fill="#bcd7ff" pointer-events="none">${t.lock?'🔒 ':''}${db} dB</text></g>`; }).join('');
   }
-  setInterval(()=>{ if(cur==='regie') drawStrips(false); },600);
+  let drag=null;
+  function setRange(id,act,v){ const r=rowOf(id), el=r?.querySelector('input[data-act="'+act+'"]'); if(!el) return; el.value=String(v); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }
+  function svgY(e){ const sv=g('xrSvg'), pt=sv.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(sv.getScreenCTM().inverse()); }
+  g('xrSvg').addEventListener('pointerdown',e=>{ const h=e.target.closest('[data-h="fader"],[data-h="pan"]'); if(!h||cur!=='regie') return; e.preventDefault(); const r=rowOf(h.dataset.id);
+    drag={ k:h.dataset.h, id:h.dataset.id, x0:e.clientX, p0:+(r?.querySelector('input[data-act="pan"]')?.value||0) }; try{ h.setPointerCapture(e.pointerId); }catch(_){} move(e); });
+  function move(e){ if(!drag) return; if(drag.k==='fader'){ const p=svgY(e); const v=Math.max(0,Math.min(2,(230-p.y)/80*2)); setRange(drag.id,'vol',Math.round(v*100)/100); }
+    else { const v=Math.max(-1,Math.min(1,drag.p0+(e.clientX-drag.x0)/80)); setRange(drag.id,'pan',Math.round(v*20)/20); }
+    const d=drag; drag=null; drawStrips(true); drag=d; }
+  g('xrSvg').addEventListener('pointermove',e=>{ if(drag){ e.preventDefault(); move(e); } });
+  const endDrag=()=>{ if(drag){ drag=null; drawStrips(true); } };
+  g('xrSvg').addEventListener('pointerup',endDrag); g('xrSvg').addEventListener('pointercancel',endDrag);
+  setInterval(()=>{ if(cur==='regie') drawStrips(false); },500);
   setInterval(()=>{
     if(ov.hidden) return;
     let r=false; try{ r=!!(window.XS&&XS.rec()); }catch(e){}
