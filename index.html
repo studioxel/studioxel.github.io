@@ -933,7 +933,7 @@ body{background:#121214}
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.20.0 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.21.0 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -1425,7 +1425,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.20.0';
+const APP_PUB = '2.21.0';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -4343,6 +4343,8 @@ XS.sess = () => ({ cur: sess.id, name: sess.name || '', link: sess.link || '',
 XS.sessLinks = () => { renderSessBar(); return [...$('#sessLink').options].map(o => [o.value, o.textContent]); };
 XS.sessSet = (k, v) => { const el = $(k === 'name' ? '#sessName' : '#sessLink'); el.value = v; el.dispatchEvent(new Event(k === 'name' ? 'input' : 'change')); };
 XS.sessOpen = id => openSession(id); XS.sessNew = () => newSession(); XS.sessDel = id => deleteSession(id);
+/* 2.21.0 : la Cuisine lit l'état de la vraie sauvegarde */
+XS.bk = () => ({ last: store.get('lastBackup', 0) || 0, n: sessIndex.length, remind: !!AUTO.bk });
 function heardLat(){ const o = ctx.outputLatency || 0; return (o > 0.005 ? o : routeKey() === 'bt' ? 0.17 : 0.02) + (ctx.baseLatency || 0); }
 function loopOrigin(){
   if(txFrom === 'zero') return 0;
@@ -9786,6 +9788,7 @@ const TOUR = [
   { sel: ['#plusBtn'], t: 'Le bouton +', b: 'Ajoute une piste, pose un repère (couplet, refrain), lance une boucle pour refaire juste une phrase, et retrouve toutes tes sessions. Tout se sauvegarde tout seul.' },
   { sel: ['.nav [data-plan]'], t: 'Le plan du studio 🏠', b: 'Ton studio vu du dessus, sur deux étages. Touche une pièce : je marche jusque-là par les couloirs et on rentre dedans. Chaque pièce ouvre le vrai écran avec tous ses outils. « Mode déco » pour ranger les pièces comme tu veux. Et essaie de me taper, pour voir.' },
   { t: 'La Cabine 🎙️', b: 'Dans la Cabine : le micro enregistre, la lampe ON AIR s’allume, le casque c’est ton retour, les cassettes tes anciennes prises. En dessous, le magnéto : compteur, ⏮ ▶ ■ ⟳ ↶, et tes bandes (R pour armer, M, S, volume, pan, couleur, import). Le Tiroir range tout le reste : boucle, repères, zoom, tailles, sessions, aide.' },
+  { t: 'La Cuisine 🧊', b: 'Dans la Cuisine : le frigo met tous tes sons au frais dans un fichier (iCloud Drive, Google Drive, mail…), son post-it dit quand tu as sauvegardé, « Ressortir » récupère ta sauvegarde. Le congélateur retrouve une ancienne prise. Sur le comptoir : pistes séparées pour un ingé son, session à envoyer à un collègue, livraison pour en recevoir une.' },
   { t: 'La Bibliothèque 📚', b: 'Dans la Bibliothèque : chaque classeur de l’étagère est un projet (single, EP, album), touche-le pour l’ouvrir, le « + » en crée un. La boîte « Sessions » range tous tes sons : ouvre, renomme, lie à un titre. Le carton retrouve une ancienne prise.' },
   { t: 'Le Disquaire 🎵', b: 'Chez le disquaire : le bac importe ton instru, la platine l’écoute seule, l’ardoise montre son tempo et sa tonalité, le bouton règle son volume, les ciseaux montrent ses parties. En dessous : tonalité et vitesse de l’instru, d’un demi-ton ou de 2 BPM à la fois.' },
   { t: 'L’écran du téléphone 📱', b: 'Chaque pièce s’adapte à ton écran : petit téléphone, grand, couché ou ordi. Dans le carnet en plein écran, le bouton rouge « ✕ Quitter le plein écran » est en haut, et la croix rouge en bas.' },
@@ -11650,6 +11653,28 @@ body.txfull #xroom .xr-body{isolation:auto;z-index:auto}
 #xroom.r-biblio .pjcoverbig{border-radius:6px;box-shadow:0 8px 18px rgba(0,0,0,.6)}
 #xroom.r-biblio .trk{border-radius:10px}
 </style>
+<style id="xcuicss">
+/* 2.21.0 : la vraie Cuisine. Frigo = sauvegarde, congélateur = anciennes prises, comptoir = sons à emporter (ingé son, collègue) */
+#xcu{display:none}
+#xroom.r-cuisine #vPartager{display:none!important}
+#xroom.r-cuisine #xrDeck{display:flex}
+#xroom.r-cuisine .xr-top .xr-k,#xroom.r-cuisine .xr-clock{display:none}
+#xroom.r-cuisine #xcu{display:flex;flex-direction:column;gap:10px;padding:2px 2px 16px}
+#xcu .xc-card{border-radius:14px;padding:12px;background:#22303a;box-shadow:inset 0 0 0 1px #3c5566;display:flex;flex-direction:column;gap:8px;color:#e6ecf2}
+#xcu .xc-card.fr{background:linear-gradient(180deg,#eef3f8,#d6e0ea);color:#1a2430;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+#xcu .xc-card.xc-flash{animation:xcflash 1s}
+@keyframes xcflash{30%{box-shadow:inset 0 0 0 3px #9fe6ff}}
+#xcu .xc-h{font:800 14px var(--body)}
+#xcu .xc-st{margin:0;font:800 13.5px var(--body);color:#1f6b52}
+#xcu .xc-st.old{color:#b3261e}
+#xcu .xc-n{margin:0;font:500 12px/1.4 var(--body);opacity:.85}
+#xcu .xc-btns{display:flex;flex-wrap:wrap;gap:8px}
+#xcu .xc-b{flex:1 1 140px;min-height:44px;border-radius:12px;border:1px solid #3c5566;background:#2c3e4a;color:#e6ecf2;font:700 13px var(--body);padding:0 10px}
+#xcu .xc-card.fr .xc-b{background:#fff;color:#1a2430;border-color:#aebccb}
+#xcu .xc-b.main,#xcu .xc-card.fr .xc-b.main{background:linear-gradient(180deg,#9fe6ff,#5bb8dc);color:#0b1f2a;border:0;box-shadow:0 3px 0 #2a6f8f}
+#xcu .xc-b.tg{flex:none;min-height:40px;font-size:12.5px}
+#xcu .xc-b.tg[aria-pressed=false]{opacity:.7}
+</style>
 <style id="xfitcss">
 /* 2.19.0 : chaque pièce s'adapte à l'écran (petit téléphone, grand, couché, ordi) */
 body.txfull #vTexte{padding:max(6px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-right,0px)) 0 max(6px,env(safe-area-inset-left,0px))!important}
@@ -11693,7 +11718,7 @@ body.txfull #txFullX{order:-1}
 </style>
 <script id="xplanjs">
 /* pièces refaites : la pancarte EN TRAVAUX s'enlève au fur et à mesure */
-window.XP_DONE=['cabine','regie','bureau','master','disquaire','biblio'];
+window.XP_DONE=['cabine','regie','bureau','master','disquaire','biblio','cuisine'];
 /* ===== XelPlan : le studio vu du dessus, deux étages, le Xel qui circule par les couloirs (StudioXel 2.11.0) =====
    Uniquement de la navigation et de l'apparence : aucun réglage du son. */
 (function(){
@@ -11994,9 +12019,21 @@ function mount(host,opt){
     projection:{view:'vPartager',bg:'#1a0f14',say:'L’écran pour ton Reel, le projecteur pour partager.',
       svg:`<rect x="40" y="20" width="320" height="150" rx="6" fill="#f5e9d6"/><rect x="52" y="30" width="296" height="130" fill="#1a0f14"/>`+H('reel','Créer mon Reel',`<text x="200" y="100" text-anchor="middle" font-size="18" font-weight="800" fill="#ff6a9a">TON REEL</text>`)+H('proj','Le projecteur',`<rect x="170" y="210" width="60" height="34" rx="6" fill="#2a2a2e"/><circle cx="200" cy="227" r="10" fill="#9fd0ff"/>`),
       act:{reel:click('#bVideo'),proj:()=>g('bVideo')?.scrollIntoView({block:'center'})},after:()=>setTimeout(()=>g('bVideo')?.scrollIntoView({block:'center'}),150)},
-    cuisine:{view:'vPartager',bg:'#1c2a30',say:'Le frigo : mets tous tes sons au frais.',
-      svg:`<rect x="30" y="20" width="150" height="250" rx="12" fill="#e6ecf2" stroke="#8a94a0" stroke-width="4"/><line x1="30" y1="90" x2="180" y2="90" stroke="#8a94a0" stroke-width="4"/>${T(105,60,'CONGÉLATEUR','#4a5560')}`+H('frigo','Sauvegarder tous mes sons',`<rect x="46" y="120" width="118" height="26" rx="5" fill="#ff6a5f"/><text x="105" y="138" text-anchor="middle" font-size="11" font-weight="800" fill="#121214">TOUT AU FRIGO</text>`)+H('rest','Restaurer',`<rect x="46" y="160" width="118" height="26" rx="5" fill="#6fe3bd"/><text x="105" y="178" text-anchor="middle" font-size="11" font-weight="800" fill="#121214">RESSORTIR</text>`)+`<rect x="210" y="150" width="170" height="70" rx="8" fill="url(#xrWood)"/>`,
-      act:{frigo:click('#vPartager [data-bk=save]'),rest:click(()=>[...document.querySelectorAll('#vPartager button')].find(b=>/Restaurer/.test(b.textContent)))},after:()=>setTimeout(()=>q('#vPartager [data-bk=save]')?.scrollIntoView({block:'center'}),150)}
+    cuisine:{view:'vPartager',bg:'#1c2a30',say:'Le frigo : ta sauvegarde. Le congélateur : tes anciennes prises. Le comptoir : tes sons à emporter.',
+      help:'Le frigo met tous tes sons au frais dans un fichier (iCloud Drive, Google Drive, mail…), « Ressortir » le récupère, même sur un autre téléphone. Le congélateur retrouve une ancienne prise. Sur le comptoir : le sac « ingé son » prépare tes pistes séparées, la boîte « collègue » envoie ta session, le plateau « livraison » en reçoit une.',
+      svg:`<rect width="400" height="300" fill="#1c2a30"/><g opacity=".22" stroke="#9fe6ff" stroke-width="1">${[...Array(9)].map((_,i)=>`<line x1="${i*50}" y1="0" x2="${i*50}" y2="150"/>`).join('')}${[...Array(4)].map((_,i)=>`<line x1="0" y1="${i*50}" x2="400" y2="${i*50}"/>`).join('')}</g><rect y="150" width="400" height="150" fill="#14202a"/>`
+        +`<rect x="24" y="14" width="156" height="272" rx="14" fill="#e6ecf2" stroke="#8a94a0" stroke-width="4"/>`
+        +H('congel','Retrouver une ancienne prise',`<rect x="30" y="20" width="144" height="70" rx="10" fill="#dbe8f5"/><text x="102" y="46" text-anchor="middle" font-size="11" font-weight="900" fill="#2a5a7a">❄ CONGÉLATEUR</text><text x="102" y="64" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4a5560">anciennes prises</text><rect x="160" y="32" width="6" height="40" rx="3" fill="#8a94a0"/>`)
+        +`<line x1="24" y1="94" x2="180" y2="94" stroke="#8a94a0" stroke-width="4"/>`
+        +H('frigo','Mettre tous mes sons au frais (sauvegarder)',`<rect x="30" y="100" width="144" height="120" rx="10" fill="#eef3f8"/><rect x="160" y="112" width="6" height="56" rx="3" fill="#8a94a0"/><rect x="44" y="112" width="96" height="64" rx="3" fill="#ffcf5a" transform="rotate(-3 92 144)"/><circle cx="92" cy="114" r="5" fill="#ff2a1f"/><text x="92" y="136" text-anchor="middle" font-size="9" font-weight="800" fill="#121214">DERNIÈRE</text><text x="92" y="148" text-anchor="middle" font-size="9" font-weight="800" fill="#121214">SAUVEGARDE</text><text id="xcLastT" x="92" y="166" text-anchor="middle" font-size="11" font-weight="900" fill="#7a1510">jamais</text><rect x="44" y="186" width="116" height="26" rx="6" fill="#ff6a5f"/><text x="102" y="203" text-anchor="middle" font-size="11" font-weight="900" fill="#121214">TOUT AU FRIGO</text>`)
+        +H('rest','Ressortir une sauvegarde (restaurer)',`<rect x="30" y="226" width="144" height="54" rx="10" fill="#eef3f8"/><rect x="44" y="240" width="116" height="26" rx="6" fill="#6fe3bd"/><text x="102" y="257" text-anchor="middle" font-size="11" font-weight="900" fill="#121214">RESSORTIR</text>`)
+        +`<rect x="196" y="150" width="204" height="40" fill="url(#xrWood)" stroke="#2c1a0c" stroke-width="3"/><rect x="196" y="190" width="204" height="110" fill="#22303a"/>`
+        +H('stems','Pistes séparées pour un ingé son',`<path d="M208 148l6-46h52l6 46z" fill="#c9a26b" stroke="#5a3a1a" stroke-width="3"/><path d="M224 102c0-14 32-14 32 0" fill="none" stroke="#5a3a1a" stroke-width="4"/><text x="240" y="126" text-anchor="middle" font-size="9" font-weight="900" fill="#2c1a0c">PISTES</text><text x="240" y="138" text-anchor="middle" font-size="8" font-weight="800" fill="#2c1a0c">ingé son</text>`)
+        +H('colis','Envoyer ma session à un collègue',`<rect x="284" y="104" width="60" height="44" rx="4" fill="#f5e9d6" stroke="#8a6a3a" stroke-width="3"/><path d="M284 118h60" stroke="#ff2a1f" stroke-width="5"/><text x="314" y="136" text-anchor="middle" font-size="9" font-weight="900" fill="#2c1a0c">SESSION</text><text x="314" y="146" text-anchor="middle" font-size="7.5" font-weight="800" fill="#7a5a3a">collègue</text>`)
+        +H('recv','Recevoir une session',`<rect x="214" y="222" width="172" height="52" rx="10" fill="#9aa2ad" stroke="#4a5058" stroke-width="3"/><rect x="226" y="232" width="148" height="32" rx="6" fill="#c9cfd6"/><text x="300" y="253" text-anchor="middle" font-size="11" font-weight="900" fill="#1a1a1a">📥 LIVRAISON</text>`),
+      act:{congel:click('[data-rescue]'),frigo:()=>{ q('#vPartager [data-bk=save]')?.click(); setTimeout(()=>xcSync(true),600); },rest:click('#vPartager [data-bk=load]'),stems:()=>{ xcGo('xcStC'); q('#bStems')?.click(); },colis:()=>{ xcGo('xcSeC'); q('#sessSend')?.click(); },recv:click('#sessRecv')},
+      after:()=>{ g('xcu').scrollTop=0; xcSync(true); },
+      sync:()=>xcSync()}
   };
   const ov=document.createElement('div'); ov.id='xroom'; ov.hidden=true; ov.setAttribute('role','dialog');
   ov.innerHTML='<div class="xr-top"><button class="sbtn" id="xrPlan">‹ Plan</button><b id="xrName"></b><button class="sbtn xr-help" id="xrHelp" aria-label="Aide de cette pièce">?</button><button class="xr-k" id="xrHome" aria-label="Au début">⏮</button><button class="xr-k" id="xrPlay" aria-label="Lecture">▶</button><button class="xr-k rec" id="xrRec" aria-label="Enregistrer">●</button><span class="xr-clock" id="xrClock">0:00.0</span></div><div class="xr-scene" id="xrScene"><div class="xr-say" id="xrSay"></div><div class="xr-wip" id="xrWip" hidden>🚧 EN TRAVAUX · cette pièce sera bientôt refaite, ses outils marchent déjà</div><svg id="xrSvg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet"></svg></div><button class="xr-fold" id="xrFold">▴ Replier la pièce</button><div id="xrDeck"><span class="xd-c" id="xdClock">0:00.0</span><button class="xd-k" id="xdHome" aria-label="Au début">⏮</button><button class="xd-k" id="xdPlay" aria-label="Lecture">▶</button><button class="xd-k" id="xdStop" aria-label="Stop">■</button><button class="xd-k" id="xdRep" aria-label="Répéter le passage">⟳</button><button class="xd-k" id="xdUndo" aria-label="Annuler">↶</button><button class="xd-tools" id="xdTools" aria-expanded="false">▲ Outils</button></div><div class="xr-body" id="xrBody"></div>';
@@ -12018,7 +12055,7 @@ function mount(host,opt){
     const v=g(r.view); if(!v) return;
     mark=document.createComment('xroom'); v.parentNode.insertBefore(mark,v); g('xrBody').appendChild(v); moved=v; v.hidden=false;
     cur=id; g('xrName').textContent=(window.XelPlan&&XelPlan.ROOMS[id]?.n)||id; g('xrSay').textContent=r.say; sayShow();
-    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'||id==='master'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:id==='bureau'?338:id==='disquaire'?178:id==='biblio'?172:12}" y="${id==='cabine'?150:id==='bureau'?96:id==='disquaire'?30:id==='biblio'?196:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
+    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'||id==='master'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:id==='bureau'?338:id==='disquaire'?178:id==='biblio'?172:id==='cuisine'?342:12}" y="${id==='cabine'?150:id==='bureau'?96:id==='disquaire'?30:id==='biblio'?196:id==='cuisine'?60:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
     g('xrWip').hidden=(window.XP_DONE||[]).includes(id);
     ov.className='r-'+id; closeDrawer(); if(window.__xrFill) window.__xrFill(id); document.body.classList.toggle('xr-regie',id==='regie'); if(id==='regie') setTimeout(()=>drawStrips(true),60);
     ov.hidden=false; g('xrBody').scrollTop=0; if(r.after) r.after();
@@ -12101,6 +12138,36 @@ function mount(host,opt){
     T('dqMkT','PARTIES ('+i.mk.length+')');
     const ns=JSON.stringify(i.mk); if(ns!==dqSig){ dqSig=ns; g('dqMk').innerHTML=i.mk.length?i.mk.map(m=>'<button class="dq-p" data-mki="'+m.i+'">'+String(m.n).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+' · '+m.f+'</button>').join(''):'<p class="dq-n">Pas encore de parties. Pose un repère pendant l’écoute, ou cale-les en écoutant.</p>'; }
     dq.querySelectorAll('[data-dq]').forEach(b=>{ b.disabled=!i.has; });
+  }
+  DRAWERS.cuisine=[
+    ['Le frigo',[['💾 Tout mettre au frigo','#vPartager [data-bk=save]'],['♻️ Ressortir une sauvegarde','#vPartager [data-bk=load]']]],
+    ['Le congélateur',[['🛟 Retrouver une ancienne prise','[data-rescue]']]],
+    ['À emporter',[['🎚️ Pistes séparées (ingé son)','#bStems'],['📦 Envoyer la session (collègue)','#sessSend'],['📥 Recevoir une session','#sessRecv']]],
+    ['Aide et réglages',[['? Aide de la cuisine',()=>{ g('xrHelp').click(); return null; }],['⚙️ Réglages','#bSet']]]
+  ];
+  const xc=document.createElement('div'); xc.id='xcu';
+  xc.innerHTML='<div class="xc-card fr" id="xcBkC"><div class="xc-h">🧊 Le frigo · ta sauvegarde</div><p class="xc-st" id="xcLast">Pas encore de sauvegarde.</p><p class="xc-n">Tous tes sons (audio, texte, réglages) dans un seul fichier. Range-le dans iCloud Drive, Google Drive, Dropbox, OneDrive ou par mail : tu le récupères sur n’importe quel téléphone.</p><div class="xc-btns"><button class="xc-b main" id="xcSave">💾 Tout mettre au frigo</button><button class="xc-b" id="xcLoad">♻️ Ressortir une sauvegarde</button></div><button class="xc-b tg" id="xcRem" aria-pressed="true">🔔 Me rappeler de sauvegarder</button></div>'
+    +'<div class="xc-card"><div class="xc-h">❄️ Le congélateur · anciennes prises</div><p class="xc-n">Une prise effacée ou écrasée ? Elle est peut-être encore au frais.</p><div class="xc-btns"><button class="xc-b" id="xcRes">🛟 Retrouver une ancienne prise</button></div></div>'
+    +'<div class="xc-card" id="xcStC"><div class="xc-h">🎚️ À emporter · pour un ingé son</div><p class="xc-n">Chaque piste en WAV avec ses effets, toutes calées au même départ.</p><div class="xc-btns"><button class="xc-b" id="xcStems">Préparer les pistes séparées</button><button class="xc-b main" id="xcStShare" hidden>📤 Partager les pistes</button></div></div>'
+    +'<div class="xc-card" id="xcSeC"><div class="xc-h">📦 À emporter · pour un collègue</div><p class="xc-n">Envoie ta session : ses pistes à lui et les tiennes restent verrouillées chacune pour son propriétaire.</p><div class="xc-btns"><button class="xc-b" id="xcSend">Envoyer la session</button><button class="xc-b main" id="xcSeShare" hidden>📤 Partager le fichier</button><button class="xc-b" id="xcRecv">📥 Recevoir une session</button></div></div>';
+  g('xrBody').appendChild(xc);
+  function xcGo(id){ const c=g(id); if(!c) return; c.scrollIntoView({block:'center',behavior:'smooth'}); c.classList.remove('xc-flash'); void c.offsetWidth; c.classList.add('xc-flash'); }
+  const xcClick=sel=>()=>{ q(sel)?.click(); setTimeout(()=>xcSync(true),400); };
+  g('xcSave').onclick=xcClick('#vPartager [data-bk=save]'); g('xcLoad').onclick=xcClick('#vPartager [data-bk=load]');
+  g('xcRem').onclick=xcClick('[data-auto=bk]'); g('xcRes').onclick=xcClick('[data-rescue]');
+  g('xcStems').onclick=xcClick('#bStems'); g('xcStShare').onclick=xcClick('#bShareStems');
+  g('xcSend').onclick=xcClick('#sessSend'); g('xcSeShare').onclick=xcClick('#sessShare'); g('xcRecv').onclick=xcClick('#sessRecv');
+  let xcSig='';
+  function xcSync(force){ const b=XS.bk(); if(!b) return;
+    let when='jamais';
+    if(b.last){ const d=Math.floor((Date.now()-b.last)/864e5); when=d<=0?'aujourd’hui':d===1?'hier':'il y a '+d+' jours'; }
+    const sig=[when,b.n,b.remind,!q('#bShareStems')?.hidden,!q('#sessShare')?.hidden,q('#bStems')?.textContent,q('#sessSend')?.textContent].join('|'); if(!force&&sig===xcSig) return; xcSig=sig;
+    const t=g('xcLastT'); if(t){ t.textContent=when; t.setAttribute('fill',!b.last||Date.now()-b.last>3*864e5?'#7a1510':'#1f6b52'); }
+    g('xcLast').textContent=(b.last?'Dernière sauvegarde : '+when+'.':'Pas encore de sauvegarde.')+' '+b.n+' session'+(b.n>1?'s':'')+' dans l’appli.';
+    g('xcLast').classList.toggle('old',!b.last||Date.now()-b.last>3*864e5);
+    g('xcRem').setAttribute('aria-pressed',String(b.remind)); g('xcRem').textContent=b.remind?'🔔 Me rappeler de sauvegarder : oui':'🔕 Me rappeler de sauvegarder : non';
+    g('xcStShare').hidden=!!q('#bShareStems')?.hidden; g('xcSeShare').hidden=!!q('#sessShare')?.hidden;
+    if(q('#bStems')) g('xcStems').textContent=q('#bStems').textContent; if(q('#sessSend')) g('xcSend').textContent=q('#sessSend').textContent;
   }
   DRAWERS.biblio=[
     ['Projets',[['+ Nouveau projet',()=>{ xbTab('pj'); q('#pjNew')?.click(); return null; }],['← Tous les projets',()=>{ xbTab('pj'); q('#pjBack')?.click(); return null; }],['🖼️ Mettre la pochette',()=>{ xbTab('pj'); const c=q('#pjCover'); if(c) c.click(); else toast('Ouvre d’abord un projet (touche son classeur).'); return null; }],['+ Ajouter un titre',()=>{ xbTab('pj'); const c=q('#pjAddTrack'); if(c) c.click(); else toast('Ouvre d’abord un projet (touche son classeur).'); return null; }]]],
