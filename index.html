@@ -36,7 +36,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--body);
   padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));
-  padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));}
+  padding-top:calc(10px + var(--sat));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));}
 button,input,select,textarea{font:inherit;color:inherit}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 @media (pointer:coarse){input,select,textarea{font-size:16px !important}}
@@ -178,7 +178,7 @@ body.mx-sheet #strip{padding-bottom:62vh!important}
 /* l'onde, son lecteur et la cible restent collés sous la barre du haut quand on descend dans les réglages */
 body.mix-on .transport,body.notr .transport,body.txt-on .transport{display:none}
 /* Texte : un mini-lecteur d'une ligne, pour garder la place pour écrire ; il s'efface quand le clavier est ouvert */
-.txp{display:none}body.txt-on .txp{display:block;position:sticky;top:env(safe-area-inset-top,0px);z-index:12;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
+.txp{display:none}body.txt-on .txp{display:block;position:sticky;top:var(--sat);z-index:12;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
 .txrow{display:flex;align-items:center;gap:6px}.txinfo{flex:1;min-width:0;display:flex;align-items:center;gap:6px}.txp.lp .txinfo{display:none}
 body.txt-on.kb .txp:not(.lp){display:none}body.kb .txlp{display:none!important}
 .txcnt{flex:1;min-width:0;display:flex;gap:4px;align-items:center}
@@ -196,7 +196,7 @@ body.txt-on.kb .txp:not(.lp){display:none}body.kb .txlp{display:none!important}
 .txbar{flex:1;height:22px;position:relative;cursor:pointer}.txbar::before{content:'';position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:var(--line)}.txbar i{position:absolute;left:0;top:9px;height:4px;border-radius:2px;background:var(--accent);width:0}
 /* les Réglages restent ouvrables partout (bouton ⚙️ dans l'en-tête) */
 body:has(#settings:not([hidden])) .transport{display:flex!important}
-.setmini{height:32px;min-width:38px;padding:0 8px}body.mix-on .mxstick{top:env(safe-area-inset-top,0px)}
+.setmini{height:32px;min-width:38px;padding:0 8px}body.mix-on .mxstick{top:var(--sat)}
 .mxstick{position:sticky;top:var(--trb,0px);z-index:12;background:var(--panel);padding:6px 0 8px;margin:-6px 0 0;box-shadow:0 10px 12px -10px rgba(0,0,0,.6)}
 .mxtarget{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:14px}
 .mxtarget.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}.mxtarget b{color:var(--accent)}.mxtarget small{display:block;color:var(--muted)}
@@ -260,7 +260,7 @@ body.txcm .secbar{display:none}
 .txrh{position:fixed;left:12px;right:12px;bottom:calc(var(--kb,0px) + 70px);z-index:80;background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:10px 12px;max-height:45vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .txrhh{display:flex;align-items:center;gap:8px}.txrhh b{flex:1}.txrhl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.txrw{border:1px solid var(--line);background:var(--raise);color:var(--fg);border-radius:999px;padding:6px 11px;font:600 14px system-ui,-apple-system,sans-serif}
 body.txfull{overflow:hidden}
-body.txfull #vTexte{position:fixed;inset:0;z-index:75;margin:0;border-radius:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body.txfull #vTexte{position:fixed;inset:0;z-index:75;margin:0;border-radius:0;display:flex;flex-direction:column;padding-top:var(--sat);background:var(--bg)}
 body.txfull #vTexte>:not(#viewW):not(.txrh){display:none}body.txfull #viewW{display:flex;flex-direction:column;flex:1;min-height:0}
 body.txfull #viewW .dictbar,body.txfull #viewW .secbar,body.txfull #viewW .lstat{display:none}
 body.txfull .txed{flex:1;min-height:0;overflow:hidden}body.txfull .txed .cm-editor{height:100%;min-height:0}body.txfull #lyrics{flex:1;min-height:0}
@@ -318,7 +318,7 @@ body.checking #prompt{padding-bottom:260px}
 .settings{position:fixed;inset:0;z-index:44;margin:0;border:0;border-radius:0;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;align-content:flex-start;padding:0 max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .settings .autobox{max-width:640px}
 body.set-open{overflow:hidden}
-.sethead{flex-basis:100%;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:2;background:var(--bg);padding:max(12px,env(safe-area-inset-top,0px)) 0 10px;border-bottom:2px solid var(--accent)}
+.sethead{flex-basis:100%;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:2;background:var(--bg);padding:max(12px,var(--sat)) 0 10px;border-bottom:2px solid var(--accent)}
 .sethead b{flex:1;font:800 20px var(--display);color:var(--accent)}
 .setclose{height:44px;padding:0 16px;font-weight:800;font-size:15px;background:var(--accent);color:#1a1405;border-color:var(--accent)}
 .setclose2{flex-basis:100%;height:50px;margin-top:4px}
@@ -383,9 +383,9 @@ details.adv[open] summary{color:var(--accent)}
 fieldset.lk{border:0;margin:0;padding:0;min-width:0}
 fieldset.lk[disabled]{opacity:.55}
 .lknote{color:var(--accent)!important}
-.transport{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.transport{position:sticky;top:var(--sat);z-index:15;box-shadow:0 8px 18px rgba(0,0,0,.35)}
 .transport:has(#settings:not([hidden])),.transport.setopen{position:relative;top:auto}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:16;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--sat);z-index:16;background:var(--bg)}
 .fxzone{display:flex;flex-direction:column;gap:5px}
 .fxchips{display:flex;flex-wrap:wrap;gap:5px}
 .fxc{height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--line);background:var(--bg);font-size:12px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
@@ -431,7 +431,7 @@ body.has-selbar .toast{bottom:calc(250px + env(safe-area-inset-bottom,0px))}
 .selbar .note{flex-basis:100%;margin:0}
 .sbtn.keep[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#06231c}
 .row.kept .clip{box-shadow:inset 0 0 0 2px var(--ok)}
-.welcome{position:fixed;inset:0;z-index:30;background:rgba(5,6,10,.78);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.welcome{position:fixed;inset:0;z-index:30;background:rgba(5,6,10,.78);display:flex;align-items:center;justify-content:center;padding:max(16px,var(--sat)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 /* le test de latence et le choix de la sauvegarde passent devant tout, Réglages compris */
 .welcome.calw,.welcome.calrun,.welcome.bkdest{z-index:58}
 .welcome.legalw{z-index:59}
@@ -499,7 +499,7 @@ body.has-selbar .toast{bottom:calc(250px + env(safe-area-inset-bottom,0px))}
 .rprev{width:96px;aspect-ratio:9/16;max-width:100%;background:#000;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;text-align:center;flex:none;border:1px solid var(--line)}
 .rprev img,.rprev video{width:100%;height:100%;object-fit:cover}
 .rprev video.mirror{transform:scaleX(-1)}
-.reelrec{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))}
+.reelrec{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(12px,var(--sat)) 12px max(12px,env(safe-area-inset-bottom,0px))}
 #rrBox canvas{display:block;height:min(76vh,calc((100vw - 24px) * 16 / 9));width:auto;max-width:100%;aspect-ratio:9/16;border-radius:12px}
 .rrtxt{color:#e7eaf0;font:700 15px var(--display);text-align:center;max-width:90vw}
 .reelstudio{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start}
@@ -552,7 +552,7 @@ body.has-selbar .toast{bottom:calc(250px + env(safe-area-inset-bottom,0px))}
 .tchoice{display:flex;flex-direction:column;gap:8px}
 .tchoice .sbtn{height:46px;font-size:15px;font-weight:800}
 .cedit{position:absolute;top:4px;right:4px;width:30px;height:26px;border-radius:6px;border:1px solid var(--line);background:transparent;background:color-mix(in srgb,var(--panel) 85%,transparent);font-size:14px;padding:0;z-index:3}
-.ed{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;gap:10px;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));overflow-y:auto}
+.ed{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;gap:10px;padding:max(12px,var(--sat)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));overflow-y:auto}
 .ed>*{flex:none}
 .edhead{display:flex;align-items:center;gap:10px}
 .edhead b{flex:1;font:800 18px var(--display);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -560,7 +560,7 @@ body.has-selbar .toast{bottom:calc(250px + env(safe-area-inset-bottom,0px))}
 .edwave{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
 #edCv{display:block;width:100%;height:min(30vh,240px);touch-action:none;cursor:crosshair}
 .edrow.edplayer{flex-wrap:nowrap;gap:6px}.edrow.edplayer .sbtn{padding:0 9px;white-space:nowrap;min-width:0}.edplayer output{margin-left:auto;font:600 14px ui-monospace,monospace}
-.edstick{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding:max(12px,env(safe-area-inset-top,0px)) 0 8px;margin-top:calc(-1 * max(12px,env(safe-area-inset-top,0px)));box-shadow:0 10px 14px -10px rgba(0,0,0,.7)}
+.edstick{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding:max(12px,var(--sat)) 0 8px;margin-top:calc(-1 * max(12px,var(--sat)));box-shadow:0 10px 14px -10px rgba(0,0,0,.7)}
 #edOv{display:block;width:100%;height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);touch-action:none;cursor:grab}
 .edcut .sbtn{flex:1 1 0;min-width:0}
 body.ed-open .toast{z-index:70}
@@ -616,7 +616,7 @@ body.simple #viewP .pbar,body.simple #viewP .tsman,body.simple #tsMinus,body.sim
 .idea span{font-size:18px;line-height:1}.idea b{font:800 14px var(--display)}.idea small{font-size:11.5px;color:var(--muted);font-weight:500}
 .idea[aria-pressed=true]{border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.power{animation:none}}
-body.ed-open .transport{display:none!important;position:fixed;top:env(safe-area-inset-top,0px);left:max(6px,env(safe-area-inset-left,0px));right:max(6px,env(safe-area-inset-right,0px));z-index:42;margin:0}
+body.ed-open .transport{display:none!important;position:fixed;top:var(--sat);left:max(6px,env(safe-area-inset-left,0px));right:max(6px,env(safe-area-inset-right,0px));z-index:42;margin:0}
 body.ed-open .transport #settings{display:none}
 body.ed-open .reclyr{z-index:43}
 body.ed-open .wmark{z-index:41}
@@ -816,7 +816,7 @@ body{background:radial-gradient(120% 60% at 50% 0%,#2a0705 0%,#0b0b0c 55%) fixed
 
 /* cache noir dès le chargement, pour que l'intro passe avant l'appli */
 html.xi-wait::after{content:'';position:fixed;inset:0;background:#000;z-index:9999}
-#xi .xi-son{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;z-index:5;font:400 14px 'Luckiest Guy',Impact,sans-serif;letter-spacing:.05em;color:#fff;background:#E10600;border:2.5px solid #000;border-radius:999px;padding:9px 14px;box-shadow:3px 4px 0 #F5E9D6;cursor:pointer}
+#xi .xi-son{position:absolute;top:calc(16px + var(--sat));right:16px;z-index:5;font:400 14px 'Luckiest Guy',Impact,sans-serif;letter-spacing:.05em;color:#fff;background:#E10600;border:2.5px solid #000;border-radius:999px;padding:9px 14px;box-shadow:3px 4px 0 #F5E9D6;cursor:pointer}
 
 #xi .xi-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 #xi .xi-skip{z-index:3}
@@ -933,7 +933,7 @@ body{background:#121214}
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.22.0 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.23.0 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -1425,7 +1425,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.22.0';
+const APP_PUB = '2.23.0';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -4345,6 +4345,10 @@ XS.sessSet = (k, v) => { const el = $(k === 'name' ? '#sessName' : '#sessLink');
 XS.sessOpen = id => openSession(id); XS.sessNew = () => newSession(); XS.sessDel = id => deleteSession(id);
 /* 2.21.0 : la Cuisine lit l'état de la vraie sauvegarde */
 XS.bk = () => ({ last: store.get('lastBackup', 0) || 0, n: sessIndex.length, remind: !!AUTO.bk });
+/* 2.23.0 : le Local technique règle la vraie écoute, le vrai matériel et la vraie latence */
+XS.tech = () => ({ out: S.outMode || 'auto', bpm: S.bpm });
+XS.showLat = () => { try{ showLat(); }catch(e){} };
+XS.gear = async () => { const g = await gearAsk(); track('materiel-' + g.e + '-' + g.v); S.outMode = g.e; await detectHeadset('force'); if(g.none) toast('OK : sans écouteurs, tu peux écrire, écouter et mixer. Pour enregistrer, branche des écouteurs 🎧'); else await forceCal(false); calDev = devKey(); };
 function heardLat(){ const o = ctx.outputLatency || 0; return (o > 0.005 ? o : routeKey() === 'bt' ? 0.17 : 0.02) + (ctx.baseLatency || 0); }
 function loopOrigin(){
   if(txFrom === 'zero') return 0;
@@ -9788,6 +9792,7 @@ const TOUR = [
   { sel: ['#plusBtn'], t: 'Le bouton +', b: 'Ajoute une piste, pose un repère (couplet, refrain), lance une boucle pour refaire juste une phrase, et retrouve toutes tes sessions. Tout se sauvegarde tout seul.' },
   { sel: ['.nav [data-plan]'], t: 'Le plan du studio 🏠', b: 'Ton studio vu du dessus, sur deux étages. Touche une pièce : je marche jusque-là par les couloirs et on rentre dedans. Chaque pièce ouvre le vrai écran avec tous ses outils. « Mode déco » pour ranger les pièces comme tu veux. Et essaie de me taper, pour voir.' },
   { t: 'La Cabine 🎙️', b: 'Dans la Cabine : le micro enregistre, la lampe ON AIR s’allume, le casque c’est ton retour, les cassettes tes anciennes prises. En dessous, le magnéto : compteur, ⏮ ▶ ■ ⟳ ↶, et tes bandes (R pour armer, M, S, volume, pan, couleur, import). Le Tiroir range tout le reste : boucle, repères, zoom, tailles, sessions, aide.' },
+  { t: 'Le Local technique 🔧', b: 'Dans le Local technique : la baie règle ton écoute (Auto, casque ou haut-parleur), refait le test de latence, règle le tempo, le décompte et le métronome, et change ton matériel. Le badge : ton blaze et ton @. Le tableau : recharger l’appli, les stats, les mentions. L’armoire ouvre tous les réglages.' },
   { t: 'La Projection 🎬', b: 'Dans la salle de projection : la bobine exporte ton son, l’écran montre l’aperçu de ton Reel (fond, look, effets, durée et textes en dessous), le projecteur crée la vidéo, l’affiche « Partager » l’envoie. Le guichet fait tourner le lien de l’appli, la boîte à idées t’envoie au Xel.' },
   { t: 'La Cuisine 🧊', b: 'Dans la Cuisine : le frigo met tous tes sons au frais dans un fichier (iCloud Drive, Google Drive, mail…), son post-it dit quand tu as sauvegardé, « Ressortir » récupère ta sauvegarde. Le congélateur retrouve une ancienne prise. Sur le comptoir : pistes séparées pour un ingé son, session à envoyer à un collègue, livraison pour en recevoir une.' },
   { t: 'La Bibliothèque 📚', b: 'Dans la Bibliothèque : chaque classeur de l’étagère est un projet (single, EP, album), touche-le pour l’ouvrir, le « + » en crée un. La boîte « Sessions » range tous tes sons : ouvre, renomme, lie à un titre. Le carton retrouve une ancienne prise.' },
@@ -9871,7 +9876,7 @@ const trbUpd = () => { try{ const tr = document.querySelector('.transport'); doc
 try{ new ResizeObserver(() => { try{ edFit(); }catch(e){} trbUpd(); }).observe(document.querySelector('.transport')); }catch(e){}
 addEventListener('resize', trbUpd); setTimeout(trbUpd, 500);
 /* l'éditeur prend tout l'écran : il a son propre lecteur, la barre principale est cachée */
-function edFit(){ if(!ed) return; ed.el.style.top = '0px'; ed.el.style.paddingTop = 'max(12px, env(safe-area-inset-top, 0px))'; }
+function edFit(){ if(!ed) return; ed.el.style.top = '0px'; ed.el.style.paddingTop = 'max(12px, var(--sat))'; }
 function closeEditor(){
   if(!ed) return;
   const t = edT();
@@ -11446,7 +11451,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 </style>
 <style id="xroomcss">
 /* 2.13.0 : chaque pièce en plein écran. En haut la pièce (les objets sont des raccourcis vers les vrais boutons), en dessous le vrai écran avec tous ses outils. */
-#xroom{position:fixed;inset:0;z-index:27;background:#0b0809;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));gap:8px}
+#xroom{position:fixed;inset:0;z-index:27;background:#0b0809;display:flex;flex-direction:column;padding:max(8px,var(--sat)) max(10px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));gap:8px}
 #xroom .xr-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #xroom .xr-top b{flex:1;font:800 16px var(--body);min-width:110px}
 #xroom .xr-k{min-width:44px;min-height:40px;border-radius:10px;border:0;background:linear-gradient(180deg,#d9dde4,#8a929e);color:#1a1a1a;font:800 14px var(--body);box-shadow:0 3px 0 #4a5058}
@@ -11692,9 +11697,38 @@ body.txfull #xroom .xr-body{isolation:auto;z-index:auto}
 #xroom .xr-say{font-size:13.5px}
 #xroom .xr-body{padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
 </style>
+<style id="xtechcss">
+/* 2.23.0 : marge du haut = encoche + jusqu'à 26 px, pour sortir de la bande floutée par iOS 26 dans l'appli installée */
+:root{--sat:calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),26px))}
+/* 2.23.0 : le vrai Local technique. Baie = écoute, latence, tempo, matériel ; badge = toi ; tableau = l'appli ; armoire = tous les réglages */
+#vTech{display:none}
+#xroom.r-technique #vTech{display:flex;flex-direction:column;gap:10px;padding:2px 2px 16px;color:#e6eaf0}
+#xroom.r-technique #xrDeck{display:flex}
+#xroom.r-technique .xr-top .xr-k,#xroom.r-technique .xr-clock{display:none}
+#vTech .xt-card{border-radius:14px;padding:12px;background:#1c2027;box-shadow:inset 0 0 0 1px #343a44;display:flex;flex-direction:column;gap:8px}
+#vTech .xt-card.xt-flash{animation:xtflash 1s}
+@keyframes xtflash{30%{box-shadow:inset 0 0 0 3px #6fe3bd}}
+#vTech .xt-h{display:flex;justify-content:space-between;align-items:center;font:800 15px var(--body)}
+#vTech .xt-h output{font:800 14px var(--body);color:#6fe3bd}
+#vTech .xt-h2{font:800 13.5px var(--body);color:#cfd6de;margin-top:4px}
+#vTech .xt-n{margin:0;font:500 13.5px/1.45 var(--body);color:#aab3bf}
+#vTech .xt-seg{display:flex;gap:6px}
+#vTech .xt-seg button{flex:1;min-height:44px;border-radius:10px;border:1px solid #343a44;background:#12151a;color:#e6eaf0;font:700 14px var(--body)}
+#vTech .xt-seg button[aria-pressed=true]{background:#6fe3bd;color:#0b1f19;border-color:#6fe3bd}
+#vTech .xt-btns{display:flex;flex-wrap:wrap;gap:8px}
+#vTech .xt-b{flex:1 1 150px;min-height:44px;border-radius:12px;border:1px solid #343a44;background:#262b33;color:#e6eaf0;font:700 14px var(--body);padding:0 10px}
+#vTech .xt-card>.xt-b{flex:none}
+#vTech .xt-b.main{background:linear-gradient(180deg,#6fe3bd,#3fb48e);color:#0b1f19;border:0;box-shadow:0 3px 0 #1f6b52}
+#vTech .xt-b.tg[aria-pressed=true]{background:#ffcf5a;color:#121214;border-color:#ffcf5a}
+#vTech .xt-st{display:flex;align-items:center;gap:10px}
+#vTech .xt-st button{width:52px;height:44px;border-radius:12px;border:0;background:linear-gradient(180deg,#d9dde4,#8a929e);color:#1a1a1a;font:800 20px var(--body);box-shadow:0 3px 0 #4a5058}
+#vTech .xt-st output{flex:1;text-align:center;font:800 18px var(--body);font-variant-numeric:tabular-nums}
+#vTech .xt-l{display:flex;flex-direction:column;gap:4px;font:700 13px var(--body);color:#cfd6de}
+#vTech .xt-l input{min-height:42px;border-radius:10px;border:1px solid #343a44;background:#12151a;color:#e6eaf0;font:600 15px var(--body);padding:0 10px}
+</style>
 <style id="xfitcss">
 /* 2.19.0 : chaque pièce s'adapte à l'écran (petit téléphone, grand, couché, ordi) */
-body.txfull #vTexte{padding:max(6px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-right,0px)) 0 max(6px,env(safe-area-inset-left,0px))!important}
+body.txfull #vTexte{padding:max(6px,var(--sat)) max(6px,env(safe-area-inset-right,0px)) 0 max(6px,env(safe-area-inset-left,0px))!important}
 body.txfull #viewW .txtop{flex-wrap:wrap}
 body.txfull #vTexte #txFull,body.txfull #vTexte #txFullX{background:#ff2a1f!important;color:#fff!important;box-shadow:0 3px 0 #7a1510!important}
 body.txfull #txFullX{order:-1}
@@ -11716,7 +11750,7 @@ body.txfull #txFullX{order:-1}
 </style>
 <style id="xplancss">
 /* 2.11.0 : le plan du studio vu du dessus */
-#xplan{position:fixed;inset:0;z-index:28;background:#0b0809;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));-webkit-user-select:none;user-select:none}
+#xplan{position:fixed;inset:0;z-index:28;background:#0b0809;display:flex;flex-direction:column;gap:8px;padding:max(10px,var(--sat)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));-webkit-user-select:none;user-select:none}
 #xplan .xpl-top{display:flex;gap:8px;align-items:center;max-width:900px;width:100%;margin:0 auto}
 #xplan .xpl-say{flex:1;min-height:38px;background:linear-gradient(180deg,#f5e9d6,#e4d4ba);color:#121214;border-radius:14px 14px 14px 4px;padding:8px 10px;font:600 13px/1.3 var(--body);box-shadow:0 4px 12px rgba(0,0,0,.5)}
 #xplan .xpl-stage{position:relative;flex:1;max-width:900px;width:100%;margin:0 auto;border-radius:22px;overflow:hidden;background:#141012;box-shadow:inset 0 0 0 2px #2a2426,0 10px 30px rgba(0,0,0,.6)}
@@ -11735,7 +11769,7 @@ body.txfull #txFullX{order:-1}
 </style>
 <script id="xplanjs">
 /* pièces refaites : la pancarte EN TRAVAUX s'enlève au fur et à mesure */
-window.XP_DONE=['cabine','regie','bureau','master','disquaire','biblio','cuisine','projection'];
+window.XP_DONE=['cabine','regie','bureau','master','disquaire','biblio','cuisine','projection','technique'];
 /* ===== XelPlan : le studio vu du dessus, deux étages, le Xel qui circule par les couloirs (StudioXel 2.11.0) =====
    Uniquement de la navigation et de l'apparence : aucun réglage du son. */
 (function(){
@@ -12047,6 +12081,20 @@ function mount(host,opt){
         partage:()=>xpShare(),lien:()=>xpGo('#linkList'),avis:click('#bAvis2')},
       after:()=>{ g('xrBody').scrollTop=0; xpSync(true); },
       sync:()=>xpSync()},
+    technique:{view:'vTech',bg:'#16181d',say:'La baie : ton écoute, ta latence, ton tempo, ton matériel. Le badge : toi. Le tableau : l’appli.',
+      help:'Dans la baie : « Écoute » choisit casque ou haut-parleur (Auto détecte tout seul), « Latence » refait le test du retard du micro, « Tempo » règle les BPM, le décompte et le métronome, « Matériel » change ton micro et ton écoute. Le badge : ton blaze et ton @. Le tableau : recharger l’appli, les stats, les mentions. L’armoire ouvre tous les réglages.',
+      svg:`<rect width="400" height="300" fill="#16181d"/><rect y="250" width="400" height="50" fill="#0e1013"/><rect x="18" y="12" width="140" height="278" rx="6" fill="#0b0c0f" stroke="#2c3038" stroke-width="3"/><rect x="24" y="12" width="6" height="278" fill="#2c3038"/><rect x="146" y="12" width="6" height="278" fill="#2c3038"/>`
+        +H('ecoute','Ton écoute : casque ou haut-parleur',`<rect x="32" y="22" width="112" height="56" rx="4" fill="#20242c" stroke="#3a404a" stroke-width="2"/><text x="88" y="40" text-anchor="middle" font-size="11" font-weight="900" fill="#cfd6de">ÉCOUTE</text>${['A','C','HP'].map((l,k)=>`<circle id="xtL${k}" cx="${56+k*32}" cy="54" r="6" fill="#3a404a"/><text x="${56+k*32}" y="72" text-anchor="middle" font-size="9" font-weight="800" fill="#9aa2ad">${l}</text>`).join('')}`)
+        +H('lat','Refaire le test de latence',`<rect x="32" y="86" width="112" height="56" rx="4" fill="#20242c" stroke="#3a404a" stroke-width="2"/><rect x="40" y="94" width="96" height="30" rx="3" fill="#06140f"/><path d="M42 112q8-14 16 0t16 0 16 0 16 0 16 0 10 0" fill="none" stroke="#6fe3bd" stroke-width="2"/><text id="xtLatT" x="88" y="137" text-anchor="middle" font-size="10" font-weight="900" fill="#6fe3bd">LATENCE —</text>`)
+        +H('tempo','Ton tempo',`<rect x="32" y="150" width="112" height="56" rx="4" fill="#20242c" stroke="#3a404a" stroke-width="2"/><rect x="40" y="158" width="62" height="30" rx="3" fill="#1a0606"/><text id="xtBpmT" x="71" y="181" text-anchor="middle" font-size="20" font-weight="900" fill="#ff4a3f" font-family="monospace">90</text><text x="122" y="172" text-anchor="middle" font-size="9" font-weight="900" fill="#cfd6de">BPM</text><circle id="xtMetL" cx="122" cy="186" r="5" fill="#3a404a"/><text x="88" y="200" text-anchor="middle" font-size="8.5" font-weight="800" fill="#9aa2ad">métronome</text>`)
+        +H('gear','Changer mon matériel',`<rect x="32" y="214" width="112" height="44" rx="4" fill="#20242c" stroke="#3a404a" stroke-width="2"/><text x="88" y="241" text-anchor="middle" font-size="11" font-weight="900" fill="#ffcf5a">🎙️ MATÉRIEL</text>`)
+        +H('badge','Toi : ton blaze et ton @',`<path d="M206 22v18" stroke="#9aa2ad" stroke-width="3"/><rect x="176" y="38" width="62" height="80" rx="6" fill="#f5e9d6" stroke="#8a94a0" stroke-width="2"/><rect x="176" y="38" width="62" height="16" rx="6" fill="#ff2a1f"/><circle cx="207" cy="72" r="12" fill="#c9b99c"/><text id="xtNameT" x="207" y="100" text-anchor="middle" font-size="10" font-weight="900" fill="#121214">TOI</text><text x="207" y="112" text-anchor="middle" font-size="7.5" font-weight="700" fill="#6a5a3a">badge</text>`)
+        +H('tableau','L’appli : recharger, stats, mentions',`<rect x="262" y="18" width="120" height="122" rx="6" fill="#9aa2ad" stroke="#4a5058" stroke-width="3"/><rect x="270" y="26" width="104" height="80" rx="3" fill="#2a2f36"/>${[0,1,2,3].map(k=>`<rect x="${280+k*24}" y="40" width="14" height="30" rx="2" fill="#1a1d22"/><rect x="${282+k*24}" y="${k===3?56:42}" width="10" height="12" rx="2" fill="${k===3?'#ff4a3f':'#6fe3bd'}"/>`).join('')}<text x="322" y="96" text-anchor="middle" font-size="9" font-weight="900" fill="#cfd6de">TABLEAU</text><text id="xtVerT" x="322" y="126" text-anchor="middle" font-size="9" font-weight="800" fill="#121214">APPLI</text>`)
+        +H('armoire','Tous les réglages',`<rect x="262" y="150" width="120" height="132" rx="6" fill="#2c3038" stroke="#0b0c0f" stroke-width="3"/><line x1="322" y1="154" x2="322" y2="278" stroke="#0b0c0f" stroke-width="3"/><rect x="312" y="200" width="6" height="26" rx="3" fill="#9aa2ad"/><rect x="326" y="200" width="6" height="26" rx="3" fill="#9aa2ad"/><text x="292" y="186" text-anchor="middle" font-size="18">⚙️</text><text x="352" y="186" text-anchor="middle" font-size="9" font-weight="900" fill="#cfd6de">TOUS</text><text x="322" y="262" text-anchor="middle" font-size="9" font-weight="900" fill="#cfd6de">LES RÉGLAGES</text>`),
+      act:{ecoute:()=>{ const o=['auto','casque','hp'], c=XS.tech().out, nx=o[(o.indexOf(c)+1)%3]; q('#outSeg [data-o="'+nx+'"]')?.click(); xtGo('xtEcC'); setTimeout(()=>xtSync(true),80); },
+        lat:()=>{ xtGo('xtLatC'); q('#bCal')?.click(); },tempo:()=>xtGo('xtTpC'),gear:()=>{ xtGo('xtEcC'); XS.gear(); },badge:()=>xtGo('xtMeC'),tableau:()=>xtGo('xtApC'),armoire:click('#bSet')},
+      after:()=>{ XS.showLat(); xtFill(); xtSync(true); },
+      sync:()=>xtSync()},
     cuisine:{view:'vPartager',bg:'#1c2a30',say:'Le frigo : ta sauvegarde. Le congélateur : tes anciennes prises. Le comptoir : tes sons à emporter.',
       help:'Le frigo met tous tes sons au frais dans un fichier (iCloud Drive, Google Drive, mail…), « Ressortir » le récupère, même sur un autre téléphone. Le congélateur retrouve une ancienne prise. Sur le comptoir : le sac « ingé son » prépare tes pistes séparées, la boîte « collègue » envoie ta session, le plateau « livraison » en reçoit une.',
       svg:`<rect width="400" height="300" fill="#1c2a30"/><g opacity=".22" stroke="#9fe6ff" stroke-width="1">${[...Array(9)].map((_,i)=>`<line x1="${i*50}" y1="0" x2="${i*50}" y2="150"/>`).join('')}${[...Array(4)].map((_,i)=>`<line x1="0" y1="${i*50}" x2="400" y2="${i*50}"/>`).join('')}</g><rect y="150" width="400" height="150" fill="#14202a"/>`
@@ -12071,7 +12119,6 @@ function mount(host,opt){
   window.openRoom=function(id){
     const r=ROOM[id];
     if(!r){
-      if(id==='technique'){ window.planHide&&planHide(); toast('🚧 Local technique en travaux : voici tes réglages en attendant'); g('bSet')?.click(); return; }
       if(id==='sport'){ window.planHide&&planHide(); nav('vPistes')(); toast('🚧 Salle de sport en travaux : la visite guidée en attendant'); try{ XS.tour(); }catch(e){} return; }
       if(id==='hall'){ window.planBack&&planBack(); return toast('🚧 Le Hall est en travaux : la commu arrive bientôt 🎤'); }
       if(id==='wc'){ window.planBack&&planBack(); return toast('🚧 Les toilettes sont en travaux… le Xel se recoiffe quand même 🚽'); }
@@ -12083,7 +12130,7 @@ function mount(host,opt){
     const v=g(r.view); if(!v) return;
     mark=document.createComment('xroom'); v.parentNode.insertBefore(mark,v); g('xrBody').appendChild(v); moved=v; v.hidden=false;
     cur=id; g('xrName').textContent=(window.XelPlan&&XelPlan.ROOMS[id]?.n)||id; g('xrSay').textContent=r.say; sayShow();
-    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'||id==='master'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:id==='bureau'?338:id==='disquaire'?178:id==='biblio'?172:id==='cuisine'?342:id==='projection'?232:12}" y="${id==='cabine'?150:id==='bureau'?96:id==='disquaire'?30:id==='biblio'?196:id==='cuisine'?60:id==='projection'?196:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
+    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'||id==='master'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:id==='bureau'?338:id==='disquaire'?178:id==='biblio'?172:id==='cuisine'?342:id==='projection'?232:id==='technique'?178:12}" y="${id==='cabine'?150:id==='bureau'?96:id==='disquaire'?30:id==='biblio'?196:id==='cuisine'?60:id==='projection'?196:id==='technique'?160:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
     g('xrWip').hidden=(window.XP_DONE||[]).includes(id);
     ov.className='r-'+id; closeDrawer(); if(window.__xrFill) window.__xrFill(id); document.body.classList.toggle('xr-regie',id==='regie'); if(id==='regie') setTimeout(()=>drawStrips(true),60);
     ov.hidden=false; g('xrBody').scrollTop=0; if(r.after) r.after();
@@ -12167,6 +12214,47 @@ function mount(host,opt){
     const ns=JSON.stringify(i.mk); if(ns!==dqSig){ dqSig=ns; g('dqMk').innerHTML=i.mk.length?i.mk.map(m=>'<button class="dq-p" data-mki="'+m.i+'">'+String(m.n).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+' · '+m.f+'</button>').join(''):'<p class="dq-n">Pas encore de parties. Pose un repère pendant l’écoute, ou cale-les en écoutant.</p>'; }
     dq.querySelectorAll('[data-dq]').forEach(b=>{ b.disabled=!i.has; });
   }
+  DRAWERS.technique=[
+    ['Écoute et micro',[['🎙️ Changer mon matériel',()=>{ XS.gear(); return null; }],['🎯 Refaire le test de latence','#bCal']]],
+    ['Tempo',[['🥁 Métronome oui / non','#tMetro'],['⏱️ Décompte oui / non','#tCount']]],
+    ['L’appli',[['🔄 Recharger l’appli','#bReload'],['⚙️ Tous les réglages','#bSet'],['📜 Mentions légales','#settings [data-legal]']]],
+    ['Aide',[['? Aide du local technique',()=>{ g('xrHelp').click(); return null; }],['📖 Revoir le tuto','#bTour']]]
+  ];
+  const xt=document.createElement('section'); xt.id='vTech'; xt.hidden=true; xt.setAttribute('aria-label','Local technique');
+  xt.innerHTML='<div class="xt-card" id="xtEcC"><div class="xt-h">🎧 Ton écoute</div><div class="xt-seg" id="xtOut" role="group" aria-label="Écoute"><button data-o="auto">Auto</button><button data-o="casque">Casque</button><button data-o="hp">Haut-parleur</button></div><p class="xt-n">Auto : je détecte tout seul tes écouteurs. Choisis toi-même si je me trompe.</p><button class="xt-b" id="xtGear">🎙️ Changer mon matériel (micro et écoute)</button></div>'
+    +'<div class="xt-card" id="xtLatC"><div class="xt-h">🎯 La latence <output id="xtLat">—</output></div><p class="xt-n" id="xtDev"></p><p class="xt-n">Le petit retard entre ce que tu entends et ce que le micro capte. Je le corrige tout seul. Refais le test si ta voix tombe à côté du temps.</p><button class="xt-b main" id="xtCal">🎯 Refaire le test</button></div>'
+    +'<div class="xt-card" id="xtTpC"><div class="xt-h">🥁 Tempo et départ</div><div class="xt-st"><button data-bpm="-1" aria-label="Un BPM de moins">−</button><output id="xtBpm">90 BPM</output><button data-bpm="1" aria-label="Un BPM de plus">+</button></div><div class="xt-btns"><button class="xt-b tg" id="xtCount" aria-pressed="true">⏱️ Décompte</button><button class="xt-b tg" id="xtMetro" aria-pressed="false">🥁 Métronome</button></div><div class="xt-h2">Pré-roulement</div><div class="xt-seg" id="xtPre" role="group" aria-label="Pré-roulement"><button data-pr="0">Aucun</button><button data-pr="1">1 mesure</button><button data-pr="2">2 mesures</button></div><p class="xt-n">Le tempo est trouvé tout seul quand tu importes ton instru. Le pré-roulement : quand tu refais un passage, tu réentends ta prise d’avant juste avant, puis l’enregistrement démarre pile au bon endroit.</p></div>'
+    +'<div class="xt-card" id="xtMeC"><div class="xt-h">🪪 Toi</div><label class="xt-l">Ton blaze<input id="xtName" maxlength="40" placeholder="ex. Xela"></label><label class="xt-l">Ton Insta / TikTok<input id="xtSoc" maxlength="40" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="@tonpseudo"></label><label class="xt-l">Ton département<input id="xtDep" maxlength="30" placeholder="Ex : 86"></label><label class="xt-l">Ta ville<input id="xtFrom" maxlength="40" placeholder="Ville ou département"></label><p class="xt-n">Facultatif : ton @ apparaît sur tes Reels, pour qu’on te retrouve.</p></div>'
+    +'<div class="xt-card" id="xtApC"><div class="xt-h">📱 L’appli <output id="xtVer"></output></div><div class="xt-btns"><button class="xt-b" id="xtReload">🔄 Recharger l’appli</button><button class="xt-b tg" id="xtTrack" aria-pressed="true">📊 Statistiques anonymes</button><button class="xt-b" id="xtLegal">📜 Mentions légales</button><button class="xt-b main" id="xtAll">⚙️ Tous les réglages</button></div><p class="xt-n" id="xtEnv"></p></div>';
+  document.body.appendChild(xt);
+  function xtGo(id){ const c=g(id); if(!c) return; c.scrollIntoView({block:'center',behavior:'smooth'}); c.classList.remove('xt-flash'); void c.offsetWidth; c.classList.add('xt-flash'); }
+  const xtPush=(src,dst)=>{ const d=q(dst); if(!d) return; d.value=g(src).value; ['input','change','blur'].forEach(ev=>d.dispatchEvent(new Event(ev,{bubbles:true}))); };
+  function xtFill(){ [['xtName','#meName'],['xtSoc','#meSoc'],['xtDep','#meDep'],['xtFrom','#meFrom']].forEach(([a,b])=>{ if(document.activeElement!==g(a)) g(a).value=q(b)?.value||''; }); }
+  [['xtName','#meName'],['xtSoc','#meSoc'],['xtDep','#meDep'],['xtFrom','#meFrom']].forEach(([a,b])=>{ g(a).addEventListener('input',()=>xtPush(a,b)); g(a).addEventListener('blur',()=>{ xtPush(a,b); setTimeout(xtFill,50); }); });
+  xt.addEventListener('click',e=>{ const o=e.target.closest('#xtOut [data-o]'), p=e.target.closest('#xtPre [data-pr]'), m=e.target.closest('[data-bpm]');
+    if(o){ q('#outSeg [data-o="'+o.dataset.o+'"]')?.click(); setTimeout(()=>xtSync(true),60); }
+    if(p){ q('#preSeg [data-pr="'+p.dataset.pr+'"]')?.click(); setTimeout(()=>xtSync(true),60); }
+    if(m){ const b=q('#bpm'); if(!b) return; b.value=String(Math.max(40,Math.min(220,(+b.value||90)+(+m.dataset.bpm)))); b.dispatchEvent(new Event('change',{bubbles:true})); setTimeout(()=>xtSync(true),60); } });
+  g('xtGear').onclick=()=>XS.gear(); g('xtCal').onclick=()=>{ q('#bCal')?.click(); setTimeout(()=>xtSync(true),300); };
+  g('xtCount').onclick=()=>{ q('#tCount')?.click(); setTimeout(()=>xtSync(true),60); }; g('xtMetro').onclick=()=>{ q('#tMetro')?.click(); setTimeout(()=>xtSync(true),60); };
+  g('xtReload').onclick=click('#bReload'); g('xtTrack').onclick=()=>{ q('#tNoTrack')?.click(); setTimeout(()=>xtSync(true),60); };
+  g('xtLegal').onclick=click('#settings [data-legal]'); g('xtAll').onclick=click('#bSet');
+  let xtSig='';
+  function xtSync(force){ const t=XS.tech(); if(!t) return; const pr=(sel)=>q(sel)?.getAttribute('aria-pressed')==='true';
+    const pre=[...document.querySelectorAll('#preSeg [data-pr]')].find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.pr||'0';
+    const lat=(q('#latVal')?.textContent||'—').trim(), dev=(q('#latDev')?.textContent||'').trim(), track=!/désactiv|coupé/i.test(q('#tNoTrack')?.textContent||''), ver=(q('#ver')?.textContent||'').replace(/^Version\s*/,'');
+    const sig=[t.out,t.bpm,pr('#tCount'),pr('#tMetro'),pre,lat,dev,track,ver,q('#meName')?.value].join('|'); if(!force&&sig===xtSig) return; xtSig=sig;
+    ['auto','casque','hp'].forEach((k,i)=>{ g('xtL'+i)?.setAttribute('fill',t.out===k?(k==='hp'?'#ffcf5a':'#6fe3bd'):'#3a404a'); });
+    xt.querySelectorAll('#xtOut [data-o]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.o===t.out)));
+    xt.querySelectorAll('#xtPre [data-pr]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pr===pre)));
+    const T=(id,v)=>{ const e=g(id); if(e&&e.textContent!==v) e.textContent=v; };
+    T('xtLat',lat); T('xtDev',dev); T('xtLatT','LATENCE '+(/\d/.test(lat)?lat:'?')); T('xtBpm',t.bpm+' BPM'); T('xtBpmT',String(t.bpm));
+    g('xtMetL')?.setAttribute('fill',pr('#tMetro')?'#ff4a3f':'#3a404a');
+    g('xtCount').setAttribute('aria-pressed',String(pr('#tCount'))); g('xtMetro').setAttribute('aria-pressed',String(pr('#tMetro')));
+    g('xtTrack').setAttribute('aria-pressed',String(track)); T('xtTrack',track?'📊 Statistiques anonymes : oui':'📊 Statistiques anonymes : non');
+    T('xtVer',ver); T('xtVerT',ver.replace(/\s*·.*$/,'')?'v'+ver.replace(/\s*·.*$/,''):'APPLI'); T('xtEnv',(q('#envInfo')?.textContent||'').trim());
+    const nm=(q('#meName')?.value||'').trim(); T('xtNameT',nm?nm.slice(0,9).toUpperCase():'TOI');
+    xtFill(); }
   DRAWERS.projection=[
     ['Mon son',[['💿 Exporter mon son','#bMaster'],['📤 Partager en MP3',()=>xpIf('#bShareMp3','Exporte d’abord ton son (la bobine).')],['💾 Enregistrer en WAV',()=>xpIf('#bSaveWav','Exporte d’abord ton son (la bobine).')]]],
     ['Mon Reel',[['▶ Aperçu',()=>{ xpGo('#vPartager .reelstudio'); return q('#rsPlay'); }],['🎬 Créer mon Reel','#bVideo'],['📤 Partager mon Reel',()=>xpIf('#netShare','Crée d’abord ton Reel (le projecteur).')]]],
