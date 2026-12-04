@@ -933,7 +933,7 @@ body{background:#121214}
     </div>
     <div class="autobox"><div class="autot">Appli</div>
       <div class="bkrow"><button class="toggle" id="bReload" title="Recharge l'appli pour récupérer la dernière version">Recharger l'appli</button>
-      <span class="grp" id="ver">Version 2.23.0 · Bêta</span></div>
+      <span class="grp" id="ver">Version 2.24.0 · Bêta</span></div>
       <p class="note" id="envInfo"></p>
       <p class="note">📊 L'appli compte ses visites et ses actions de façon anonyme (GoatCounter, sans cookie, sans garder ton adresse IP) pour savoir ce qui sert et ce qui bloque. Rien sur toi : ni tes sons, ni tes textes, ni ton blaze. Coupées, elles arrêtent aussi les rapports techniques (erreurs et mesures du son, jamais ta voix).</p>
       <button class="toggle" id="tNoTrack" aria-pressed="false">📊 Statistiques anonymes : activées</button>
@@ -1425,7 +1425,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 233; // numéro interne (jamais affiché)
-const APP_PUB = '2.23.0';
+const APP_PUB = '2.24.0';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -4347,6 +4347,25 @@ XS.sessOpen = id => openSession(id); XS.sessNew = () => newSession(); XS.sessDel
 XS.bk = () => ({ last: store.get('lastBackup', 0) || 0, n: sessIndex.length, remind: !!AUTO.bk });
 /* 2.23.0 : le Local technique règle la vraie écoute, le vrai matériel et la vraie latence */
 XS.tech = () => ({ out: S.outMode || 'auto', bpm: S.bpm });
+/* 2.24.0 : Salle de sport, Toilettes, Hall, visite guidée */
+XS.store = { get: (k, d) => store.get(k, d), set: (k, v) => store.set(k, v) };
+/* la visite guidée relancée (plan, Hall) commence directement au plan du studio */
+XS.tour = () => { startTour(true); if(!tourEl) return; const i = TSTEPS.findIndex(st => (st.sel || [])[0] === '#xplStage'); if(i > 0){ tourI = i; showStep(); } };
+XS.tourSteps = (steps, onEnd) => startTour(true, steps, onEnd);
+XS.tutos = () => TOUR.filter(st => !st.choice && !st.who).map(st => ({ t: typeof st.t === 'function' ? st.t() : st.t, b: typeof st.b === 'function' ? st.b() : st.b }));
+XS.trash = async () => { const L = await rescueList(); return { n: L.length, dur: L.reduce((a, o) => a + (o.dur || 0), 0) }; };
+/* la chasse d'eau : efface pour de bon les sons qui ne servent plus à aucune séance (anciennes prises remplacées).
+   Jamais ceux de la séance ouverte, ni ceux de moins de 2 minutes. Un son effacé qui revient par « Annuler » sera réenregistré à la prochaine sauvegarde. */
+XS.trashFlush = async () => {
+  const all = await dbDo('sessions', 'readonly', st => st.getAll()), used = new Set();
+  all.forEach(r => (r.tracks || []).forEach(t => { (t.takes || []).forEach(k => { k.aid && used.add(k.aid); k.full && used.add(k.full); k.fullAid && used.add(k.fullAid); }); (t.stuts || []).forEach(x => x.aid && used.add(x.aid)); }));
+  S.tracks.forEach(t => { t.takes.forEach(k => { const a = aidOf.get(k.buffer); if(a) used.add(a); const f = k.full && aidOf.get(k.full); if(f) used.add(f); if(k.fullAid) used.add(k.fullAid); }); (t.stuts || []).forEach(x => { if(x.aid) used.add(x.aid); const o = x.orig && aidOf.get(x.orig); if(o) used.add(o); }); });
+  const keys = await dbDo('audio', 'readonly', st => st.getAllKeys()), now = Date.now();
+  const gone = keys.filter(k => !used.has(k) && now - (aidTime(k) || 0) > 120000);
+  for(const k of gone){ await dbDo('audio', 'readwrite', st => st.delete(k)); savedAids.delete(k); }
+  track('chasse-' + gone.length); return gone.length;
+};
+XS.space = async () => { try{ const e = await navigator.storage.estimate(); return e.usage || 0; }catch(e){ return 0; } };
 XS.showLat = () => { try{ showLat(); }catch(e){} };
 XS.gear = async () => { const g = await gearAsk(); track('materiel-' + g.e + '-' + g.v); S.outMode = g.e; await detectHeadset('force'); if(g.none) toast('OK : sans écouteurs, tu peux écrire, écouter et mixer. Pour enregistrer, branche des écouteurs 🎧'); else await forceCal(false); calDev = devKey(); };
 function heardLat(){ const o = ctx.outputLatency || 0; return (o > 0.005 ? o : routeKey() === 'bt' ? 0.17 : 0.02) + (ctx.baseLatency || 0); }
@@ -9776,46 +9795,27 @@ const TOUR = [
     ? 'Mets StudioXel sur ton écran d\'accueil, avec son icône :\n1. Ouvre studioxel.github.io dans Chrome.\n2. Touche les 3 points ⋮ en haut à droite.\n3. Touche « Ajouter à l\'écran d\'accueil » (ou « Installer l\'appli »), puis Ajouter (ou touche simplement le bouton « Installer » en bas de l\'appli).\nEnsuite lance-la toujours depuis l\'icône.\n\nSur iPhone : dans Safari, Partager puis « Sur l\'écran d\'accueil ».'
     : 'Mets StudioXel sur ton écran d\'accueil, avec son icône :\n1. Ouvre studioxel.github.io dans Safari.\n2. Touche le bouton Partager (le carré avec la flèche).\n3. Descends et touche « Sur l\'écran d\'accueil », puis Ajouter.\nEnsuite lance-la toujours depuis l\'icône : plein écran, comme une vraie appli.\n\nSur Android : dans Chrome, les 3 points ⋮ puis « Ajouter à l\'écran d\'accueil ».') },
   { t: 'On commence comment ?', b: 'Deux façons de démarrer :\n🎤 Je te guide pour poser ton premier son, étape par étape : tu touches ce que je te montre, je m\'occupe du reste. Conseillé si c\'est ta première fois.\n📖 Ou je te fais le tour de tous les boutons.\nTu retrouves les deux dans Réglages quand tu veux.', choice: true },
-  { sel: ['#list .row:nth-child(1) [data-act=import]'], t: 'Ton instru', b: 'Touche « Importer » sur la piste Instru et choisis ton beat (MP3 ou WAV). Je trouve tout seul le BPM et la tonalité, et je cale le niveau. C\'est la toute première chose à faire.' },
-  { sel: ['#list .row:nth-child(2) .chip'], t: 'R, M, S', b: 'R arme la piste : c\'est là que ta voix va s\'enregistrer. M coupe la piste, S l\'écoute toute seule. De base t\'as Instru, Couplets pour tes couplets, Refrain (déjà un peu doublé pour sonner plus large), Back et Ambiance. Arme Couplets avant ton premier couplet.' },
-  { sel: ['#bRec'], t: 'REC', b: 'Piste armée ? Touche REC : 4 bips de décompte et c\'est à toi. La barre MICRO en haut bouge avec ta voix, ta prise se dessine sur la piste en direct, et ton texte s\'affiche en bas s\'il est écrit (onglet Texte). Retouche REC pour t\'arrêter. Si la piste a déjà une prise, la nouvelle se pose par-dessus à cet endroit (Annuler pour revenir), et tu réentends 1 mesure de ta prise d\'avant pour reprendre le flow pile au bon moment (pré-roulement, réglable). Pour garder les deux, ajoute une piste avec le + ou duplique avec ⧉ : c\'est toi qui décides.' },
-  { sel: ['#bMon'], t: 'Retour 🎧', b: 'Allume-le pour t\'entendre en direct avec les effets de la piste armée, auto-tune compris, même sans enregistrer : parfait pour chauffer ta voix. Avec des écouteurs c\'est l\'idéal, et je l\'allume tout seul dès que je les détecte. Sur le haut-parleur du téléphone, il ne s\'allume pas : le micro est collé au haut-parleur, ça sifflerait à coup sûr. En Bluetooth (voiture, enceinte), si ça siffle, je supprime le sifflement tout seul.' },
-  { sel: ['#routeDd'], t: 'Ton écoute', b: 'À chaque nouvelle séance, je te demande avec quoi tu écoutes et par où passe ta voix, et je te dis franchement si le son sera bon. Ensuite, à côté de Réglages, tu vois le duo que je détecte, par exemple 🎧 AirPods · 🎙️ Tél. ✅ = bon son, 🟡 = correct, ❌ = mauvais son. Ça change tout seul quand tu branches ou ranges tes écouteurs ; si le téléphone ne suit pas, touche 🔄.\nLe meilleur son : un casque filaire. Avec des AirPods, j\'enregistre avec le micro du téléphone, bien meilleur que celui des écouteurs.\nPour enregistrer, il faut des écouteurs : le haut-parleur et la voiture (CarPlay) servent seulement à écouter.' },
-  { sel: ['#bHome', '#bPlay', '#bStop', '#bRep', '#tProg'], t: 'Lecture', b: '▶ lance ou met en pause, ⏹ arrête, ⏮ revient au début. 🔁 répète en boucle le passage chanté où tu es, parfait pour régler tes effets. La barre en dessous montre où tu en es dans le son : touche-la ou glisse dessus pour te déplacer, les petits traits sont tes repères. Réécoute ta prise juste après l\'avoir posée, c\'est là que tu sais si elle est bonne.' },
-  { sel: ['#bUndo'], t: 'Annuler', b: 'Une bêtise ? Annuler revient en arrière, étape par étape : une prise, un effet, une piste supprimée, tout s\'annule.' },
-  { sel: ['#list .row:nth-child(2) .l2'], t: 'Volume et pan', b: 'VOL règle le niveau de la piste, PAN la place à gauche ou à droite. Je cale déjà les niveaux tout seul, tu peaufines si besoin. Astuce : le lead au centre, les backs un peu sur les côtés.' },
-  { sel: ['.nav [data-view=vMix]'], t: 'Les effets', b: 'Reverb, écho, auto-tune : tout se règle dans l\'onglet Mix, sur toute la piste ou juste sur un bout que tu sélectionnes.' },
-  { sel: ['#list .row:nth-child(2) [data-act=keep]', '#list .row:nth-child(2) [data-act=up]', '#list .row:nth-child(2) [data-act=down]', '#list .row:nth-child(2) [data-act=dup]', '#list .row:nth-child(2) [data-act=del]'], t: 'Cadenas, ordre, copie, poubelle', b: '🔓 verrouille une prise réussie : plus rien ne peut l\'abîmer par erreur. ↑ et ↓ (à droite du volume) montent ou descendent la piste : range-les dans l\'ordre que tu veux. ⧉ duplique la piste. ✕ la supprime.' },
-  { sel: ['#list .row:nth-child(2) .swatch'], t: 'La couleur', b: 'Touche la pastille pour changer la couleur de la piste. Pratique pour t\'y retrouver quand t\'empiles les backs.' },
-  { sel: ['#list .row:nth-child(2) .lane'], t: 'La timeline', b: 'Glisse le doigt pour avancer dans le morceau. Une touche place la lecture. Un appui long sur une phrase la sélectionne : tu peux la supprimer, la déplacer ou l\'envoyer sur une autre piste.\nPour bosser au poil : touche deux fois une prise, ou sa loupe 🔍. Elle s\'ouvre en grand : tu sélectionnes au doigt, tu écoutes en boucle, et tu coupes, montes le son, fais un fondu, répètes un passage, coupes tous les blancs d\'un coup (parfait pour les backs) ou recales la prise de 10 ms en 10 ms. La barre du haut (lecture, pause, REC) reste là.' },
-  { sel: ['#zOut', '#zIn'], t: 'Le zoom', b: 'Les loupes zooment et dézooment la timeline. Zoome pour couper une phrase au poil près.' },
-  { sel: ['#plusBtn'], t: 'Le bouton +', b: 'Ajoute une piste, pose un repère (couplet, refrain), lance une boucle pour refaire juste une phrase, et retrouve toutes tes sessions. Tout se sauvegarde tout seul.' },
-  { sel: ['.nav [data-plan]'], t: 'Le plan du studio 🏠', b: 'Ton studio vu du dessus, sur deux étages. Touche une pièce : je marche jusque-là par les couloirs et on rentre dedans. Chaque pièce ouvre le vrai écran avec tous ses outils. « Mode déco » pour ranger les pièces comme tu veux. Et essaie de me taper, pour voir.' },
-  { t: 'La Cabine 🎙️', b: 'Dans la Cabine : le micro enregistre, la lampe ON AIR s’allume, le casque c’est ton retour, les cassettes tes anciennes prises. En dessous, le magnéto : compteur, ⏮ ▶ ■ ⟳ ↶, et tes bandes (R pour armer, M, S, volume, pan, couleur, import). Le Tiroir range tout le reste : boucle, repères, zoom, tailles, sessions, aide.' },
-  { t: 'Le Local technique 🔧', b: 'Dans le Local technique : la baie règle ton écoute (Auto, casque ou haut-parleur), refait le test de latence, règle le tempo, le décompte et le métronome, et change ton matériel. Le badge : ton blaze et ton @. Le tableau : recharger l’appli, les stats, les mentions. L’armoire ouvre tous les réglages.' },
-  { t: 'La Projection 🎬', b: 'Dans la salle de projection : la bobine exporte ton son, l’écran montre l’aperçu de ton Reel (fond, look, effets, durée et textes en dessous), le projecteur crée la vidéo, l’affiche « Partager » l’envoie. Le guichet fait tourner le lien de l’appli, la boîte à idées t’envoie au Xel.' },
-  { t: 'La Cuisine 🧊', b: 'Dans la Cuisine : le frigo met tous tes sons au frais dans un fichier (iCloud Drive, Google Drive, mail…), son post-it dit quand tu as sauvegardé, « Ressortir » récupère ta sauvegarde. Le congélateur retrouve une ancienne prise. Sur le comptoir : pistes séparées pour un ingé son, session à envoyer à un collègue, livraison pour en recevoir une.' },
-  { t: 'La Bibliothèque 📚', b: 'Dans la Bibliothèque : chaque classeur de l’étagère est un projet (single, EP, album), touche-le pour l’ouvrir, le « + » en crée un. La boîte « Sessions » range tous tes sons : ouvre, renomme, lie à un titre. Le carton retrouve une ancienne prise.' },
-  { t: 'Le Disquaire 🎵', b: 'Chez le disquaire : le bac importe ton instru, la platine l’écoute seule, l’ardoise montre son tempo et sa tonalité, le bouton règle son volume, les ciseaux montrent ses parties. En dessous : tonalité et vitesse de l’instru, d’un demi-ton ou de 2 BPM à la fois.' },
+  { go: ()=>{ window.closeRoom&&closeRoom(); window.openPlan&&openPlan(); }, sel: ['#xplStage'], t: 'Le plan du studio 🏠', b: 'Ton studio vu du dessus, sur deux étages : le bouton du bas change d’étage. Touche une pièce : je marche jusque-là par les couloirs et on rentre. « Mode déco » échange les pièces de place. Le « ? » en haut relance cette visite.' },
+  { go: ()=>window.openRoom('cabine'), sel: ['#xrSvg [data-h=micro]'], t: 'La Cabine 🎙️', b: 'Ici on enregistre. Le micro lance la prise (4 bips de décompte), la lampe ON AIR s’allume. Le casque : ton retour, pour t’entendre avec les effets. Le pupitre t’emmène au Bureau, les cassettes retrouvent une ancienne prise.' },
+  { sel: ['#xrBody #list .row:nth-child(2)'], t: 'Tes pistes', b: 'Sous la Cabine, une bande par piste. R arme la piste (ta voix va là), M la coupe, S l’écoute seule. VOL et PAN, le dossier pour importer, le cadenas pour garder une prise. Glisse sur l’onde pour avancer, appui long sur une phrase pour la sélectionner.' },
+  { sel: ['#xrDeck'], t: 'Le magnéto', b: 'Dans chaque pièce : le compteur, ⏮ début, ▶ lecture, ■ stop, ⟳ répète le passage où tu es, ↶ annule. « Outils » ouvre le tiroir avec tous les autres outils de la pièce.' },
+  { go: ()=>window.openRoom('disquaire'), sel: ['#xrSvg [data-h=bac]'], t: 'Le Disquaire 🎵', b: 'Le bac importe ton instru : je trouve son tempo et sa tonalité. La platine l’écoute seule, l’ardoise montre son tempo, le bouton règle son volume, les ciseaux ses parties. En dessous : tonalité et vitesse, d’un demi-ton ou de 2 BPM.' },
+  { go: ()=>window.openRoom('bureau'), sel: ['#xrSvg [data-h=carnet]'], t: 'Le Bureau ✍️', b: 'Le carnet pour écrire, le dictionnaire pour les rimes, le dictaphone pour dicter, le métronome pour caler sur le tempo, la lampe pour le plein écran. Le prompteur fait défiler ton texte pendant la prise.' },
+  { go: ()=>window.openRoom('regie'), sel: ['#xrSvg [data-h=strip]'], t: 'La Régie 🎛️', b: 'Ta console : une tranche par piste. Glisse le fader pour le volume, tourne le bouton pour le pan, M coupe, S isole. Touche un nom : son rack d’effets s’ouvre dessous (égaliseur, compression, reverb, écho, auto-tune).' },
+  { go: ()=>window.openRoom('master'), sel: ['#xrSvg [data-h=disc]'], t: 'Le Mastering 💿', b: 'Chaque disque est un style (Naturel, Rap moderne, Chaud), le sélecteur choisit le volume (Streaming ou Fort). « Sans master » compare, le VU-mètre montre la sortie, « Exporter » presse ton son.' },
+  { go: ()=>window.openRoom('projection'), sel: ['#xrSvg [data-h=ecran]'], t: 'La Projection 🎬', b: 'La bobine exporte ton son, l’écran montre l’aperçu de ton Reel, le projecteur le crée, l’affiche « Partager » l’envoie. Le guichet fait tourner le lien de l’appli, la boîte à idées m’envoie ton avis.' },
+  { go: ()=>window.openRoom('biblio'), sel: ['#xrSvg [data-h=sess]'], t: 'La Bibliothèque 📚', b: 'Chaque classeur est un projet (single, EP, album) : touche-le pour l’ouvrir, le « + » en crée un. La boîte « Sessions » range tous tes sons : ouvre, renomme, lie à un titre. Le carton retrouve une ancienne prise.' },
+  { go: ()=>window.openRoom('cuisine'), sel: ['#xrSvg [data-h=frigo]'], t: 'La Cuisine 🧊', b: 'Le frigo met tous tes sons au frais dans un fichier (iCloud Drive, Google Drive, mail…) : son post-it dit quand. « Ressortir » récupère ta sauvegarde. Le congélateur : anciennes prises. Le comptoir : pistes séparées, session pour un collègue.' },
+  { go: ()=>window.openRoom('technique'), sel: ['#xrSvg [data-h=ecoute]'], t: 'Le Local technique 🔧', b: 'La baie : ton écoute (Auto, casque, haut-parleur), le test de latence, le tempo, ton matériel. Le badge : ton blaze et ton @. Le tableau : recharger l’appli, les stats, les mentions. L’armoire : tous les réglages.' },
+  { go: ()=>window.openRoom('technique'), sel: ['#xrSvg [data-h=gear]'], t: 'Ton écoute 🎧', b: 'À chaque nouvelle séance, je te demande avec quoi tu écoutes et par où passe ta voix, et je te dis franchement si le son sera bon. Pour changer : « Matériel » dans la baie du Local technique.\nLe meilleur son : un casque filaire. Avec des AirPods, j’enregistre avec le micro du téléphone, bien meilleur que celui des écouteurs.\nPour enregistrer, il faut des écouteurs : le haut-parleur et la voiture (CarPlay) servent seulement à écouter.' },
+  { go: ()=>window.openRoom('sport'), sel: ['#xrSvg [data-h=coach]'], t: 'La Salle de sport 🏋️', b: 'Le coach te demande « Tu gères ? » outil par outil. Tu gères : on passe. Tu gères pas : il t’explique et te montre dans la bonne pièce. Chaque machine, c’est une famille d’outils.' },
+  { go: ()=>window.openRoom('wc'), sel: ['#xrSvg [data-h=poubelle]'], t: 'Les Toilettes 🚽', b: 'La corbeille garde les anciens sons qui ne servent plus : tu peux en récupérer un, ou tirer la chasse pour faire de la place. Le compteur montre la place que l’appli prend. Le miroir : le Xel se recoiffe.' },
+  { go: ()=>window.openRoom('hall'), sel: ['#xrSvg [data-h=accueil]'], t: 'Le Hall 🎤', b: 'L’entrée du studio : la visite guidée à l’accueil, le tableau « Quoi de neuf », tous les tutos sur l’étagère, la boîte aux lettres pour ton avis. La scène, c’est la commu : feats, open mic, le fil… elle arrive bientôt.' },
+  { go: ()=>window.openRoom('cabine'), sel: ['#xrHelp'], t: 'Les pièces du studio 🏠', b: 'Dans chaque pièce : mon petit mot part tout seul (ou touche-le). Le « ? » te fait la visite de la pièce, objet par objet. « Replier la pièce » donne plus de place à l’écran du dessous. « ‹ Plan » te ramène au plan.' },
   { t: 'L’écran du téléphone 📱', b: 'Chaque pièce s’adapte à ton écran : petit téléphone, grand, couché ou ordi. Dans le carnet en plein écran, le bouton rouge « ✕ Quitter le plein écran » est en haut, et la croix rouge en bas.' },
-  { t: 'Le Mastering 💿', b: 'Dans le Mastering : chaque disque est un style (Naturel, Rap moderne, Chaud), le sélecteur choisit le volume (Streaming ou Fort), la platine lance l’écoute, « Sans master » compare, le VU-mètre montre ta sortie, « Exporter » presse ton son. Les réglages avancés sont en dessous et dans Outils.' },
-  { t: 'Le Bureau ✍️', b: 'Dans le Bureau : le dictionnaire (rimes), le dictaphone (dicter), le métronome (caler sur le tempo), la lampe (plein écran). Dessous, ton carnet : les intercalaires de couleur ajoutent une section, les outils sont rangés autour. « 🎤 Prompteur » pour le texte qui défile. Tout le reste (calage, vitesse, rythmique) est dans Outils.' },
-  { t: 'La Régie 🎛️', b: 'Dans la Régie, ta console : une tranche par piste. Glisse le fader pour le volume, tourne le bouton (glisse à gauche ou à droite) pour le pan, M pour couper, S pour écouter seule, touche le nom pour choisir la piste. Juste en dessous, le rack d’effets de la piste choisie : touche un module pour le régler, son interrupteur pour l’allumer. Puis l’onde, pour travailler un bout précis. Avant / après et Rééquilibrer sont sur la console, le reste dans Outils.' },
-  { t: 'Les pièces du studio 🏠', b: 'Le petit texte du Xel en haut de chaque pièce part tout seul (ou touche-le). Le « ? » de la pièce te la fait visiter en détail. Le « ? » du plan, c’est la visite de tout le studio.' },
-  { t: 'Les pièces du studio (suite)', b: 'Depuis le plan, chaque pièce s’ouvre en grand : en haut la pièce (ses objets sont des raccourcis : le micro enregistre, le casque allume ton retour, le frigo sauvegarde…), en dessous le vrai écran avec tous ses outils et tous ses effets. « ‹ Plan » pour ressortir, ▴ pour replier la pièce.' },
-  { sel: ['#cabSc'], t: 'La cabine 🎙️', b: 'En haut de Pistes, ta cabine : touche le micro pour enregistrer (maintiens-le pour le plan du studio), le casque pour ton retour, le pupitre pour ton texte, les cassettes pour retrouver une ancienne prise. La lampe ON AIR s’allume pendant la prise. ▾ pour la replier.' },
-  { sel: ['#bSet'], t: 'Réglages', b: 'Ils s\'ouvrent en plein écran ; « ✕ Fermer » (en haut ou tout en bas) te ramène où tu étais. Tout est rangé par rubriques : enregistrement (tempo, décompte, métronome, latence), et ta sauvegarde. Le reste se fait tout seul, et chaque chose se coupe sur place. Et si tu veux refaire ton premier son pas à pas : « 🎤 Premier son guidé ». Tout en bas : les infos légales (conditions, confidentialité) et le bouton pour couper les statistiques anonymes.' },
-  { sel: ['.nav [data-view=vMix]'], t: 'Mix', b: 'Ici tu peaufines ta voix. Choisis ta piste en haut, puis ouvre un titre pour la régler : 🧽 Nettoyage (souffle, P et B, S qui sifflent, respirations, pièce qui résonne, voix étouffée…), Volume, Effets, Auto-tune, Égaliseur. Le bouton « ⚙️ Réglages avancés », en bas du panneau de chaque effet, ouvre tous ses réglages. Glisse sur l\'onde pour te déplacer dans la piste (lance-la, elle file sur son élan). La boucle 🔁 tourne sans coupure, même écran verrouillé ou appli en arrière-plan. Pour régler juste un mot ou une phrase, fais un appui long sur l\'onde puis glisse : zoome avec la réglette ou à deux doigts, et écoute ton bout en boucle avec le lecteur du Mix. « Rééquilibrer » remet les niveaux d\'aplomb.' },
-  { sel: ['.nav [data-view=vMaster]'], t: 'Master', b: 'La touche finale de ta maquette : un style et un volume (Streaming ou Fort). Le volume est mesuré à la norme des plateformes et le vrai pic reste sous −1 dBTP : ton son ne craque pas après conversion MP3 ou sur Spotify. Le limiteur n\'écrase jamais plus de 6 dB (9 en Fort) : si ton mix ne peut pas monter plus sans s\'aplatir, il reste un peu moins fort, mais propre.' },
-  { sel: ['.nav [data-view=vTexte]'], t: 'Texte', b: 'Écris tes lyrics ici, ou touche « 🎙️ Dicter mon texte » et dis-les : ils s\'écrivent tout seuls (relis, la dictée se trompe sur le rap). Le prompteur les fait défiler pendant que tu poses. Je cale le texte tout seul : sur le tempo pendant ta première prise, puis pile sur ta voix une fois la prise posée. Tu peux toujours caler à la main. Le calage sort aussi en sous-titres dans tes Reels.\nEn haut, le petit lecteur : 🔁 répète 1 à 16 mesures pendant que t\'écris, et te montre sur quelle mesure et quel temps t\'es.' },
-  { sel: ['.nav [data-view=vProjets]'], t: 'Projets', b: 'Prépare ton single, ton EP ou ton album : pochette, tracklist, et où en est chaque titre.' },
-  { sel: ['.nav [data-view=vPartager]'], t: 'Partager', b: 'Exporte ton son en MP3, monte un Reel avec ta photo, ta vidéo ou un selfie, et envoie ta session à un collègue pour qu\'il pose son couplet.' },
-  { sel: ['.nav [data-view=vPartager]'], t: 'Poste ton Reel', b: 'Ton Reel prêt, un seul bouton : « 📤 Partager mon Reel ». Ta légende est copiée toute seule avec #StudioXel et les bons hashtags, le partage du téléphone s\'ouvre : choisis ton réseau et colle. Reviens pour le réseau suivant.\nTon Reel porte le bandeau StudioXel et, sur la fin, le QR code de l\'appli en grand. Mets ton Insta ou ton TikTok dans Réglages : ton @ s\'affiche dessus, ceux qui le voient te retrouvent.' },
-  { sel: ['.nav [data-view=vPartager]'], t: 'Ne perds jamais tes sons', b: 'Tes sons sont gardés dans ton téléphone. Pour ne rien perdre : Partager → « 💾 Sauvegarder tous mes sons », et range le fichier dans iCloud Drive, Google Drive ou Dropbox. Sur un nouveau téléphone, « ♻️ Restaurer » et tout revient.' },
-  { sel: ['#vPistes .qhelp'], t: 'Le ? de chaque onglet', b: 'En haut de chaque onglet, le petit ? rouge te fait le tour détaillé de tout ce qu\'il y a dedans. Perdu ? Touche-le.' },
   { t: 'Mon look du jour 🎩', b: 'Moi le Xel, je change de tenue tout seul : bonnet à Noël, chapeau de fête au Nouvel An, cœurs à la Saint-Valentin, oreilles de lapin à Pâques, casque de DJ pour la Fête de la musique, casquette et lunettes l\'été, chapeau de sorcière pour Halloween, et le 25 juin et le 29 août je sors le chapeau et le gant à paillettes pour un moonwalk. Le reste de l\'année, je tire une tenue au hasard chaque jour. Tu me retrouves en haut de chaque onglet, et je réagis quand tu enregistres. À l\'ouverture de l\'appli, je fais mon entrée : touche l\'écran pour la passer.' },
-  { sel: ['#bSet'], t: 'Ton avis', b: 'Un bug, une idée, un kif ? Dans Réglages ou en bas de Partager, touche « Donner mon avis » : ça m\'arrive direct, je lis tout. C\'est comme ça que l\'appli avance.' },
-  { t: () => 'À toi de jouer' + (ME.name ? ', ' + ME.name : '') + ' 🎤', b: 'C\'est tout bon. Importe ton instru, arme Couplets pour tes couplets, Refrain pour ton refrain, et envoie. On se retrouve dans tes Reels. — Le Xel' }
+  { t: 'Ton avis 💬', b: 'Un bug, une idée, un kif ? La boîte aux lettres du Hall ou la boîte à idées de la Projection : touche « Donner mon avis », ça m’arrive direct.' },
+  { go: ()=>{ window.closeRoom&&closeRoom(); window.openPlan&&openPlan(); }, t: () => 'À toi de jouer' + (ME.name ? ', ' + ME.name : '') + ' 🎤', b: 'C’est tout bon. Passe au Disquaire importer ton instru, au Bureau pour écrire, puis en Cabine pour poser. Si tu bloques sur un outil, le coach t’attend à la Salle de sport. — Le Xel' }
 ];
 /* ---------- Éditeur de prise : la piste en grand, sélection au poil, outils de retouche ---------- */
 let ed = null;
@@ -10132,12 +10132,15 @@ function edOp(op){
 }
 
 let tourI = -1, tourEl = null, TSTEPS = null;
+let tourWent = false;
 function startTour(force, steps, onEnd){
   if(tourEl) return;
   if(!steps && !force && (store.get('tourOff', false) || tourDoneRun)) return;
   tourOnEnd = onEnd || null;
   if(steps) steps = steps.filter(st => !st.sel || tourEls(st).length);
-  TSTEPS = steps || (guided() ? SIMPLE_TOUR : TOUR).filter(st => !(st.sel || []).includes('#modeBar'));
+  /* 2.24.0 : la visite guidée est celle des pièces, pour tout le monde */
+  TSTEPS = steps || TOUR.filter(st => !(st.sel || []).includes('#modeBar'));
+  tourWent = false;
   tourMain = !steps;
   if(!steps) document.querySelector('.nav [data-view="vPistes"]').click();
   try{ closePlus(); }catch(e){}
@@ -10179,11 +10182,13 @@ function endTour(){
   if(wasMain) tourDoneRun = true;
   tourEl.remove(); tourEl = null; tourI = -1;
   const cb = tourOnEnd; tourOnEnd = null; if(cb) setTimeout(cb, 50);
+  if(tourWent && !cb){ tourWent = false; try{ window.closeRoom && closeRoom(); window.openPlan && openPlan(); }catch(e){} }
   if(wasMain) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 const tourEls = st => (st.sel || []).flatMap(q => [...document.querySelectorAll(q)]).filter(el => el.getClientRects().length);
 function showStep(){
   const st = TSTEPS[tourI];
+  if(st.go){ try{ st.go(); tourWent = true; }catch(e){} }
   $('#tTitle').textContent = typeof st.t === 'function' ? st.t() : st.t; $('#tBody').textContent = typeof st.b === 'function' ? st.b() : st.b;
   /* la présentation : 2 cases à remplir, impossible de passer sans */
   const isWho = st === WHO, nx = tourEl.querySelector('.tnav [data-t=next]');
@@ -11726,6 +11731,61 @@ body.txfull #xroom .xr-body{isolation:auto;z-index:auto}
 #vTech .xt-l{display:flex;flex-direction:column;gap:4px;font:700 13px var(--body);color:#cfd6de}
 #vTech .xt-l input{min-height:42px;border-radius:10px;border:1px solid #343a44;background:#12151a;color:#e6eaf0;font:600 15px var(--body);padding:0 10px}
 </style>
+<style id="xlastcss">
+/* 2.24.0 : Salle de sport, Toilettes, Hall (cartes communes .xv-*) */
+.xv{display:none}
+#xroom.r-sport #vSport,#xroom.r-wc #vWc,#xroom.r-hall #vHall{display:flex;flex-direction:column;gap:10px;padding:2px 2px 16px}
+#xroom.r-sport #xrDeck,#xroom.r-wc #xrDeck,#xroom.r-hall #xrDeck{display:flex}
+#xroom.r-sport .xr-top .xr-k,#xroom.r-sport .xr-clock,#xroom.r-wc .xr-top .xr-k,#xroom.r-wc .xr-clock,#xroom.r-hall .xr-top .xr-k,#xroom.r-hall .xr-clock{display:none}
+.xv .xv-card{border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#1f232b;color:#eef1f5;box-shadow:inset 0 0 0 1px #3a404a}
+.xv .xv-card.xv-flash{animation:xvflash 1s}
+@keyframes xvflash{30%{box-shadow:inset 0 0 0 3px #ffcf5a}}
+.xv .xv-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 15px var(--body)}
+.xv .xv-h output{font:800 13.5px var(--body);color:#ffcf5a}
+.xv .xv-st{margin:0;font:800 14px var(--body);color:#6fe3bd}
+.xv .xv-n{margin:0;font:500 13.5px/1.45 var(--body);color:#b9c1cc}
+.xv .xv-btns{display:flex;flex-wrap:wrap;gap:8px}
+.xv .xv-b{flex:1 1 140px;min-height:44px;border-radius:12px;border:1px solid #3a404a;background:#2a2f38;color:#eef1f5;font:700 14px var(--body);padding:0 10px}
+.xv .xv-b.main{background:linear-gradient(180deg,#ffcf5a,#e0a52a);color:#121214;border:0;box-shadow:0 3px 0 #7a5a14}
+.xv .xv-b.ghost{flex:0 0 auto;background:transparent}
+.xv .xv-b.danger{background:#3a1512;border-color:#7a1510}
+.xv .xv-b.danger.arm{background:#ff2a1f;color:#fff;border-color:#ff2a1f}
+.xv .xv-b:disabled{opacity:.45}
+.xv>.xv-b,.xv .xv-card>.xv-b{flex:none}
+#vSport .coach{background:linear-gradient(180deg,#ffcf5a,#f2b544);color:#121214;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+#vSport .coach .xv-n{color:#3a2a08;font-weight:600}
+#vSport .coach .xv-b{background:#fff;color:#121214;border-color:#c9a24a}
+#vSport .coach .xv-b.main{background:#121214;color:#ffcf5a;box-shadow:0 3px 0 #000}
+#vSport .coach .xv-b.ghost{background:transparent;border-color:transparent}
+#vSport .xs-who{font:900 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#5a3a0a}
+#vSport .xs-q{font:900 19px/1.25 var(--body)}
+#vSport .xs-bar{height:10px;border-radius:6px;background:#12151a;overflow:hidden}
+#vSport .xs-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6fe3bd,#ffcf5a);transition:width .4s}
+#vSport .xs-m{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+#vSport .xs-m b{font:800 13.5px var(--body);color:#ffcf5a}
+#vSport .xs-it{display:flex;flex-wrap:wrap;gap:6px}
+#vSport .xs-t{min-height:36px;border-radius:10px;border:1px solid #3a404a;background:#12151a;color:#eef1f5;font:600 13px var(--body);padding:0 10px}
+#vSport .xs-t.ok{background:#1f4a3c;border-color:#2f7a60;color:#c8f5e3}
+#vWc .xv-card{background:#f4f8fa;color:#1a2430;box-shadow:inset 0 0 0 1px #c9d6de}
+#vWc .xv-n{color:#4a5560}
+#vWc .xv-st{color:#1f6b52}
+#vWc .xv-b{background:#fff;color:#1a2430;border-color:#aebccb}
+#vWc .xv-b.danger{background:#fff0ee;color:#7a1510;border-color:#e0a09a}
+#vWc .xv-b.danger.arm{background:#ff2a1f;color:#fff;border-color:#ff2a1f}
+#vHall .xv-card{background:#2a1c10;box-shadow:inset 0 0 0 1px #5a4a30}
+#vHall .xv-card.xh-hello{background:linear-gradient(180deg,#f5e9d6,#e4d4ba);color:#1a1410}
+#vHall .xv-card.xh-hello .xv-n{color:#4a3a2a}
+#vHall .xh-n{display:flex;gap:10px;padding:6px 0;border-top:1px solid #4a3a28}
+#vHall .xh-n:first-child{border-top:0}
+#vHall .xh-n b{flex:none;font:800 13px var(--body);color:#ffcf5a;min-width:52px}
+#vHall .xh-n span{font:500 13.5px/1.4 var(--body);color:#e8dccb}
+#vHall .xh-t{border-radius:10px;background:#1c120a;padding:0 10px}
+#vHall .xh-t summary{min-height:42px;display:flex;align-items:center;font:700 14px var(--body);color:#f5e9d6;cursor:pointer}
+#vHall .xh-t p{margin:0 0 10px;font:500 13.5px/1.5 var(--body);color:#d9ccb6}
+#vHall #xhTu{display:flex;flex-direction:column;gap:6px}
+/* pendant une visite (tuto), le petit mot du Xel ne cache pas les objets de la pièce */
+body:has(.tour) #xrSay{display:none!important}
+</style>
 <style id="xfitcss">
 /* 2.19.0 : chaque pièce s'adapte à l'écran (petit téléphone, grand, couché, ordi) */
 body.txfull #vTexte{padding:max(6px,var(--sat)) max(6px,env(safe-area-inset-right,0px)) 0 max(6px,env(safe-area-inset-left,0px))!important}
@@ -11769,7 +11829,7 @@ body.txfull #txFullX{order:-1}
 </style>
 <script id="xplanjs">
 /* pièces refaites : la pancarte EN TRAVAUX s'enlève au fur et à mesure */
-window.XP_DONE=['cabine','regie','bureau','master','disquaire','biblio','cuisine','projection','technique'];
+window.XP_DONE=['cabine','regie','bureau','master','disquaire','biblio','cuisine','projection','technique','sport','wc','hall'];
 /* ===== XelPlan : le studio vu du dessus, deux étages, le Xel qui circule par les couloirs (StudioXel 2.11.0) =====
    Uniquement de la navigation et de l'apparence : aucun réglage du son. */
 (function(){
@@ -12081,6 +12141,42 @@ function mount(host,opt){
         partage:()=>xpShare(),lien:()=>xpGo('#linkList'),avis:click('#bAvis2')},
       after:()=>{ g('xrBody').scrollTop=0; xpSync(true); },
       sync:()=>xpSync()},
+    sport:{view:'vSport',bg:'#1a1d24',say:'Le coach te demande si tu gères chaque outil. Tu gères pas ? Il te montre.',
+      help:'Chaque machine est une famille d’outils : le tapis pour enregistrer, la corde pour l’instru, le vélo pour le texte, les haltères pour le mix, le banc pour le master, le sac pour partager. Le coach pose la question « Tu gères ? ». Oui : on passe. Non : il t’explique et te montre l’outil dans sa pièce.',
+      svg:`<rect width="400" height="300" fill="#1a1d24"/><rect y="200" width="400" height="100" fill="#2a2f3a"/><g opacity=".25" stroke="#ffcf5a" stroke-width="2">${[0,1,2,3,4,5,6,7].map(k=>`<line x1="${k*56}" y1="200" x2="${k*56-40}" y2="300"/>`).join('')}</g><rect x="0" y="12" width="400" height="22" fill="#ffcf5a"/><text x="200" y="28" text-anchor="middle" font-size="12" font-weight="900" fill="#121214">SALLE DE SPORT · TU GÈRES ?</text>`
+        +H('tapis','Le tapis : enregistrer',`<rect x="14" y="150" width="104" height="40" rx="8" fill="#2c3038" stroke="#0b0c0f" stroke-width="3"/><rect x="22" y="156" width="88" height="20" rx="4" fill="#111"/><rect x="96" y="96" width="8" height="60" fill="#55606d"/><rect x="84" y="90" width="30" height="14" rx="4" fill="#3a404a"/><text x="66" y="206" text-anchor="middle" font-size="10" font-weight="900" fill="#f5e9d6">ENREGISTRER</text><text id="xsP-tapis" x="66" y="220" text-anchor="middle" font-size="9" font-weight="800" fill="#6fe3bd">0/4</text>`)
+        +H('corde','La corde : l’instru',`<path d="M150 40q-14 70 6 150" fill="none" stroke="#c9a26b" stroke-width="7"/><path d="M176 40q14 70-6 150" fill="none" stroke="#c9a26b" stroke-width="7"/><rect x="140" y="36" width="46" height="8" fill="#55606d"/><text x="163" y="206" text-anchor="middle" font-size="10" font-weight="900" fill="#f5e9d6">L’INSTRU</text><text id="xsP-corde" x="163" y="220" text-anchor="middle" font-size="9" font-weight="800" fill="#6fe3bd">0/3</text>`)
+        +H('velo','Le vélo : le texte',`<circle cx="220" cy="176" r="20" fill="none" stroke="#9aa2ad" stroke-width="5"/><circle cx="280" cy="176" r="20" fill="none" stroke="#9aa2ad" stroke-width="5"/><path d="M220 176l26-40h24l10 40M246 136l-6-14h-10M270 136l4-16h10" fill="none" stroke="#ff4a3f" stroke-width="5" stroke-linecap="round"/><text x="250" y="216" text-anchor="middle" font-size="10" font-weight="900" fill="#f5e9d6">LE TEXTE</text><text id="xsP-velo" x="250" y="230" text-anchor="middle" font-size="9" font-weight="800" fill="#6fe3bd">0/4</text>`)
+        +H('halteres','Les haltères : le mix',`<rect x="306" y="166" width="70" height="8" rx="3" fill="#9aa2ad"/><rect x="300" y="152" width="12" height="36" rx="3" fill="#2c3038"/><rect x="370" y="152" width="12" height="36" rx="3" fill="#2c3038"/><text x="341" y="206" text-anchor="middle" font-size="10" font-weight="900" fill="#f5e9d6">LE MIX</text><text id="xsP-halteres" x="341" y="220" text-anchor="middle" font-size="9" font-weight="800" fill="#6fe3bd">0/3</text>`)
+        +H('banc','Le banc : le master',`<rect x="40" y="246" width="120" height="14" rx="4" fill="#ff4a3f"/><rect x="52" y="260" width="8" height="24" fill="#2c3038"/><rect x="140" y="260" width="8" height="24" fill="#2c3038"/><text x="100" y="242" text-anchor="middle" font-size="10" font-weight="900" fill="#f5e9d6">LE MASTER <tspan id="xsP-banc" fill="#6fe3bd">0/3</tspan></text>`)
+        +H('sac','Le sac : partager',`<path d="M346 40v40" stroke="#9aa2ad" stroke-width="3"/><rect x="326" y="78" width="40" height="64" rx="16" fill="#7a1510" stroke="#3a0a08" stroke-width="3"/><text x="346" y="104" text-anchor="middle" font-size="9" font-weight="900" fill="#f5e9d6">PARTAGER</text><text id="xsP-sac" x="346" y="124" text-anchor="middle" font-size="9" font-weight="800" fill="#ffcf5a">0/3</text>`)
+        +H('coach','Le coach : la question suivante',`<rect x="196" y="232" width="150" height="44" rx="10" fill="#ffcf5a" stroke="#6b4a14" stroke-width="3"/><text x="271" y="252" text-anchor="middle" font-size="12" font-weight="900" fill="#121214">📣 TU GÈRES ?</text><text id="xsTot" x="271" y="268" text-anchor="middle" font-size="9" font-weight="800" fill="#5a3a0a">0/20 outils</text>`),
+      act:{tapis:()=>gymAsk('tapis'),corde:()=>gymAsk('corde'),velo:()=>gymAsk('velo'),halteres:()=>gymAsk('halteres'),banc:()=>gymAsk('banc'),sac:()=>gymAsk('sac'),coach:()=>gymAsk()},
+      after:()=>{ gymRender(); },
+      sync:()=>{}},
+    wc:{view:'vWc',bg:'#e6eef2',say:'La corbeille : tes anciens sons. La chasse : faire de la place. Le miroir : je me recoiffe.',
+      help:'La corbeille garde les sons qui ne servent plus à aucune séance (les prises que tu as refaites). Tu peux en récupérer un, ou tirer la chasse : ils partent pour de bon et ça libère de la place. Le compteur montre la place que prend l’appli. Le miroir : le Xel se recoiffe.',
+      svg:`<rect width="400" height="300" fill="#e6eef2"/><g opacity=".35" stroke="#9fb6c4" stroke-width="1">${[...Array(9)].map((_,i)=>`<line x1="${i*50}" y1="0" x2="${i*50}" y2="300"/>`).join('')}${[...Array(7)].map((_,i)=>`<line x1="0" y1="${i*50}" x2="400" y2="${i*50}"/>`).join('')}</g><rect y="236" width="400" height="64" fill="#c9d6de"/>`
+        +H('miroir','Le miroir : le Xel se recoiffe',`<rect x="26" y="20" width="110" height="130" rx="50" fill="#cfe3ee" stroke="#8a94a0" stroke-width="5"/><image id="xwMir" x="48" y="38" width="66" height="92" href=""/><rect x="34" y="176" width="94" height="44" rx="10" fill="#fff" stroke="#8a94a0" stroke-width="3"/><rect x="76" y="160" width="8" height="18" fill="#8a94a0"/><text x="81" y="204" text-anchor="middle" font-size="10" font-weight="900" fill="#4a5560">MIROIR</text>`)
+        +H('chasse','Tirer la chasse : faire de la place',`<rect x="178" y="70" width="64" height="40" rx="6" fill="#fff" stroke="#8a94a0" stroke-width="3"/><rect x="226" y="80" width="12" height="6" rx="3" fill="#ff4a3f"/><path d="M182 150h56v40q0 26-28 26t-28-26z" fill="#fff" stroke="#8a94a0" stroke-width="3"/><ellipse cx="210" cy="150" rx="34" ry="12" fill="#f4f8fa" stroke="#8a94a0" stroke-width="3"/><rect x="200" y="110" width="20" height="30" fill="#fff" stroke="#8a94a0" stroke-width="3"/><text x="210" y="234" text-anchor="middle" font-size="10" font-weight="900" fill="#7a1510">🚽 LA CHASSE</text>`)
+        +H('poubelle','La corbeille : les sons qui ne servent plus',`<rect x="276" y="150" width="58" height="76" rx="6" fill="#55606d" stroke="#2c3038" stroke-width="3"/><rect x="270" y="140" width="70" height="12" rx="4" fill="#3a404a"/><rect x="298" y="132" width="14" height="10" rx="3" fill="#3a404a"/><text x="305" y="180" text-anchor="middle" font-size="18">🗑️</text><text id="xwTrT" x="305" y="214" text-anchor="middle" font-size="10" font-weight="900" fill="#f5e9d6">…</text>`)
+        +H('compteur','Le compteur : la place prise',`<rect x="262" y="24" width="120" height="70" rx="8" fill="#1a1d22" stroke="#4a5058" stroke-width="3"/><text x="322" y="46" text-anchor="middle" font-size="9" font-weight="900" fill="#9aa2ad">PLACE PRISE</text><text id="xwSpT" x="322" y="74" text-anchor="middle" font-size="16" font-weight="900" fill="#6fe3bd" font-family="monospace">… Mo</text>`)
+        +H('lavabo','Ranger mes sessions',`<rect x="140" y="250" width="110" height="34" rx="8" fill="#fff" stroke="#8a94a0" stroke-width="3"/><text x="195" y="272" text-anchor="middle" font-size="10" font-weight="900" fill="#4a5560">🧼 RANGER</text>`),
+      act:{miroir:()=>wcMirror(),chasse:()=>{ wcGo('xwTrC'); wcFlush(); },poubelle:()=>wcGo('xwTrC'),compteur:()=>wcGo('xwSpC'),lavabo:()=>{ window.openRoom('biblio'); setTimeout(()=>q('#xbib [data-xb=sess]')?.click(),80); }},
+      after:()=>{ wcArm=false; wcRefresh(); },
+      sync:()=>{}},
+    hall:{view:'vHall',bg:'#3a2416',say:'Bienvenue au studio. L’accueil : la visite guidée. Le tableau : les nouveautés. L’étagère : tous les tutos.',
+      help:'L’entrée du studio. À l’accueil, la visite guidée de toutes les pièces (et le premier son guidé). Le tableau « Quoi de neuf » montre les dernières nouveautés. L’étagère range tous les tutos, à lire quand tu veux. La boîte aux lettres m’envoie ton avis. La porte : inviter un pote. La scène, c’est la commu : elle arrive bientôt.',
+      svg:`<rect width="400" height="300" fill="#3a2416"/><g opacity=".2" stroke="#1c120a" stroke-width="2">${[...Array(10)].map((_,i)=>`<line x1="0" y1="${200+i*12}" x2="400" y2="${200+i*12}"/>`).join('')}</g><rect y="200" width="400" height="100" fill="#5a3a22" opacity=".6"/>`
+        +H('scene','La scène : la commu (bientôt)',`<rect x="120" y="14" width="160" height="70" rx="8" fill="#1a0a09" stroke="#7a1510" stroke-width="4"/><path d="M120 14h20v70h-20zM260 14h20v70h-20z" fill="#7a1510"/><text x="200" y="44" text-anchor="middle" font-size="12" font-weight="900" fill="#ffcf5a">🎤 LA COMMU</text><text x="200" y="64" text-anchor="middle" font-size="9" font-weight="800" fill="#f5e9d6">feats · open mic · bientôt</text>`)
+        +H('tableau','Quoi de neuf',`<rect x="18" y="20" width="88" height="84" rx="6" fill="#c9a26b" stroke="#5a3a1a" stroke-width="4"/><rect x="28" y="32" width="40" height="28" fill="#f5e9d6" transform="rotate(-4 48 46)"/><rect x="60" y="56" width="38" height="30" fill="#ffcf5a" transform="rotate(5 79 71)"/><text x="62" y="100" text-anchor="middle" font-size="9" font-weight="900" fill="#2c1a0c">QUOI DE NEUF</text>`)
+        +H('tutos','L’étagère des tutos',`<rect x="296" y="20" width="88" height="84" rx="4" fill="#4a2e1a" stroke="#2c1a0c" stroke-width="4"/><rect x="296" y="60" width="88" height="5" fill="#2c1a0c"/>${['#ff2a1f','#ffcf5a','#6fe3bd','#6fa8ff','#c58bff'].map((c,k)=>`<rect x="${304+k*15}" y="28" width="12" height="32" rx="2" fill="${c}"/>`).join('')}<text x="340" y="88" text-anchor="middle" font-size="10" font-weight="900" fill="#f5e9d6">TUTOS</text>`)
+        +H('accueil','L’accueil : la visite guidée',`<rect x="130" y="150" width="140" height="56" rx="8" fill="url(#xrWood)" stroke="#2c1a0c" stroke-width="4"/><rect x="152" y="170" width="96" height="24" rx="6" fill="#f5e9d6"/><text x="200" y="187" text-anchor="middle" font-size="10" font-weight="900" fill="#2c1a0c">🗺️ VISITE GUIDÉE</text>`)
+        +H('lettres','La boîte aux lettres : ton avis',`<rect x="320" y="150" width="52" height="58" rx="6" fill="#ffcf5a" stroke="#6b4a14" stroke-width="3"/><rect x="330" y="166" width="32" height="6" rx="3" fill="#2c1a0c"/><text x="346" y="196" text-anchor="middle" font-size="9" font-weight="900" fill="#2c1a0c">AVIS</text><rect x="342" y="208" width="8" height="40" fill="#2c1a0c"/>`)
+        +H('porte','La porte : inviter un pote',`<rect x="22" y="130" width="74" height="150" rx="4" fill="#2c1a0c" stroke="#120a05" stroke-width="3"/><rect x="28" y="136" width="62" height="138" rx="3" fill="#6b4a2a"/><circle cx="80" cy="210" r="4" fill="#ffcf5a"/><text x="59" y="170" text-anchor="middle" font-size="9" font-weight="900" fill="#f5e9d6">INVITER</text><text x="59" y="184" text-anchor="middle" font-size="9" font-weight="900" fill="#f5e9d6">UN POTE</text>`),
+      act:{accueil:()=>{ try{ XS.tour(); }catch(e){} },tableau:()=>hlGo('xhNewC'),tutos:()=>hlGo('xhTuC'),scene:()=>hlGo('xhCoC'),lettres:click('#bAvis2'),porte:()=>{ window.openRoom('projection'); setTimeout(()=>q('#linkList')?.scrollIntoView({block:'center',behavior:'smooth'}),120); }},
+      after:()=>{ hlRender(); },
+      sync:()=>{}},
     technique:{view:'vTech',bg:'#16181d',say:'La baie : ton écoute, ta latence, ton tempo, ton matériel. Le badge : toi. Le tableau : l’appli.',
       help:'Dans la baie : « Écoute » choisit casque ou haut-parleur (Auto détecte tout seul), « Latence » refait le test du retard du micro, « Tempo » règle les BPM, le décompte et le métronome, « Matériel » change ton micro et ton écoute. Le badge : ton blaze et ton @. Le tableau : recharger l’appli, les stats, les mentions. L’armoire ouvre tous les réglages.',
       svg:`<rect width="400" height="300" fill="#16181d"/><rect y="250" width="400" height="50" fill="#0e1013"/><rect x="18" y="12" width="140" height="278" rx="6" fill="#0b0c0f" stroke="#2c3038" stroke-width="3"/><rect x="24" y="12" width="6" height="278" fill="#2c3038"/><rect x="146" y="12" width="6" height="278" fill="#2c3038"/>`
@@ -12119,9 +12215,6 @@ function mount(host,opt){
   window.openRoom=function(id){
     const r=ROOM[id];
     if(!r){
-      if(id==='sport'){ window.planHide&&planHide(); nav('vPistes')(); toast('🚧 Salle de sport en travaux : la visite guidée en attendant'); try{ XS.tour(); }catch(e){} return; }
-      if(id==='hall'){ window.planBack&&planBack(); return toast('🚧 Le Hall est en travaux : la commu arrive bientôt 🎤'); }
-      if(id==='wc'){ window.planBack&&planBack(); return toast('🚧 Les toilettes sont en travaux… le Xel se recoiffe quand même 🚽'); }
       return;
     }
     if(document.body.classList.contains('txfull')) q('#txFull')?.click();
@@ -12130,7 +12223,7 @@ function mount(host,opt){
     const v=g(r.view); if(!v) return;
     mark=document.createComment('xroom'); v.parentNode.insertBefore(mark,v); g('xrBody').appendChild(v); moved=v; v.hidden=false;
     cur=id; g('xrName').textContent=(window.XelPlan&&XelPlan.ROOMS[id]?.n)||id; g('xrSay').textContent=r.say; sayShow();
-    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'||id==='master'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:id==='bureau'?338:id==='disquaire'?178:id==='biblio'?172:id==='cuisine'?342:id==='projection'?232:id==='technique'?178:12}" y="${id==='cabine'?150:id==='bureau'?96:id==='disquaire'?30:id==='biblio'?196:id==='cuisine'?60:id==='projection'?196:id==='technique'?160:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
+    g('xrSvg').innerHTML=D+`<rect width="400" height="300" fill="${r.bg}"/>`+r.svg+(id==='regie'||id==='master'||id==='wc'?'':`<image id="xrXel" href="${pose(id==='cabine'?'salue':'content')}" x="${id==='cabine'?90:id==='bureau'?338:id==='disquaire'?178:id==='biblio'?172:id==='cuisine'?342:id==='projection'?232:id==='technique'?178:id==='sport'?226:id==='hall'?168:12}" y="${id==='cabine'?150:id==='bureau'?96:id==='disquaire'?30:id==='biblio'?196:id==='cuisine'?60:id==='projection'?196:id==='technique'?160:id==='sport'?34:id==='hall'?86:200}" width="62" height="88" class="xr-hot" data-h="xel"/>`);
     g('xrWip').hidden=(window.XP_DONE||[]).includes(id);
     ov.className='r-'+id; closeDrawer(); if(window.__xrFill) window.__xrFill(id); document.body.classList.toggle('xr-regie',id==='regie'); if(id==='regie') setTimeout(()=>drawStrips(true),60);
     ov.hidden=false; g('xrBody').scrollTop=0; if(r.after) r.after();
@@ -12138,7 +12231,28 @@ function mount(host,opt){
   let sayT=null;
   function sayShow(){ const b=g('xrSay'); b.hidden=false; b.classList.remove('xr-out'); clearTimeout(sayT); sayT=setTimeout(()=>{ b.classList.add('xr-out'); setTimeout(()=>{ if(b.classList.contains('xr-out')) b.hidden=true; },400); },5000); }
   g('xrSay').addEventListener('click',()=>{ clearTimeout(sayT); g('xrSay').hidden=true; });
-  g('xrHelp').onclick=()=>{ const r=ROOM[cur]; if(!r) return; if(r.help){ g('xrSay').textContent=r.help; sayShow(); clearTimeout(sayT); sayT=setTimeout(()=>{ g('xrSay').classList.add('xr-out'); setTimeout(()=>{ if(g('xrSay').classList.contains('xr-out')) g('xrSay').hidden=true; },400); },9000); return; } g('xrSay').textContent=r.say; sayShow(); const qh=q('#'+r.view+' .qhelp'); if(qh) setTimeout(()=>qh.click(),150); };
+  /* 2.24.0 : le « ? » de chaque pièce = son tuto : le petit mot du Xel, puis la visite de chaque objet de la pièce */
+  const HB={
+    cabine:{air:'S’allume quand tu enregistres.',casque:'Ton retour : tu t’entends en direct avec les effets de la piste armée, auto-tune compris. Avec des écouteurs, c’est l’idéal.',micro:'Touche-le pour enregistrer sur la piste armée (4 bips de décompte). Maintiens-le pour revenir au plan.',pupitre:'T’emmène au Bureau, là où tu écris ton texte.',k7:'Retrouve une ancienne prise gardée dans ton téléphone.'},
+    bureau:{dico:'Les rimes : écris un mot, je te propose ce qui rime.',dicta:'Dis ton texte, il s’écrit tout seul.',metro:'Le prompteur se cale sur le tempo de ton instru.',lampe:'Le carnet en plein écran. Pour en sortir : le bouton rouge en haut ou la croix rouge en bas.',carnet:'Ton carnet : écris ici. Tape « couplet » ou « refrain » seul sur une ligne : ça devient un titre.',prompt:'Ton texte défile pendant la prise, calé sur tes parties.'},
+    regie:{strip:'Une tranche par piste : glisse le fader pour le volume, tourne le bouton pour le pan, M coupe, S isole. Touche le nom : son rack d’effets s’ouvre dessous.',ab:'Écoute avant / après tes réglages.',level:'Je recale les niveaux de toutes les pistes tout seul.'},
+    master:{disc:'Chaque disque est un style : Naturel, Rap moderne, Chaud.',vol:'Streaming (pour Spotify, Deezer, YouTube) ou Fort (pour les soirées).',ab:'Écoute ton son sans le master, pour comparer.',press:'Exporte ton son masterisé.'},
+    disquaire:{ardoise:'Le tempo et la tonalité trouvés à l’import.',platine:'Écoute l’instru seule. Touche encore pour arrêter.',vol:'Le volume de l’instru, réglable en dessous.',ciseaux:'Les parties de l’instru (couplet, refrain…) : touche-en une pour y aller.',bac:'Importe ton instru (MP3 ou WAV).'},
+    biblio:{pj:'Un classeur = un projet. Touche-le pour l’ouvrir : pochette, titres, avancement.',pjnew:'Crée un nouveau projet.',sess:'Toutes tes sessions : ouvre, renomme, lie à un titre, supprime.',carton:'Retrouve une ancienne prise.'},
+    projection:{ecran:'L’aperçu de ton Reel. En dessous : fond, look, effets, durée, textes.',proj:'Crée ton Reel.',son:'Exporte ton son en MP3 ou WAV.',partage:'Envoie ton Reel (ou ton son) : la légende est copiée toute seule.',lien:'Envoie le lien de l’appli à tes potes.',avis:'Un bug, une idée ? Ça m’arrive direct.'},
+    cuisine:{congel:'Retrouve une ancienne prise.',frigo:'Sauvegarde tous tes sons dans un fichier. Le post-it dit quand tu l’as fait.',rest:'Récupère une sauvegarde, même sur un autre téléphone.',stems:'Chaque piste en WAV avec ses effets, pour un ingé son.',colis:'Envoie ta session à un collègue.',recv:'Reçois la session d’un collègue.'},
+    technique:{ecoute:'Auto, casque ou haut-parleur : touche pour passer au suivant.',lat:'Refait le test du petit retard entre ton écoute et le micro.',tempo:'Les BPM, le décompte et le métronome.',gear:'Change ton micro et ton écoute.',badge:'Ton blaze, ton @, ta ville.',tableau:'Recharger l’appli, les stats, les mentions.',armoire:'Tous les réglages.'},
+    sport:{tapis:'Enregistrer : la prise, le retour, refaire un passage, annuler.',corde:'L’instru : importer, ses parties, sa tonalité et sa vitesse.',velo:'Le texte : écrire, les rimes, dicter, le prompteur.',halteres:'Le mix : volume et pan, les effets, rééquilibrer.',banc:'Le master : le style, le volume, l’export.',sac:'Partager : le Reel, l’envoi, la sauvegarde.',coach:'La question suivante : « Tu gères ? »'},
+    wc:{miroir:'Le Xel se recoiffe.',chasse:'Supprime pour de bon les sons de la corbeille (2 touches).',poubelle:'Les anciens sons qui ne servent plus à aucune séance.',compteur:'La place que prend l’appli dans ton téléphone.',lavabo:'Range tes sessions dans la Bibliothèque.'},
+    hall:{scene:'La commu : feats, open mic, le fil. Elle arrive bientôt.',tableau:'Les dernières nouveautés de l’appli.',tutos:'Tous les tutos, à lire quand tu veux.',accueil:'La visite guidée de tout le studio.',lettres:'Ton avis, direct au Xel.',porte:'Envoie le lien de l’appli à un pote.'}
+  };
+  function roomTour(id){ const r=ROOM[id], seen=new Set(), st=[{t:(window.XelPlan&&XelPlan.ROOMS[id]?.n)||id,b:r.help||r.say}];
+    g('xrSvg').querySelectorAll('[data-h]').forEach(el=>{ const h=el.dataset.h; if(seen.has(h)||!el.getClientRects().length) return; seen.add(h);
+      st.push({sel:['#xrSvg [data-h="'+h+'"]'],t:(el.getAttribute('aria-label')||h).replace(/^(.)/,c=>c.toUpperCase()),b:HB[id]?.[h]||el.getAttribute('aria-label')||''}); });
+    st.push({sel:['#xrDeck'],t:'Le magnéto',b:'⏮ début, ▶ lecture, ■ stop, ⟳ répète le passage, ↶ annule. « Outils » : tous les autres outils de la pièce.'});
+    st.push({sel:['#xrPlan'],t:'‹ Plan',b:'Retour au plan du studio.'});
+    return st; }
+  g('xrHelp').onclick=()=>{ const r=ROOM[cur]; if(!r) return; g('xrSay').textContent=r.help||r.say; sayShow(); try{ XS.tourSteps(roomTour(cur)); }catch(e){} };
   window.closeRoom=function(){ if(document.body.classList.contains('txfull')) q('#txFull')?.click(); closeDrawer(); putBack(); ov.hidden=true; ov.className=''; document.body.classList.remove('xr-regie'); cur=null; };
   /* ---- le magnéto de la Cabine : les touches appuient sur les vraies ---- */
   g('xdHome').onclick=click('#bHome'); g('xdPlay').onclick=click('#bPlay'); g('xdStop').onclick=click('#bStop'); g('xdRep').onclick=click('#bRep'); g('xdUndo').onclick=click('#bUndo');
@@ -12214,6 +12328,106 @@ function mount(host,opt){
     const ns=JSON.stringify(i.mk); if(ns!==dqSig){ dqSig=ns; g('dqMk').innerHTML=i.mk.length?i.mk.map(m=>'<button class="dq-p" data-mki="'+m.i+'">'+String(m.n).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+' · '+m.f+'</button>').join(''):'<p class="dq-n">Pas encore de parties. Pose un repère pendant l’écoute, ou cale-les en écoutant.</p>'; }
     dq.querySelectorAll('[data-dq]').forEach(b=>{ b.disabled=!i.has; });
   }
+  DRAWERS.sport=[
+    ['Le coach',[['📣 Question suivante',()=>{ gymAsk(); return null; }],['🔄 Tout revoir',()=>{ gymReset(); return null; }]]],
+    ['Aide',[['? Aide de la salle de sport',()=>{ g('xrHelp').click(); return null; }],['🗺️ Visite guidée du studio',()=>{ XS.tour(); return null; }]]]
+  ];
+  DRAWERS.wc=[
+    ['La corbeille',[['🛟 Récupérer un ancien son','[data-rescue]'],['🚽 Tirer la chasse',()=>{ wcGo('xwTrC'); wcFlush(); return null; }]]],
+    ['Ranger',[['🧼 Ranger mes sessions',()=>{ ROOM.wc.act.lavabo(); return null; }],['🧊 Sauvegarder d’abord (Cuisine)',()=>{ window.openRoom('cuisine'); return null; }]]],
+    ['Aide',[['? Aide des toilettes',()=>{ g('xrHelp').click(); return null; }]]]
+  ];
+  DRAWERS.hall=[
+    ['Bienvenue',[['🗺️ Visite guidée du studio',()=>{ XS.tour(); return null; }],['🎤 Premier son guidé','#bGuide']]],
+    ['Infos',[['📰 Quoi de neuf',()=>{ hlGo('xhNewC'); return null; }],['📖 Les tutos',()=>{ hlGo('xhTuC'); return null; }],['💬 Donner mon avis','#bAvis2'],['📜 Mentions légales','#settings [data-legal]']]],
+    ['Aide',[['? Aide du hall',()=>{ g('xrHelp').click(); return null; }]]]
+  ];
+  const mkView=(id,lab)=>{ const v=document.createElement('section'); v.id=id; v.hidden=true; v.className='xv'; v.setAttribute('aria-label',lab); document.body.appendChild(v); return v; };
+  /* ---- Salle de sport : le coach « Tu gères ? » ---- */
+  const GYM=[
+    ['tapis','rec','enregistrer une prise','Arme ta piste (R), puis touche le micro de la Cabine : 4 bips de décompte et c’est à toi. Ta prise se dessine en direct.','cabine','micro'],
+    ['tapis','retour','le retour casque','Le casque de la Cabine : tu t’entends en direct avec les effets de la piste armée. Parfait pour chauffer ta voix.','cabine','casque'],
+    ['tapis','refaire','refaire un passage','Place-toi où tu veux refaire et relance la prise : tu réentends ta prise d’avant juste avant (le pré-roulement), puis ça enregistre pile au bon endroit. ⟳ répète le passage en boucle.','cabine','micro'],
+    ['tapis','annuler','annuler une bêtise','↶ dans le magnéto revient en arrière, étape par étape : une prise, un effet, une piste supprimée.','cabine','micro'],
+    ['corde','import','importer ton instru','Au Disquaire, touche le bac et choisis ton beat (MP3 ou WAV). Je trouve tout seul son tempo et sa tonalité.','disquaire','bac'],
+    ['corde','parties','les parties de l’instru','Les ciseaux du Disquaire : couplet, refrain… Pose un repère pendant l’écoute, ou cale-les en écoutant au prompteur.','disquaire','ciseaux'],
+    ['corde','tona','changer la tonalité ou la vitesse','Sous le Disquaire : − et + changent la tonalité d’un demi-ton, ou la vitesse de 2 BPM.','disquaire','ardoise'],
+    ['velo','ecrire','écrire ton texte','Le carnet du Bureau. Tape « couplet » ou « refrain » seul sur une ligne : ça devient un titre de partie.','bureau','carnet'],
+    ['velo','rimes','trouver des rimes','Le dictionnaire du Bureau : écris un mot, je te propose ce qui rime.','bureau','dico'],
+    ['velo','dicter','dicter ton texte','Le dictaphone du Bureau : parle, ton texte s’écrit tout seul.','bureau','dicta'],
+    ['velo','prompteur','le prompteur','Au Bureau : ton texte défile pendant la prise, calé sur tes parties.','bureau','prompt'],
+    ['halteres','fader','le volume et le pan','Dans la Régie, glisse le fader d’une tranche pour le volume, tourne son bouton pour la placer à gauche ou à droite.','regie','strip'],
+    ['halteres','effets','les effets','Dans la Régie, touche le nom d’une piste : son rack s’ouvre dessous (égaliseur, compression, reverb, écho, auto-tune). Chaque module s’allume et se règle.','regie','strip'],
+    ['halteres','equil','rééquilibrer les niveaux','Le bouton « Rééquilibrer » de la Régie recale toutes les pistes tout seul.','regie','level'],
+    ['banc','style','le style du master','Au Mastering, chaque disque est un style : Naturel, Rap moderne ou Chaud.','master','disc'],
+    ['banc','volume','le volume du master','Le sélecteur du Mastering : Streaming pour les plateformes, Fort pour les soirées.','master','vol'],
+    ['banc','export','exporter ton son','« Exporter » au Mastering (ou la bobine de la Projection) : ton son masterisé, en MP3 ou WAV.','master','press'],
+    ['sac','reel','créer un Reel','À la Projection : l’écran montre l’aperçu, tu choisis le fond, le look, les effets, puis le projecteur crée ta vidéo.','projection','proj'],
+    ['sac','partage','partager','L’affiche « Partager » de la Projection envoie ton Reel ou ton son. La légende est copiée toute seule.','projection','partage'],
+    ['sac','sauve','sauvegarder tes sons','Le frigo de la Cuisine met tous tes sons dans un fichier, à ranger dans iCloud Drive, Google Drive ou par mail.','cuisine','frigo']
+  ];
+  const MACH={tapis:'Le tapis · Enregistrer',corde:'La corde · L’instru',velo:'Le vélo · Le texte',halteres:'Les haltères · Le mix',banc:'Le banc · Le master',sac:'Le sac · Partager'};
+  const vs=mkView('vSport','Salle de sport');
+  vs.innerHTML='<div class="xv-card coach" id="xsCoach"><div class="xs-who">📣 Le coach</div><div class="xs-q" id="xsQ"></div><p class="xv-n" id="xsB" hidden></p><div class="xv-btns" id="xsBtns"></div></div><div class="xv-card"><div class="xv-h">Ta progression <output id="xsPr">0/20</output></div><div class="xs-bar"><i id="xsBar"></i></div><div id="xsList"></div><button class="xv-b" id="xsReset">🔄 Tout revoir</button></div>';
+  let gymCur=null, gymOpen=false;
+  const gymSt=()=>XS.store.get('gym',{})||{};
+  function gymAsk(m){ const st=gymSt(); const L=GYM.filter(x=>!m||x[0]===m); let it=L.find(x=>!st[x[1]]&&(!gymCur||x[1]!==gymCur[1]))||L.find(x=>!st[x[1]]);
+    if(!it){ gymCur=null; gymOpen=false; gymRender(m?'Tu gères tout '+MACH[m].split('·')[1].trim().toLowerCase()+' 💪 Choisis une autre machine.':'Tu gères tous les outils 💪 « Tout revoir » pour recommencer.'); return; }
+    gymCur=it; gymOpen=false; gymRender(); g('xsCoach').scrollIntoView({block:'center',behavior:'smooth'}); }
+  function gymMark(v){ if(!gymCur) return; const st=gymSt(); st[gymCur[1]]=v; XS.store.set('gym',st); const m=gymCur[0]; gymCur=null; gymAsk(m); }
+  function gymShow(){ if(!gymCur) return; const it=gymCur; window.openRoom(it[4]);
+    setTimeout(()=>{ try{ XS.tourSteps([{sel:['#xrSvg [data-h="'+it[5]+'"]'],t:'Le coach : '+it[2],b:it[3]}],()=>{ window.openRoom('sport'); gymCur=it; gymOpen=true; gymRender(); }); }catch(e){} },350); }
+  function gymReset(){ XS.store.set('gym',{}); gymCur=null; gymAsk(); }
+  function gymRender(msg){ const st=gymSt(), n=GYM.filter(x=>st[x[1]]).length;
+    g('xsPr').textContent=n+'/'+GYM.length; g('xsBar').style.width=Math.round(n/GYM.length*100)+'%';
+    const tot=g('xsTot'); if(tot) tot.textContent=n+'/'+GYM.length+' outils';
+    Object.keys(MACH).forEach(m=>{ const L=GYM.filter(x=>x[0]===m), e=g('xsP-'+m); if(e) e.textContent=L.filter(x=>st[x[1]]).length+'/'+L.length; });
+    g('xsList').innerHTML=Object.keys(MACH).map(m=>'<div class="xs-m"><b>'+MACH[m]+'</b><div class="xs-it">'+GYM.filter(x=>x[0]===m).map(x=>'<button class="xs-t'+(st[x[1]]?' ok':'')+'" data-gy="'+x[1]+'">'+(st[x[1]]?'✓ ':'')+x[2]+'</button>').join('')+'</div></div>').join('');
+    const Q=g('xsQ'), B=g('xsB'), K=g('xsBtns');
+    if(!gymCur){ Q.textContent=msg||'Touche une machine, ou « Tu gères ? » pour commencer.'; B.hidden=true; K.innerHTML='<button class="xv-b main" data-gk="next">📣 Tu gères ?</button>'; return; }
+    Q.textContent='Tu gères '+gymCur[2]+' ?';
+    if(!gymOpen){ B.hidden=true; K.innerHTML='<button class="xv-b main" data-gk="oui">💪 Oui, je gère</button><button class="xv-b" data-gk="non">🤔 Non, explique-moi</button><button class="xv-b ghost" data-gk="pass">Passer</button>'; }
+    else { B.hidden=false; B.textContent=gymCur[3]; K.innerHTML='<button class="xv-b main" data-gk="vu">👍 C’est bon, je gère</button><button class="xv-b" data-gk="show">👀 Montre-moi dans la pièce</button><button class="xv-b ghost" data-gk="pass">Passer</button>'; } }
+  vs.addEventListener('click',e=>{ const k=e.target.closest('[data-gk]'), y=e.target.closest('[data-gy]');
+    if(k){ const a=k.dataset.gk; if(a==='next') gymAsk(); if(a==='oui') gymMark('ok'); if(a==='vu') gymMark('appris'); if(a==='non'){ gymOpen=true; gymRender(); } if(a==='show') gymShow(); if(a==='pass'){ const m=gymCur&&gymCur[0]; const L=GYM.filter(x=>!gymSt()[x[1]]); const i=L.findIndex(x=>gymCur&&x[1]===gymCur[1]); gymCur=L[(i+1)%Math.max(1,L.length)]||null; if(gymCur&&gymCur[1]===(L[i]||[])[1]) gymCur=null; gymOpen=false; gymRender(); } }
+    if(y){ const it=GYM.find(x=>x[1]===y.dataset.gy); if(it){ gymCur=it; gymOpen=false; gymRender(); g('xsCoach').scrollIntoView({block:'center',behavior:'smooth'}); } } });
+  g('xsReset').onclick=gymReset;
+  /* ---- Toilettes : la vraie corbeille ---- */
+  const vw=mkView('vWc','Toilettes');
+  vw.innerHTML='<div class="xv-card" id="xwTrC"><div class="xv-h">🗑️ La corbeille</div><p class="xv-st" id="xwTr">Je regarde…</p><p class="xv-n">Les sons qui ne servent plus à aucune séance : les prises que tu as refaites. Tu peux en récupérer un, ou tirer la chasse pour faire de la place (ils partent pour de bon).</p><div class="xv-btns"><button class="xv-b" id="xwRes">🛟 Récupérer un ancien son</button><button class="xv-b danger" id="xwFl">🚽 Tirer la chasse</button></div></div>'
+    +'<div class="xv-card" id="xwSpC"><div class="xv-h">📦 La place prise</div><p class="xv-st" id="xwSp">…</p><p class="xv-n">Tout ce que l’appli garde dans ton téléphone : tes séances, tes sons, tes réglages. Pour faire encore plus de place, supprime les sessions dont tu n’as plus besoin. Mets tes sons au frais avant (la Cuisine).</p><div class="xv-btns"><button class="xv-b" id="xwSess">🧼 Ranger mes sessions</button><button class="xv-b" id="xwBk">🧊 Sauvegarder d’abord</button></div></div>'
+    +'<div class="xv-card"><div class="xv-h">🪞 Le miroir</div><p class="xv-n" id="xwLook"></p><button class="xv-b" id="xwMirB">💇 Se recoiffer</button></div>';
+  let wcArm=false;
+  const mo=b=>b>=1e9?(b/1e9).toFixed(1).replace('.',',')+' Go':Math.max(0,Math.round(b/1e6))+' Mo';
+  async function wcRefresh(){ try{ const t=await XS.trash(); const d=Math.round(t.dur);
+      g('xwTr').textContent=t.n?t.n+' ancien'+(t.n>1?'s':'')+' son'+(t.n>1?'s':'')+(d?' · '+(d>=60?Math.floor(d/60)+' min '+(d%60)+' s':d+' s'):'')+'.':'La corbeille est vide.';
+      const e=g('xwTrT'); if(e) e.textContent=t.n?t.n+' son'+(t.n>1?'s':''):'vide'; g('xwFl').disabled=!t.n; }catch(e){ g('xwTr').textContent='Corbeille illisible pour l’instant.'; }
+    const u=await XS.space(); g('xwSp').textContent=u?'StudioXel prend '+mo(u)+' dans ton téléphone.':'Ton téléphone ne donne pas la place prise.'; const sp=g('xwSpT'); if(sp) sp.textContent=u?mo(u):'?';
+    wcLook(); }
+  function wcLook(){ const T=window.XEL_TENUE?XEL_TENUE():null, N={noel:'Noël 🎅',nouvelan:'Nouvel An 🎉',valentin:'Saint-Valentin ❤️',paques:'Pâques 🐰',musique:'Fête de la musique 🎧',ete:'L’été 😎',halloween:'Halloween 🎃',danseur:'Le danseur 🕺',jour:'Tenue du jour'};
+    g('xwLook').textContent='Mon look du jour : '+(T?N[T.id]||T.id:'surprise')+'. Il change tout seul selon la saison.'; const m=g('xwMir'); if(m&&!m.getAttribute('href')) m.setAttribute('href',pose('content')); }
+  const MIR=['wink','yeah','cool','fier','star','poing','danse','content','salue'], MIRS=['Je me recoiffe…','Pas mal, hein ?','Toujours frais.','Prêt pour la scène.','Le style avant tout.','Une dernière mèche…'];
+  function wcMirror(){ const m=g('xwMir'); if(m) m.setAttribute('href',pose(MIR[Math.floor(Math.random()*MIR.length)])); g('xrSay').textContent=MIRS[Math.floor(Math.random()*MIRS.length)]; sayShow(); }
+  async function wcFlush(){ const b=g('xwFl'); if(b.disabled) return;
+    if(!wcArm){ wcArm=true; b.textContent='Sûr ? Touche encore'; b.classList.add('arm'); setTimeout(()=>{ if(wcArm){ wcArm=false; b.textContent='🚽 Tirer la chasse'; b.classList.remove('arm'); } },4000); return; }
+    wcArm=false; b.textContent='🚽 Tirer la chasse'; b.classList.remove('arm');
+    const u0=await XS.space(); let n=0; try{ n=await XS.trashFlush(); }catch(e){ toast('Chasse impossible : '+e.message); return; }
+    const u1=await XS.space(); toast('🚽 '+n+' son'+(n>1?'s':'')+' supprimé'+(n>1?'s':'')+(u0>u1?' · '+mo(u0-u1)+' libérés':'')+'.'); wcRefresh(); }
+  function wcGo(id){ g(id)?.scrollIntoView({block:'center',behavior:'smooth'}); }
+  g('xwRes').onclick=click('[data-rescue]'); g('xwFl').onclick=()=>wcFlush(); g('xwSess').onclick=()=>ROOM.wc.act.lavabo(); g('xwBk').onclick=()=>window.openRoom('cuisine'); g('xwMirB').onclick=()=>wcMirror();
+  /* ---- Hall : l'entrée du studio ---- */
+  const NEWS=[['2.24.0','La Salle de sport (le coach « Tu gères ? »), les Toilettes (la vraie corbeille), le Hall, la nouvelle visite guidée et un « ? » qui fait visiter chaque pièce.'],['2.23.0','Le Local technique. Le haut de l’appli descend sous la bande floutée par l’iPhone.'],['2.22.0','La Projection. Les écritures des pièces plus grosses.'],['2.21.0','La Cuisine : le frigo pour sauvegarder, le congélateur, les sons à emporter.'],['2.20.0','La Bibliothèque. Le plein écran du carnet qui répond sur iPhone.'],['2.19.0','Le Disquaire. Les pièces s’adaptent à tous les écrans.']];
+  const vh=mkView('vHall','Hall');
+  vh.innerHTML='<div class="xv-card xh-hello"><div class="xv-h">👋 Bienvenue au studio</div><p class="xv-n">La visite guidée te fait le tour de toutes les pièces. Le premier son guidé t’accompagne étape par étape.</p><div class="xv-btns"><button class="xv-b main" id="xhTour">🗺️ Visite guidée du studio</button><button class="xv-b" id="xhGuide">🎤 Premier son guidé</button></div></div>'
+    +'<div class="xv-card" id="xhNewC"><div class="xv-h">📰 Quoi de neuf <output id="xhVer"></output></div><div id="xhNew"></div></div>'
+    +'<div class="xv-card" id="xhTuC"><div class="xv-h">📖 Les tutos</div><div id="xhTu"></div></div>'
+    +'<div class="xv-card" id="xhCoC"><div class="xv-h">🎤 La commu · bientôt</div><p class="xv-n">Elle arrive : chercher un feat ou un refrain, les open mic, le fil de tout le monde, les messages privés. Dis-moi ce que tu veux trouver dedans.</p><div class="xv-btns"><button class="xv-b" id="xhAvis">💬 Donner mon avis</button><button class="xv-b" id="xhInv">🚪 Inviter un pote</button></div></div>';
+  const hesc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function hlRender(){ g('xhVer').textContent=(q('#ver')?.textContent||'').replace(/^Version\s*/,'');
+    g('xhNew').innerHTML=NEWS.map(([v,t])=>'<div class="xh-n"><b>'+v+'</b><span>'+hesc(t)+'</span></div>').join('');
+    let T=[]; try{ T=XS.tutos(); }catch(e){} g('xhTu').innerHTML=T.map(x=>'<details class="xh-t"><summary>'+hesc(x.t)+'</summary><p>'+hesc(x.b).replace(/\n/g,'<br>')+'</p></details>').join(''); }
+  function hlGo(id){ const c=g(id); if(!c) return; c.scrollIntoView({block:'center',behavior:'smooth'}); c.classList.remove('xv-flash'); void c.offsetWidth; c.classList.add('xv-flash'); }
+  g('xhTour').onclick=()=>XS.tour(); g('xhGuide').onclick=click('#bGuide'); g('xhAvis').onclick=click('#bAvis2'); g('xhInv').onclick=()=>ROOM.hall.act.porte();
   DRAWERS.technique=[
     ['Écoute et micro',[['🎙️ Changer mon matériel',()=>{ XS.gear(); return null; }],['🎯 Refaire le test de latence','#bCal']]],
     ['Tempo',[['🥁 Métronome oui / non','#tMetro'],['⏱️ Décompte oui / non','#tCount']]],
