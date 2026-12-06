@@ -1,14 +1,43 @@
-/* StudioXel : toujours la dernière version en ligne, la copie gardée sert seulement hors connexion */
-const CACHE = 'studioxel-v1';
-self.addEventListener('install', e => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch', e => {
-  const req = e.request;
-  if(req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(req).then(res => {
-      if(res.ok){ const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-      return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match('/')))
-  );
+/* Le réseau fournit la version courante. Une copie typée sert de repli hors ligne. */
+const CACHE = 'studioxel-v2';
+const CORE = ['./', 'manifest.webmanifest', 'rimes.txt', 'icon-192.png', 'icon-512.png'];
+const ROOT = self.registration.scope;
+const ASSETS = CORE.map(name => new Request(new URL(name, ROOT), { cache: 'reload' }));
+const APP_ROUTES = new Set([ROOT, new URL('index.html', ROOT).href]);
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
+
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(ROOT)) return;
+  const url = new URL(request.url);
+  url.search = '';
+  const appPage = request.mode === 'navigate' && APP_ROUTES.has(url.href);
+  const network = fetch(request);
+  event.waitUntil(network.then(async response => {
+    if (!response.ok || response.status === 206) return;
+    if (appPage && !response.headers.get('content-type')?.startsWith('text/html')) return;
+    const copy = response.clone();
+    const cache = await caches.open(CACHE);
+    await cache.put(appPage ? ROOT : request, copy);
+    if (request.destination === 'video' && isIntro(url.href)) {
+      const entries = await cache.keys();
+      await Promise.all(entries.filter(entry => entry.url !== request.url && isIntro(entry.url))
+        .map(entry => cache.delete(entry)));
+    }
+  }).catch(() => {}));
+  event.respondWith(network.catch(async () => {
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(appPage ? ROOT : request);
+    if (cached) return cached;
+    return Response.error();
+  }));
+});
+
+function isIntro(url) {
+  return url.startsWith(ROOT) && /^intro-[a-z]+\.mp4$/.test(url.slice(ROOT.length));
+}

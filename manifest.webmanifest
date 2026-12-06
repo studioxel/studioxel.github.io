@@ -1,7 +1,7 @@
 {
   "name": "StudioXel",
   "short_name": "StudioXel",
-  "description": "Le studio de maquette des kickeurs, dans ton téléphone.",
+  "description": "Le studio d’enregistrement musical dans votre téléphone.",
   "lang": "fr",
   "start_url": "/",
   "scope": "/",
