@@ -31,11 +31,51 @@ textarea{width:100%;min-height:160px;background:#0a090d;color:var(--fg);border:1
 .note{color:var(--mut);font-size:13px;margin:8px 0 0}
 #log{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--mut);max-height:140px;overflow:auto;white-space:pre-wrap}
 .ab{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ab button{padding:18px;font-size:20px;font-weight:700}
+#laboCentre summary{font-weight:700;cursor:pointer}
+#laboCentre .note{overflow-wrap:anywhere}
+#laboCentre a{color:var(--fg);text-underline-offset:3px}
+.labo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px;margin:12px 0}
+.labo-grid[hidden]{display:none}
+.labo-grid section{border:1px solid var(--line);border-radius:8px;padding:10px;overflow-wrap:anywhere}
+.labo-grid h3{margin:0 0 4px;font-size:14px}.labo-grid p,.labo-grid ul{margin:4px 0;color:var(--mut);font-size:13px}
+.labo-grid ul{padding-left:18px}.labo-grid strong{font-variant-numeric:tabular-nums}
+.labo-links{margin-top:10px;font-size:13px;gap:8px 14px}
+#laboAdministration a{color:var(--fg);text-underline-offset:3px}
+.labo-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin:12px 0}
+.labo-fields label{display:grid;gap:4px;min-width:0;font-size:13px}
+.labo-fields input,.labo-fields select{width:100%;min-height:44px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px}
+.labo-mark{display:inline-grid;place-items:center;min-width:30px;height:29px;padding:0 6px;margin-right:8px;border:1px solid var(--line);border-radius:7px;color:var(--ok)}
+.labo-admin-list{padding-left:20px;overflow-wrap:anywhere}
+.labo-actions button,.labo-controls button{min-height:44px}
 </style>
 </head>
 <body>
 <main>
 <header><h1>🧪 Labo audio StudioXel</h1><p class="sub">Page de test séparée de l'appli v1.3 · prise actuelle ou brute, fréquence, sauvegarde progressive</p></header>
+
+
+<details class="card" id="laboAdministration">
+<summary>IA et connecteurs</summary>
+<section aria-labelledby="laboAiHeading">
+  <h2 id="laboAiHeading">Intelligences artificielles</h2>
+  <div id="laboProviders" class="labo-grid"></div>
+</section>
+<section aria-labelledby="laboCatalogHeading">
+  <h2 id="laboCatalogHeading">Catalogue des connecteurs</h2>
+  <p id="laboCatalogStatus" class="note" role="status">Catalogue partiel. Sources non chargées.</p>
+  <details><summary>Sources et couverture</summary><ul id="laboCatalogSources" class="labo-admin-list"></ul></details>
+  <form id="laboCatalogFilters" class="labo-fields">
+    <label>Recherche <input name="query" type="search" maxlength="100" placeholder="Nom, éditeur ou description"></label>
+    <label>IA <select name="platform"><option value="">Toutes</option></select></label>
+    <label>Catégorie <select name="category"><option value="">Toutes</option></select></label>
+    <label>Prix <select name="price"><option value="">Tous</option></select></label>
+    <label>Licence <select name="license"><option value="">Toutes</option></select></label>
+    <label>Compatibilité commerciale <select name="commercial"><option value="">Toutes</option></select></label>
+  </form>
+  <div id="laboCatalogEntries" class="labo-grid"></div>
+  <div class="row labo-actions"><button type="button" id="laboCatalogMore" hidden>Afficher plus</button><button type="button" id="laboAdminRefresh">Actualiser</button></div>
+</section>
+</details>
 
 <section class="card" id="cRecov" hidden>
 <h2>🛟 Prises interrompues</h2>
@@ -514,5 +554,6 @@ $('#bRec').onclick = () => { if(running) stop(); else if(!R || R.step === 'fini'
 try{ const last = localStorage.getItem('labo-last'); if(last){ $('#rep').value = last; } }catch(e){}
 bkScan();
 </script>
+<script src="labo-admin.js?v=97d09ba4dd7c" defer></script>
 </body>
 </html>

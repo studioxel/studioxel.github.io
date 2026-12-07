@@ -1,0 +1,293 @@
+{
+  "schema": "studioxel-connecteurs/1",
+  "scope": "public",
+  "coverage": "PARTIAL",
+  "registry": {
+    "status": "NOT_RUN"
+  },
+  "verifiedAt": "2026-12-07",
+  "providers": [
+    {
+      "name": "ChatGPT",
+      "publisher": "OpenAI",
+      "catalog": "https://chatgpt.com/apps/",
+      "docs": "https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt-beta",
+      "features": "Catalogue officiel ouvert. Configuration et droits MCP selon l’offre et la plateforme.",
+      "models": [
+        "GPT‑6.2",
+        "GPT‑6.1",
+        "GPT‑5.6"
+      ],
+      "modelDocs": "https://developers.openai.com/api/docs/models"
+    },
+    {
+      "name": "Claude",
+      "publisher": "Anthropic",
+      "catalog": "https://claude.com/marketplace/connectors-plugins",
+      "docs": "https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp",
+      "features": "Place de marché ouverte. Les connexions personnalisées et leurs limites dépendent du compte.",
+      "models": [
+        "Claude Opus 5.5",
+        "Claude Sonnet 5.5",
+        "Claude Haiku 5.5"
+      ],
+      "modelDocs": "https://platform.claude.com/docs/en/models/overview"
+    },
+    {
+      "name": "Gemini",
+      "publisher": "Google",
+      "catalog": "https://support.google.com/gemini/answer/13695044",
+      "docs": "https://geminicli.com/extensions/",
+      "features": "Apps Gemini et extensions Gemini CLI ont des catalogues et des droits distincts.",
+      "models": [
+        "gemini-2.5-pro",
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ],
+      "modelDocs": "https://ai.google.dev/gemini-api/docs/models"
+    },
+    {
+      "name": "Codex",
+      "publisher": "OpenAI",
+      "catalog": "https://learn.chatgpt.com/docs/plugins",
+      "docs": "https://developers.openai.com/codex/mcp/",
+      "features": "Documentation des plugins et serveurs MCP. Les catalogues d’organisation peuvent être privés.",
+      "models": [
+        "GPT‑6.2",
+        "GPT‑5.5",
+        "GPT‑5.3‑Codex‑Spark"
+      ],
+      "modelDocs": "https://developers.openai.com/codex/models"
+    },
+    {
+      "name": "DeepSeek",
+      "publisher": "DeepSeek",
+      "catalog": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "docs": "https://api-docs.deepseek.com/guides/tool_calls",
+      "features": "API de modèles et appels de fonctions documentés. Catalogue officiel de connecteurs natifs non identifié.",
+      "models": [
+        "deepseek-v4-pro",
+        "deepseek-v4-flash"
+      ],
+      "modelDocs": "https://api-docs.deepseek.com/quick_start/pricing/"
+    }
+  ],
+  "sources": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "url": "https://chatgpt.com/apps/",
+      "mode": "Documentation officielle consultée",
+      "coverage": "Lecture et recherche chez le fournisseur. Pas de flux public exhaustif vérifié.",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "url": "https://claude.com/marketplace/connectors-plugins",
+      "mode": "Documentation officielle consultée",
+      "coverage": "Lecture et recherche chez le fournisseur. Pas de flux public exhaustif vérifié.",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "url": "https://support.google.com/gemini/answer/13695044",
+      "mode": "Documentation officielle consultée",
+      "coverage": "Lecture et recherche chez le fournisseur. Pas de flux public exhaustif vérifié.",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "url": "https://learn.chatgpt.com/docs/plugins",
+      "mode": "Documentation officielle consultée",
+      "coverage": "Lecture et recherche chez le fournisseur. Pas de flux public exhaustif vérifié.",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "url": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "mode": "Documentation officielle consultée",
+      "coverage": "Catalogue natif non identifié",
+      "checkedAt": "2026-12-07"
+    },
+    {
+      "id": "mcp-registry",
+      "name": "MCP Registry public",
+      "url": "https://registry.modelcontextprotocol.io/",
+      "mode": "API paginée publique",
+      "coverage": "Périmètre du registre, hors catalogues privés ou tiers non publiés.",
+      "checkedAt": "2026-12-07"
+    }
+  ],
+  "entries": [
+    {
+      "id": "playwright",
+      "name": "Playwright MCP",
+      "description": "Accès aux pages du profil de navigateur attribué",
+      "publisher": "Microsoft",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "category": "MCP",
+      "platforms": [
+        "Codex",
+        "Gemini"
+      ],
+      "price": "Gratuit",
+      "license": "Apache-2.0",
+      "commercial": "Sous conditions de la licence",
+      "checkedAt": "2026-12-07",
+      "data": "Accès aux pages du profil de navigateur attribué"
+    },
+    {
+      "id": "devtools",
+      "name": "Chrome DevTools MCP",
+      "description": "Profil Chrome et outils réseau/console",
+      "publisher": "Chrome DevTools",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "category": "MCP",
+      "platforms": [
+        "Codex",
+        "Gemini"
+      ],
+      "price": "Gratuit",
+      "license": "Apache-2.0",
+      "commercial": "Sous conditions de la licence",
+      "checkedAt": "2026-12-07",
+      "data": "Profil Chrome et outils réseau/console"
+    },
+    {
+      "id": "context7",
+      "name": "Context7",
+      "description": "Requêtes de documentation",
+      "publisher": "Upstash",
+      "url": "https://github.com/upstash/context7",
+      "category": "Documentation",
+      "platforms": [
+        "Codex",
+        "Gemini"
+      ],
+      "price": "Freemium",
+      "license": "MIT",
+      "commercial": "Licence du code et conditions API distinctes",
+      "checkedAt": "2026-12-07",
+      "data": "Requêtes de documentation"
+    },
+    {
+      "id": "linear",
+      "name": "Linear MCP",
+      "description": "Tickets et projets selon autorisation",
+      "publisher": "Linear",
+      "url": "https://linear.app/docs/mcp",
+      "category": "Gestion de projet",
+      "platforms": [
+        "ChatGPT",
+        "Claude",
+        "Codex"
+      ],
+      "price": "Freemium",
+      "license": "Propriétaire",
+      "commercial": "Selon offre",
+      "checkedAt": "2026-12-07",
+      "data": "Tickets et projets selon autorisation"
+    },
+    {
+      "id": "drive",
+      "name": "Google Drive API",
+      "description": "Fichiers Drive selon les portées OAuth",
+      "publisher": "Google",
+      "url": "https://developers.google.com/workspace/drive/api/guides/enable-drive-api",
+      "category": "Documents",
+      "platforms": [
+        "Gemini"
+      ],
+      "price": "Freemium",
+      "license": "Propriétaire",
+      "commercial": "Selon les conditions API",
+      "checkedAt": "2026-12-07",
+      "data": "Fichiers Drive selon les portées OAuth"
+    },
+    {
+      "id": "figma",
+      "name": "Figma MCP",
+      "description": "Périmètre du fichier et de l’offre à vérifier",
+      "publisher": "Figma",
+      "url": "https://developers.figma.com/docs/figma-mcp-server/",
+      "category": "Design",
+      "platforms": [],
+      "price": "Inconnu",
+      "license": "Propriétaire",
+      "commercial": "À vérifier",
+      "checkedAt": "2026-12-07",
+      "data": "Périmètre du fichier et de l’offre à vérifier"
+    },
+    {
+      "id": "firecrawl",
+      "name": "Firecrawl MCP",
+      "description": "URL fournies au service et contenu récupéré",
+      "publisher": "Firecrawl",
+      "url": "https://docs.firecrawl.dev/mcp-server",
+      "category": "Recherche",
+      "platforms": [],
+      "price": "Freemium",
+      "license": "À vérifier",
+      "commercial": "Distinguer code et service",
+      "checkedAt": "2026-12-07",
+      "data": "URL fournies au service et contenu récupéré"
+    },
+    {
+      "id": "paperclip",
+      "name": "Paperclip",
+      "description": "Espace de travail, comptes et moteurs configurés",
+      "publisher": "Paperclip",
+      "url": "https://github.com/paperclipai/paperclip",
+      "category": "Orchestration",
+      "platforms": [
+        "Claude",
+        "Codex",
+        "Gemini"
+      ],
+      "price": "Inconnu",
+      "license": "MIT",
+      "commercial": "Code sous MIT, coûts des agents séparés",
+      "checkedAt": "2026-12-07",
+      "data": "Espace de travail, comptes et moteurs configurés",
+      "limitations": "Adaptateurs locaux documentés. Disponibilité du compte et reprise à vérifier."
+    },
+    {
+      "id": "ruflo",
+      "name": "Ruflo",
+      "description": "Espace de travail, mémoire et moteurs configurés",
+      "publisher": "Ruflo",
+      "url": "https://github.com/ruvnet/ruflo",
+      "category": "Orchestration",
+      "platforms": [
+        "Claude",
+        "Codex",
+        "Gemini",
+        "DeepSeek"
+      ],
+      "price": "Inconnu",
+      "license": "MIT",
+      "commercial": "Code sous MIT, coûts des agents séparés",
+      "checkedAt": "2026-12-07",
+      "data": "Espace de travail, mémoire et moteurs configurés",
+      "limitations": "Claude Code et Codex documentés. Routage Gemini et plugin DeepSeek à qualifier."
+    },
+    {
+      "id": "langgraph",
+      "name": "LangGraph",
+      "description": "Données des outils et du stockage configurés",
+      "publisher": "LangChain",
+      "url": "https://github.com/langchain-ai/langgraph",
+      "category": "Orchestration",
+      "platforms": [],
+      "price": "Inconnu",
+      "license": "MIT",
+      "commercial": "Code sous MIT, service géré distinct",
+      "checkedAt": "2026-12-07",
+      "data": "Données des outils et du stockage configurés"
+    }
+  ]
+}
