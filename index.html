@@ -1239,12 +1239,12 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 234; // numéro interne (jamais affiché)
-const APP_PUB = '2.25.4';
+const APP_PUB = '2.25.5';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
-/* Statistiques anonymes (GoatCounter, sans cookies) */
+/* Mesure d’audience facultative, sans charger de script tiers. */
 const GC_URL = 'https://studioxel.goatcounter.com/count';
-const gcQ = [];
+const studioOrigin = 'https://studioxel.github.io';
 const analyticsChoice = 'sx.analyticsOptIn', diagnosticChoice = 'sx.diagnosticsOptIn';
 const optedIn = key => { try{ return localStorage.getItem(key) === 'yes'; }catch(e){ return false; } };
 const noTrack = () => !optedIn(analyticsChoice);
@@ -1254,26 +1254,16 @@ function boot(st){ try{ localStorage.setItem('sx.boot', st); }catch(e){} }
 let uiPokeAt = 0;
 ['pointerdown', 'pointermove', 'keydown', 'input', 'wheel', 'scroll'].forEach(ev => addEventListener(ev, () => { uiPokeAt = performance.now(); }, { capture: true, passive: true }));
 const setTxt = (el, v) => { if(el && el._t !== v){ el._t = v; el.textContent = v; } };
-function track(ev){
-  try{
-    if(!/github\.io$/.test(location.hostname) || noTrack()) return;
-    const gc = window.goatcounter;
-    if(gc && gc.count) gc.count({ path: ev, title: ev, event: true }); else if(gcQ.length < 30) gcQ.push(ev);
-  }catch(e){}
+function sendAnalytics(event){
+  if(location.origin !== studioOrigin || noTrack() || navigator.webdriver) return;
+  if(event && !/^[a-z0-9][a-z0-9.-]{0,80}$/i.test(event)) return;
+  const url = new URL(GC_URL);
+  url.searchParams.set('p', event || '/');
+  if(event) url.searchParams.set('e', '1');
+  url.searchParams.set('rnd', String(Math.random()));
+  fetch(url, { mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }).catch(() => {});
 }
-function startAnalytics(){
-  if(!/github\.io$/.test(location.hostname) || noTrack() || $('#sxGoatCounter')) return;
-  window.goatcounter = { ...window.goatcounter, no_onload: true };
-  const sc = document.createElement('script'); sc.id = 'sxGoatCounter'; sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
-  sc.dataset.goatcounter = GC_URL;
-  sc.onload = () => {
-    if(!noTrack()) window.goatcounter?.count?.();
-    while(gcQ.length && window.goatcounter?.count) track(gcQ.shift());
-  };
-  sc.onerror = () => { sc.remove(); gcQ.length = 0; };
-  document.head.appendChild(sc);
-}
-startAnalytics();
+sendAnalytics();
 /* ---------- Journal interne (invisible pour les utilisateurs) : plantages, anomalies audio, actions, mesures du son ---------- */
 /* Rien de la voix, du texte ou des sons : seulement des erreurs, des actions et des chiffres. Accès caché : 7 appuis sur la version. */
 const JR = (() => {
@@ -1294,8 +1284,7 @@ const JR = (() => {
 const jr = (k, m, x) => { try{ JR.add(k, m, x); }catch(e){} };
 /* actions et petits soucis remontés par les statistiques : on les garde aussi dans le journal */
 const JR_WARN = /plantage|reparee|muet|impossible|erreur|refuse|coupe-son/;
-const trackRaw = track;
-track = ev => { jr(JR_WARN.test(ev) ? 'w' : 'a', ev); trackRaw(ev); };
+function track(ev){ jr(JR_WARN.test(ev) ? 'w' : 'a', ev); sendAnalytics(ev); }
 /* plantages : erreurs JavaScript et promesses rejetées, avec l'endroit dans le code */
 const jrWhere = (stack, file, line, col) => {
   const s = String(stack || '').split('\n').map(x => x.trim()).filter(x => /\d+:\d+/.test(x)).slice(0, 3).map(x => x.replace(/https?:\/\/[^ )]*\//g, '').replace(/^at /, '')).join(' ← ');
@@ -8487,7 +8476,7 @@ function legalHTML(){
       <p><b>Ce qui reste dans ton appareil.</b> Tes sons, prises, textes et réglages sont conservés sur cet appareil. Tu peux choisir de les exporter ou de les partager. Ton pseudonyme peut être transmis avec un avis si tu l’envoies. Le micro et la caméra sont utilisés dans l’application pour les fonctions de capture et de calage.</p>
       <p><b>Ce qui sort de ton appareil :</b></p>
       <ul>
-        <li><b>Statistiques facultatives (GoatCounter).</b> Désactivées au départ. Si tu les actives, l’appli compte des visites et des actions. GoatCounter traite des informations de connexion pour compter les visites. Tu peux couper ce réglage à tout moment. <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">Confidentialité de GoatCounter</a>.</li>
+        <li><b>Statistiques facultatives (GoatCounter).</b> Désactivées au départ. Si tu les actives, StudioXel transmet un nom d’action ou un signal de visite. GoatCounter traite des informations de connexion pour établir les statistiques. Tu peux retirer ton accord dans les réglages. <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">Confidentialité de GoatCounter</a>.</li>
         <li><b>Rapports techniques.</b> L’envoi automatique est coupé au départ et se règle séparément. Si tu l’actives, StudioXel transmet via Web3Forms la version, des compteurs d’évènements et une signature d’erreur. Le journal détaillé reste sur ton appareil et peut contenir des messages d’erreur ou des informations sur ton appareil. Tu peux l’envoyer séparément depuis le journal après confirmation.</li>
         <li><b>« Donner mon avis », seulement si tu l'envoies.</b> Ta note, ton message, ton blaze, ton type de téléphone et la version de l'appli partent par Web3Forms (selon la politique de confidentialité de Web3Forms) jusqu'à la boîte mail de l'éditeur, ou par ta propre appli mail. C'est gardé le temps de traiter ton avis, 12 mois au plus. Moins de 15 ans ? Demande d'abord l'accord d'un parent.</li>
         <li><b>Ce qui fait marcher l'appli.</b> En ouvrant StudioXel, ton navigateur contacte GitHub (qui héberge l'appli), Google Fonts (les polices d'écriture) et jsDelivr (l'encodeur pour l'export MP3, l'IA du Nettoyage, le moteur de l'auto-tune, la réverbe plaque et les mesures du master, téléchargés une fois ; ta voix reste sur ton téléphone). Comme pour n'importe quel site, ces services voient ton adresse IP le temps de la connexion.</li>
@@ -10685,11 +10674,7 @@ function bindPrivacyChoice(selector, key, label, onChange){
     if(onChange) onChange();
   };
 }
-bindPrivacyChoice('#tNoTrack', analyticsChoice, '📊 Statistiques : ', () => {
-  if(noTrack()) gcQ.length = 0;
-  else if(window.goatcounter?.count) window.goatcounter.count();
-  else startAnalytics();
-});
+bindPrivacyChoice('#tNoTrack', analyticsChoice, '📊 Statistiques : ', () => sendAnalytics());
 bindPrivacyChoice('#tDiagnostics', diagnosticChoice, '🧰 Rapports techniques automatiques : ');
 setTimeout(() => { if(window.SX_PREV && window.SX_PREV !== 'ok') track('plantage-' + window.SX_PREV + '-v' + APP_PUB); }, 1600);
 if(window.SX_PREV === 'sauvegarde') setTimeout(() => toast('⚠️ Ta dernière sauvegarde ne s\'est pas terminée : le téléphone a manqué de mémoire, donc elle n\'a pas été faite. Réessaie depuis Réglages.'), 2500);
