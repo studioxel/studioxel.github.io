@@ -1238,7 +1238,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 234; // numéro interne (jamais affiché)
-const APP_PUB = '2.25.7';
+const APP_PUB = '2.25.8';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Mesure d’audience facultative, sans charger de script tiers. */
@@ -11639,8 +11639,8 @@ body.txfull #txFullX{order:-1}
 .xp-room{cursor:pointer}.xp-room:hover .xp-glow{opacity:.3}
 .xp-deco{animation:xpw .3s ease-in-out infinite}@keyframes xpw{50%{opacity:.75}}
 .xp-pick>rect:first-child{stroke:#ff2a1f;stroke-width:14}
-.xp-lbl{font:800 36px var(--body);fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.7);stroke-width:8px}
-.xp-sub{font:600 22px var(--body);fill:#e8dccb;paint-order:stroke;stroke:rgba(0,0,0,.7);stroke-width:6px}
+.xp-lbl{font:800 46px var(--body);fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.7);stroke-width:8px}
+.xp-sub{font:600 30px var(--body);fill:#e8dccb;paint-order:stroke;stroke:rgba(0,0,0,.7);stroke-width:6px}
 .xp-xel{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.xp-deco{animation:none}}
 </style>
@@ -11719,6 +11719,7 @@ function mount(host,opt){
       const [x,y]=SLOTS[i], r=ROOMS[id], left=x<500;
       const g=el('g',{class:'xp-room'+(deco?' xp-deco':'')+(pick===i?' xp-pick':''),transform:`translate(${x} ${y})`,'data-i':i,'data-r':id,role:'button',tabindex:0,'aria-label':r.n});
       g.innerHTML=`<rect width="${W}" height="${H}" fill="url(#xp-${r.f})"/><ellipse class="xp-glow" cx="210" cy="200" rx="205" ry="195" fill="${r.l}" opacity=".16"/>${FURN[id]}`+
+        `<g pointer-events="none" aria-hidden="true"><text x="22" y="52" class="xp-lbl">${r.n}</text><text x="22" y="92" class="xp-sub">${r.s}</text></g>`+
         `<path d="${left?`M420 250V400H0V0H420V150`:`M0 150V0H420V400H0V250`}" fill="none" stroke="#0d0b0c" stroke-width="16" stroke-linejoin="round"/>`+
         `<path d="${left?'M420 150A100 100 0 0 1 320 250':'M0 150A100 100 0 0 0 100 250'}" fill="none" stroke="#6b5a4a" stroke-width="3" stroke-dasharray="6 6"/>`;
       gRooms.appendChild(g);
