@@ -1239,7 +1239,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 234; // numéro interne (jamais affiché)
-const APP_PUB = '2.25.3';
+const APP_PUB = '2.25.4';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -7202,6 +7202,7 @@ let sessReady = false, saveTimer = null, saveTask = null, queuedSave = null;
 let sess = { id: null, name: '', link: '', created: 0 };
 let sessIndex = [];
 const aidOf = new WeakMap(), savedAids = new Set(), pendingAudio = new Set(), deletingSessions = new Set();
+const pendingRestoreAudio = new Set();
 let dbP = null;
 function idb(){
   if(!dbP) dbP = new Promise((res, rej) => {
@@ -7258,10 +7259,15 @@ function takesPrune(t){
   t.origTake = t.origTake != null && remap.has(t.origTake) ? remap.get(t.origTake) : undefined;
   t.take = remap.get(t.take) ?? t.takes.length - 1;
 }
-function sessionAudioKeys(rec, into){
+function sessionAudioKeys(rec, into, remap){
+  const collect = (item, key) => {
+    if(!item[key]) return;
+    if(remap?.has(item[key])) item[key] = remap.get(item[key]);
+    into.add(item[key]);
+  };
   for(const t of rec.tracks || []){
-    for(const k of t.takes || []){ if(k.aid) into.add(k.aid); if(k.full || k.fullAid) into.add(k.full || k.fullAid); }
-    for(const r of t.stuts || []) if(r.aid) into.add(r.aid);
+    for(const k of t.takes || []){ collect(k, 'aid'); collect(k, k.full ? 'full' : 'fullAid'); }
+    for(const r of t.stuts || []) collect(r, 'aid');
   }
   return into;
 }
@@ -7439,7 +7445,7 @@ async function cleanUnusedAudio(minAge, removeId = null){
     let count = 0;
     keys.onsuccess = () => {
       if(removeId !== null) sessions.delete(removeId);
-      const used = new Set(pendingAudio);
+      const used = new Set([...pendingAudio, ...pendingRestoreAudio]);
       all.result.forEach(r => { if(r.id !== removeId) sessionAudioKeys(r, used); });
       for(const t of S.tracks){
         for(const k of t.takes){
@@ -10168,6 +10174,7 @@ async function makeBackup(){
   if(busy || S.recording) return; track('sauvegarde'); setBusy(true, 'Préparation de ta sauvegarde…'); boot('sauvegarde');
   try{
     if(!await flushSession()){ setBusy(false); boot('ok'); return; }
+    const exportedAt = Date.now();
     const sessions = await dbDo('sessions', 'readonly', st => st.getAll()) || [];
     if(!sessions.length){ toast('Aucun son à sauvegarder pour l\'instant.'); setBusy(false); return; }
     const need = new Set(); sessions.forEach(r => sessionAudioKeys(r, need));
@@ -10180,16 +10187,15 @@ async function makeBackup(){
       audios.push(meta);
       if(++n % 5 === 0){ toast('Sauvegarde… ' + Math.round(n / need.size * 100) + ' %'); await tick(); }
     }
-    const json = new TextEncoder().encode(JSON.stringify({ v: 1, app: 'StudioXel', ver: APP_VER, date: Date.now(), me: ME, projects, sessions, audios }));
+    const json = new TextEncoder().encode(JSON.stringify({ v: 1, app: 'StudioXel', ver: APP_VER, date: exportedAt, me: ME, projects, sessions, audios }));
     const head = new ArrayBuffer(8), dv = new DataView(head); new Uint8Array(head).set([83, 88, 66, 49]); dv.setUint32(4, json.length, true);
     const pad = new Uint8Array((2 - (8 + json.length) % 2) % 2);
     const d = new Date(), name = 'studioxel-sauvegarde-' + d.toISOString().slice(0, 10) + '.sxb';
     const file = new File([head, json, pad, ...parts], name, { type: 'application/octet-stream' });
-    store.set('lastBackup', Date.now());
     setBusy(false);
     const mo = file.size / 1048576;
     boot('ok');
-    await bkDest(file, sessions.length, mo);
+    if(await bkDest(file, sessions.length, mo)) store.set('lastBackup', Math.max(store.get('lastBackup', 0), exportedAt));
   }catch(e){ setBusy(false); boot('ok'); toast('Sauvegarde impossible : ' + e.message); }
 }
 /* Où ranger la sauvegarde : chaque bouton ouvre le partage du téléphone avec la bonne astuce */
@@ -10215,46 +10221,119 @@ function bkDest(file, n, mo){
     document.body.appendChild(w);
     w.addEventListener('click', async e => {
       const b = e.target.closest('[data-d]'); if(!b && e.target !== w) return;
-      if(!b || b.dataset.d === 'close'){ w.remove(); res(); return; }
+      if(!b || b.dataset.d === 'close'){ w.remove(); res(false); return; }
       const d = BK_DEST.find(x => x.k === b.dataset.d);
       $('#bkTip').textContent = d.i + ' ' + d.tip; toast(d.tip);
       boot('sauvegarde');
       const okShare = await shareFiles([file], '');
       boot('ok');
-      if(okShare !== false){ w.remove(); res(); toast('✅ Sauvegarde envoyée : ' + n + ' son' + (n > 1 ? 's' : '') + ', ' + (mo < 10 ? mo.toFixed(1) : Math.round(mo)) + ' Mo. Vérifie qu\'elle est bien arrivée là où tu l\'as rangée.'); }
+      if(okShare !== false){ w.remove(); res(true); toast('✅ Sauvegarde envoyée : ' + n + ' son' + (n > 1 ? 's' : '') + ', ' + (mo < 10 ? mo.toFixed(1) : Math.round(mo)) + ' Mo. Vérifie qu\'elle est bien arrivée là où tu l\'as rangée.'); }
     });
   });
 }
 async function restoreBackup(f){
-  if(!f) return; track('restauration');
-  if(busy || S.recording) return; setBusy(true, 'Lecture de ta sauvegarde…');
+  if(!f || busy || S.recording) return;
+  track('restauration'); setBusy(true, 'Lecture de ta sauvegarde…');
+  const staged = [];
   try{
-    const hd = new Uint8Array(await f.slice(0, 8).arrayBuffer());
-    if(hd[0] !== 83 || hd[1] !== 88 || hd[2] !== 66 || hd[3] !== 49) throw new Error('ce fichier n\'est pas une sauvegarde StudioXel (.sxb)');
-    const len = new DataView(hd.buffer).getUint32(4, true);
-    const data = JSON.parse(new TextDecoder().decode(await f.slice(8, 8 + len).arrayBuffer()));
-    const base = 8 + len + (2 - (8 + len) % 2) % 2;
-    if(!await flushSession()){ setBusy(false); return; }
+    const { data, base } = await readBackupIndex(f);
+    if(!await flushSession()) return;
+    const existing = new Map((await dbDo('sessions', 'readonly', st => st.getAll())).map(r => [r.id, r]));
+    const selected = data.sessions.filter(r => (existing.get(r.id)?.updated || 0) <= (r.updated || 0));
+    const need = new Set(); selected.forEach(r => sessionAudioKeys(r, need));
+    const keys = new Set(await dbDo('audio', 'readonly', st => st.getAllKeys()));
+    const remap = new Map();
     let n = 0;
     for(const a of data.audios){
+      if(!need.has(a.aid)) continue;
       const ch = [];
       for(let c = 0; c < a.nc; c++){ const s0 = base + a.off + c * a.len * 2; ch.push(new Int16Array(await f.slice(s0, s0 + a.len * 2).arrayBuffer())); }
-      await dbDo('audio', 'readwrite', st => st.put({ sr: a.sr, ch }, a.aid));
-      if(++n % 5 === 0){ toast('Restauration… ' + Math.round(n / data.audios.length * 100) + ' %'); await tick(); }
+      let aid = a.aid;
+      if(keys.has(aid)){
+        // Une autre session peut encore utiliser le son local. Préserver les deux.
+        do{ aid = uid('a'); }while(keys.has(aid));
+        remap.set(a.aid, aid);
+      }
+      pendingRestoreAudio.add(aid);
+      try{ await dbDo('audio', 'readwrite', st => st.add({ sr: a.sr, ch }, aid)); }
+      catch(error){ pendingRestoreAudio.delete(aid); throw error; }
+      keys.add(aid); staged.push(aid);
+      if(++n % 5 === 0){ toast('Restauration… ' + Math.round(n / need.size * 100) + ' %'); await tick(); }
     }
-    let added = 0, kept = 0;
-    for(const r of data.sessions){
-      const cur = await dbDo('sessions', 'readonly', st => st.get(r.id));
-      if(cur && (cur.updated || 0) > (r.updated || 0)){ kept++; continue; }
-      await dbDo('sessions', 'readwrite', st => st.put(r)); added++;
-    }
+    const restoredKeys = new Set(); selected.forEach(r => sessionAudioKeys(r, restoredKeys, remap));
+    await commitRestoredSessions(selected, restoredKeys);
+    staged.forEach(aid => pendingRestoreAudio.delete(aid)); staged.length = 0;
+    const added = selected.length, kept = data.sessions.length - added;
     /* projets : on ajoute ceux qui manquent */
     if(Array.isArray(data.projects)){ data.projects.forEach(p => { if(!projects.some(x => x.id === p.id)) projects.push(p); }); store.set('projects', projects); }
     if(data.me?.name && !ME.name){ ME.name = data.me.name; store.set('me', ME); }
-    setBusy(false);
     toast('♻️ ' + added + ' son' + (added > 1 ? 's' : '') + ' restauré' + (added > 1 ? 's' : '') + (kept ? ', ' + kept + ' déjà plus récent' + (kept > 1 ? 's' : '') + ' ici, gardé' + (kept > 1 ? 's' : '') : '') + '. Je recharge l\'appli…');
     setTimeout(() => location.reload(), 2200);
-  }catch(e){ setBusy(false); toast('Restauration impossible : ' + e.message); }
+  }catch(e){
+    if(staged.length){
+      try{ await dbDo('audio', 'readwrite', st => { staged.forEach(aid => st.delete(aid)); }); }
+      catch(error){ jr('w', 'Restauration : nettoyage des sons non référencés différé'); }
+      finally{ staged.forEach(aid => pendingRestoreAudio.delete(aid)); }
+    }
+    toast('Restauration impossible : ' + e.message);
+  }finally{ setBusy(false); }
+}
+async function readBackupIndex(file){
+  const header = await file.slice(0, 8).arrayBuffer();
+  if(header.byteLength !== 8 || new DataView(header).getUint32(0) !== 0x53584231)
+    throw new Error('ce fichier n’est pas une sauvegarde StudioXel (.sxb)');
+  const length = new DataView(header).getUint32(4, true);
+  const start = 8 + length, base = start + start % 2;
+  if(!length || base > file.size) throw new Error('en-tête de sauvegarde incomplet');
+  const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await file.slice(8, start).arrayBuffer()));
+  if(data?.app !== 'StudioXel' || data.v !== 1 || !Array.isArray(data.sessions) || !Array.isArray(data.audios) ||
+    (data.projects != null && (!Array.isArray(data.projects) || data.projects.some(p => typeof p?.id !== 'string' || !p.id))))
+    throw new Error('format de sauvegarde non reconnu');
+  const audioIds = new Set();
+  let end = 0;
+  for(const a of data.audios){
+    const bytes = a?.len * a?.nc * 2;
+    if(typeof a?.aid !== 'string' || !a.aid || audioIds.has(a.aid) || a.off !== end ||
+      !Number.isSafeInteger(a.sr) || a.sr <= 0 || !Number.isInteger(a.nc) || a.nc < 1 || a.nc > 32 ||
+      !Number.isSafeInteger(a.len) || a.len <= 0 || !Number.isSafeInteger(bytes) || bytes > file.size - base - end)
+      throw new Error('données audio de sauvegarde incohérentes ou incomplètes');
+    end += bytes; audioIds.add(a.aid);
+  }
+  if(base + end !== file.size) throw new Error('taille de sauvegarde incohérente');
+  const sessionIds = new Set();
+  for(const r of data.sessions){
+    if(typeof r?.id !== 'string' || !r.id || sessionIds.has(r.id) || !Array.isArray(r.tracks) ||
+      r.tracks.some(t => !t || (t.takes != null && (!Array.isArray(t.takes) || t.takes.some(k => !k?.aid))) ||
+        (t.stuts != null && (!Array.isArray(t.stuts) || t.stuts.some(k => !k?.aid)))) ||
+      [...sessionAudioKeys(r, new Set())].some(aid => !audioIds.has(aid)))
+      throw new Error('session ou référence audio invalide dans la sauvegarde');
+    sessionIds.add(r.id);
+  }
+  return { data, base };
+}
+async function commitRestoredSessions(snapshots, audioKeys){
+  if(!snapshots.length) return;
+  const db = await idb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(['audio', 'sessions'], 'readwrite');
+    const audio = tx.objectStore('audio'), sessions = tx.objectStore('sessions');
+    let conflict;
+    const abort = message => { conflict = new Error(message); tx.abort(); };
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(conflict || tx.error || new Error('Restauration interrompue'));
+    const keys = audio.getAllKeys();
+    keys.onsuccess = () => {
+      const present = new Set(keys.result);
+      if([...audioKeys].some(aid => !present.has(aid))) return abort('une prise n’est plus disponible');
+      for(const snapshot of snapshots){
+        const request = sessions.get(snapshot.id);
+        request.onsuccess = () => {
+          if((request.result?.updated || 0) > (snapshot.updated || 0)) return abort('une session a changé pendant la restauration');
+          sessions.put(snapshot);
+        };
+      }
+    };
+  });
 }
 document.querySelectorAll('[data-bk]').forEach(b => b.addEventListener('click', () => {
   if(b.dataset.bk === 'save') makeBackup(); else { $('#bkFile').value = ''; $('#bkFile').click(); }
