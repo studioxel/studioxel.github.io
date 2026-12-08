@@ -3,81 +3,153 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>StudioXel · Labo audio</title>
+<title>StudioXel · Labo 2.0</title>
 <meta name="robots" content="noindex">
 <style>
-:root{--bg:#0f0d14;--card:#1a1722;--line:#2c2738;--fg:#f2eff7;--mut:#a59fb3;--acc:#ff3d6e;--ok:#3ccf8e;--warn:#f5b942;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-top:16px}
-h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 8px}
-.sub{color:var(--mut);font-size:13px;margin:2px 0 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button{font:inherit;color:var(--fg);background:#2a2535;border:1px solid var(--line);border-radius:10px;padding:9px 13px;cursor:pointer}
-button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
-button:disabled{opacity:.45}
-#bRec{width:100%;padding:16px;font-size:18px;font-weight:600;background:var(--acc);border:0}
-#bRec.on{background:#444}
-label{display:flex;gap:8px;align-items:center;color:var(--mut)}
-.live{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-variant-numeric:tabular-nums;margin-top:10px}
-.live div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0;font-size:14px}
-.live span:first-child{color:var(--mut)}
-.meter{height:8px;background:#000;border-radius:4px;overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;width:0;background:var(--ok)}
-.res div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:5px 0;font-size:14px}
-.res span:first-child{color:var(--mut)}.res span:last-child{text-align:right}
-.ok{color:var(--ok)}.bad{color:var(--acc)}.wn{color:var(--warn)}
-textarea{width:100%;min-height:160px;background:#0a090d;color:var(--fg);border:1px solid var(--line);border-radius:10px;font:12px/1.4 ui-monospace,Menlo,monospace;padding:8px}
-.note{color:var(--mut);font-size:13px;margin:8px 0 0}
-#log{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--mut);max-height:140px;overflow:auto;white-space:pre-wrap}
-.ab{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ab button{padding:18px;font-size:20px;font-weight:700}
-#laboCentre summary{font-weight:700;cursor:pointer}
-#laboCentre .note{overflow-wrap:anywhere}
-#laboCentre a{color:var(--fg);text-underline-offset:3px}
-.labo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px;margin:12px 0}
-.labo-grid[hidden]{display:none}
-.labo-grid section{border:1px solid var(--line);border-radius:8px;padding:10px;overflow-wrap:anywhere}
-.labo-grid h3{margin:0 0 4px;font-size:14px}.labo-grid p,.labo-grid ul{margin:4px 0;color:var(--mut);font-size:13px}
-.labo-grid ul{padding-left:18px}.labo-grid strong{font-variant-numeric:tabular-nums}
-.labo-links{margin-top:10px;font-size:13px;gap:8px 14px}
-#laboAdministration a{color:var(--fg);text-underline-offset:3px}
-.labo-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin:12px 0}
-.labo-fields label{display:grid;gap:4px;min-width:0;font-size:13px}
-.labo-fields input,.labo-fields select{width:100%;min-height:44px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px}
-.labo-mark{display:inline-grid;place-items:center;min-width:30px;height:29px;padding:0 6px;margin-right:8px;border:1px solid var(--line);border-radius:7px;color:var(--ok)}
-.labo-admin-list{padding-left:20px;overflow-wrap:anywhere}
-.labo-actions button,.labo-controls button{min-height:44px}
+:root {
+  --bg:#101012; --card:#1a191a; --line:#423c49; --fg:#f5e9d6; --mut:#c9bec5;
+  --acc:#ff6958; --ok:#70e1ae; --warn:#ffd080; --on-accent:#21110d;
+  --surface:#242128; --panel-radius:16px; --gap:clamp(12px,2.1vw,22px);
+  color-scheme:dark; font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body {
+  margin:0; color:var(--fg); background:var(--bg); font-size:15px; line-height:1.55;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px))
+    calc(28px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));
+}
+main { width:min(100%,1150px); margin-inline:auto; display:grid; gap:var(--gap); }
+h1,h2,h3,p { overflow-wrap:anywhere; }
+h1,h2,h3 { margin:0; line-height:1.2; }
+h1 { font-size:clamp(2.65rem,6.6vw,5.25rem); letter-spacing:-.08em; }
+h2 { font-size:clamp(1.05rem,2.2vw,1.35rem); }
+a { color:var(--fg); text-decoration-thickness:1px; text-underline-offset:3px; }
+:focus-visible { outline:2px solid var(--warn); outline-offset:3px; }
+.skip-link { position:absolute; inset:12px auto auto 12px; z-index:30; padding:10px; background:var(--card); }
+.skip-link:not(:focus) { clip-path:inset(50%); }
+.labo-hero {
+  isolation:isolate; display:grid; gap:clamp(14px,4vw,36px); align-items:end;
+  padding:clamp(15px,3.8vw,40px); border:1px solid var(--line); border-radius:var(--panel-radius);
+  background:radial-gradient(ellipse at 2% 25%,#462728 0,transparent 58%),linear-gradient(135deg,#252028,#19171d);
+}
+.labo-wordmark { display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:.72rem; font-weight:750; letter-spacing:.14em; text-transform:uppercase; }
+.labo-mark-x { display:grid; place-items:center; width:32px; height:32px; color:var(--on-accent); background:var(--acc); border-radius:8px; font-size:1.1rem; letter-spacing:0; }
+.labo-hero h1 { margin:.25em 0 .12em; }
+.labo-hero .sub { max-width:32rem; font-size:1rem; }
+.sub,.note { color:var(--mut); margin:7px 0 0; }
+.note { font-size:.88rem; }
+.labo-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.labo-nav a { display:flex; align-items:center; gap:8px; min-height:46px; padding:9px 10px; text-decoration:none; border:1px solid var(--line); border-radius:9px; background:#161419; font-size:clamp(.8rem,1.52vw,1rem); font-weight:650; overflow-wrap:anywhere; }
+.labo-nav a:hover,.labo-nav a:focus-visible { border-color:var(--acc); }
+.labo-quick { display:inline-flex; align-items:center; min-height:44px; margin-top:12px; font-weight:800; color:var(--acc); }
+.labo-nav a span { flex:none; white-space:nowrap; color:var(--acc); font:700 .73rem ui-monospace,Menlo,monospace; }
+.labo-group { display:grid; gap:var(--gap); min-width:0; scroll-margin-top:12px; }
+.labo-group-heading { padding:8px 2px 0; }
+.labo-eyebrow { margin:0 0 4px; color:var(--acc); font-size:.73rem; font-weight:750; letter-spacing:.13em; text-transform:uppercase; }
+.labo-group-heading h2 { font-size:clamp(1.35rem,3.8vw,2rem); letter-spacing:-.035em; }
+.labo-audio-grid { display:grid; gap:var(--gap); min-width:0; }
+.card { min-width:0; border:1px solid var(--line); border-radius:var(--panel-radius); background:var(--card); padding:clamp(14px,2.4vw,22px); scroll-margin-top:12px; }
+.card h2 { margin-bottom:8px; }
+.card details > summary,details.card > summary { cursor:pointer; font-weight:700; }
+details.card > summary { min-height:44px; padding-block:9px; font-size:1.06rem; }
+details.card[open] > summary { border-bottom:1px solid var(--line); margin-bottom:14px; }
+.labo-ops > section + section { border-top:1px solid var(--line); margin-top:20px; padding-top:20px; }
+.row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+button { min-height:44px; color:var(--fg); background:var(--surface); border:1px solid var(--line); border-radius:9px; padding:8px 12px; font:inherit; cursor:pointer; }
+button:not(:disabled):hover { border-color:var(--acc); }
+button[aria-pressed=true] { color:var(--on-accent); background:var(--acc); border-color:var(--acc); font-weight:700; }
+button:disabled { opacity:.5; cursor:default; }
+#bRec { width:100%; min-height:57px; background:var(--acc); color:var(--on-accent); border-color:var(--acc); font-size:1.05rem; font-weight:800; }
+#bRec.on { color:var(--fg); background:#683832; }
+label { display:flex; gap:8px; align-items:center; color:var(--mut); }
+input[type=checkbox] { width:19px; height:19px; flex:none; accent-color:var(--acc); }
+.live { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; font-variant-numeric:tabular-nums; }
+.live div { display:grid; align-content:start; gap:2px; min-width:0; padding:8px; background:var(--surface); border-radius:8px; overflow-wrap:anywhere; }
+.live span:first-child,.res span:first-child { color:var(--mut); }
+.live span:last-child { font-weight:700; }
+.meter { height:8px; margin-top:12px; border-radius:4px; overflow:hidden; background:#0b0a0d; }
+.meter i { display:block; height:100%; width:0; background:var(--ok); }
+.res div { display:flex; justify-content:space-between; gap:10px; border-bottom:1px solid var(--line); padding:6px 0; overflow-wrap:anywhere; }
+.res span:last-child { text-align:right; min-width:0; }
+.ok { color:var(--ok); } .bad { color:var(--acc); } .wn { color:var(--warn); }
+textarea { width:100%; min-height:160px; margin-top:8px; padding:10px; background:#100e12; color:var(--fg); border:1px solid var(--line); border-radius:9px; font:.82rem/1.5 ui-monospace,Menlo,monospace; }
+#log { font:.78rem/1.45 ui-monospace,Menlo,monospace; color:var(--mut); max-height:140px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; }
+.ab { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ab button { min-height:54px; font-size:1.05rem; font-weight:750; }
+.labo-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr)); gap:9px; margin:12px 0; }
+.labo-grid > section { border:1px solid var(--line); border-radius:10px; padding:11px; overflow-wrap:anywhere; }
+.labo-grid h3 { margin:0 0 4px; font-size:1rem; }
+.labo-grid p,.labo-grid ul { margin:4px 0; color:var(--mut); font-size:.86rem; }
+.labo-grid ul,.labo-admin-list { padding-left:19px; overflow-wrap:anywhere; }
+.labo-grid strong { font-variant-numeric:tabular-nums; }
+.labo-details { margin:9px 0; }
+.labo-details > summary { cursor:pointer; padding:6px 0; min-height:38px; color:var(--fg); }
+.labo-chip-row { display:flex; flex-wrap:wrap; gap:5px; margin:9px 0; }
+.labo-chip { max-width:100%; overflow-wrap:anywhere; padding:3px 7px; border:1px solid var(--line); border-radius:100px; color:var(--mut); font-size:.75rem; }
+.labo-grid button { margin-top:8px; }
+/* Catalogue: commandes visibles avant la liste et critères secondaires repliés. */
+.labo-catalog-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:8px 14px; }
+.labo-catalog-header h2 { margin:0; }
+.labo-catalog-freshness { display:grid; gap:5px; margin:4px 0 12px; }
+.labo-catalog-freshness > div { display:flex; flex-wrap:wrap; gap:2px 7px; align-items:baseline; }
+.labo-catalog-freshness dt { font-weight:700; color:var(--fg); }
+.labo-catalog-freshness dd { margin:0; color:var(--mut); }
+.labo-catalog-freshness[data-load="retained"] #laboCatalogLoad { color:var(--warn); }
+.labo-filters-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-block:8px; }
+.labo-filters-meta #laboCatalogStatus { margin:0; flex:1 1 11rem; overflow-wrap:anywhere; }
+.labo-catalog-end > button { width:100%; }
+@media (max-width:479px) {
+  #laboCatalogFilters { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .labo-filters-advanced .labo-fields { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .labo-filters-advanced label { min-width:0; overflow-wrap:anywhere; }
+  .labo-filters-advanced select { min-width:0; }
+}
+.labo-filters-advanced { grid-column:1 / -1; }
+.labo-filters-advanced > summary { min-height:44px; padding:9px 0; cursor:pointer; color:var(--fg); }
+.labo-filters-advanced .labo-fields { margin-top:4px; }
+.labo-observed-heading { margin-top:14px; }
+.labo-observed-group + .labo-observed-group { margin-top:12px; }
+.labo-links { margin:10px 0 0; gap:8px 14px; }
+.labo-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:10px; margin:12px 0; }
+.labo-fields label { display:grid; gap:4px; min-width:0; font-size:.86rem; }
+.labo-fields input,.labo-fields select { width:100%; min-height:44px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:7px; font-size:16px; }
+.labo-mark { display:inline-grid; place-items:center; min-width:30px; height:28px; padding:0 5px; margin-right:7px; border:1px solid var(--line); border-radius:6px; color:var(--ok); }
+@media (min-width:920px) { .labo-hero { grid-template-columns:1.1fr 1fr; } }
+@media (min-width:760px) {
+  .labo-audio-grid { grid-template-columns:1.15fr 1fr; align-items:start; }
+  .labo-span { grid-column:1 / -1; }
+}
+
 </style>
 </head>
 <body>
-<main>
-<header><h1>🧪 Labo audio StudioXel</h1><p class="sub">Page de test séparée de l'appli v1.3 · prise actuelle ou brute, fréquence, sauvegarde progressive</p></header>
+<a class="skip-link" href="#labo-audio">Aller au banc audio</a>
+<main id="labo-main">
+<header class="labo-hero">
+  <div>
+    <div class="labo-wordmark"><span class="labo-mark-x" aria-hidden="true">X</span> StudioXel / R&amp;D</div>
+    <h1>Labo 2.0</h1>
+    <p class="sub">Centre de recherche, d’innovation et de développement. Un même endroit pour explorer, tester et décider.</p>
+    <a class="labo-quick" href="#labo-enregistrer">Aller à l’enregistrement ↓</a>
+  </div>
+  <nav class="labo-nav" aria-label="Zones du Labo">
+    <a href="#labo-audio"><span aria-hidden="true">01</span> Banc audio</a>
+    <a href="#labo-rapport"><span aria-hidden="true">02</span> Rapport</a>
+    <a href="#laboAiHeading"><span aria-hidden="true">03</span> IA</a>
+    <a href="#laboCatalogHeading"><span aria-hidden="true">04</span> Connecteurs</a>
+  </nav>
+</header>
 
 
-<details class="card" id="laboAdministration">
-<summary>IA et connecteurs</summary>
-<section aria-labelledby="laboAiHeading">
-  <h2 id="laboAiHeading">Intelligences artificielles</h2>
-  <div id="laboProviders" class="labo-grid"></div>
-</section>
-<section aria-labelledby="laboCatalogHeading">
-  <h2 id="laboCatalogHeading">Catalogue des connecteurs</h2>
-  <p id="laboCatalogStatus" class="note" role="status">Catalogue partiel. Sources non chargées.</p>
-  <details><summary>Sources et couverture</summary><ul id="laboCatalogSources" class="labo-admin-list"></ul></details>
-  <form id="laboCatalogFilters" class="labo-fields">
-    <label>Recherche <input name="query" type="search" maxlength="100" placeholder="Nom, éditeur ou description"></label>
-    <label>IA <select name="platform"><option value="">Toutes</option></select></label>
-    <label>Catégorie <select name="category"><option value="">Toutes</option></select></label>
-    <label>Prix <select name="price"><option value="">Tous</option></select></label>
-    <label>Licence <select name="license"><option value="">Toutes</option></select></label>
-    <label>Compatibilité commerciale <select name="commercial"><option value="">Toutes</option></select></label>
-  </form>
-  <div id="laboCatalogEntries" class="labo-grid"></div>
-  <div class="row labo-actions"><button type="button" id="laboCatalogMore" hidden>Afficher plus</button><button type="button" id="laboAdminRefresh">Actualiser</button></div>
-</section>
-</details>
-
-<section class="card" id="cRecov" hidden>
+<section class="labo-group" id="labo-audio" aria-labelledby="laboAudioHeading">
+  <div class="labo-group-heading">
+    <p class="labo-eyebrow">Mesures locales</p>
+    <h2 id="laboAudioHeading">Banc audio</h2>
+    <p class="sub">Configure la prise, enregistre et retrouve le rapport sur cet appareil.</p>
+  </div>
+  <div class="labo-audio-grid">
+<section class="card labo-span" id="cRecov" hidden>
 <h2>🛟 Prises interrompues</h2>
 <p class="note" style="margin-top:0">Ces prises ont été coupées avant la fin (fermeture, plantage, appel…). Voici ce que la sauvegarde progressive a gardé.</p>
 <div class="res" id="recov"></div>
@@ -98,7 +170,7 @@ textarea{width:100%;min-height:160px;background:#0a090d;color:var(--fg);border:1
 <p class="note">Pendant la prise, parle ou rappe régulièrement : il faut de la voix pour mesurer le décalage. Note ce que tu fais (écran verrouillé, écouteurs branchés ou enlevés…) : la page l'enregistre aussi toute seule.</p>
 </section>
 
-<section class="card">
+<section class="card" id="labo-enregistrer">
 <h2>2 · Enregistrer</h2>
 <button id="bRec">● Lancer le test</button>
 <div class="meter"><i id="lvl"></i></div>
@@ -129,10 +201,51 @@ textarea{width:100%;min-height:160px;background:#0a090d;color:var(--fg);border:1
 <p class="note" id="abRev"></p>
 </section>
 
-<section class="card">
+<section class="card labo-span" id="labo-rapport">
 <h2>5 · Rapport</h2>
 <div class="row"><button id="bCopy">📋 Copier le rapport</button><button id="bShare">📤 Partager</button></div>
 <textarea id="rep" readonly placeholder="Le rapport s'affiche ici après un test. Il est gardé même si la page plante."></textarea>
+</section>
+  </div>
+</section>
+<section class="labo-group" aria-labelledby="laboToolsHeading">
+  <div class="labo-group-heading">
+    <p class="labo-eyebrow">Exploration et suivi</p>
+    <h2 id="laboToolsHeading">Outils du Labo</h2>
+  </div>
+
+<details class="card labo-ops" id="laboAdministration">
+<summary>IA et connecteurs</summary>
+<section aria-labelledby="laboAiHeading">
+  <h2 id="laboAiHeading">Intelligences artificielles</h2>
+  <p class="note">Choisis une IA pour voir ses connecteurs documentés. Une fiche ne confirme ni l’accès ni le quota de ton compte.</p>
+  <div id="laboProviders" class="labo-grid"></div>
+</section>
+<section aria-labelledby="laboCatalogHeading">
+  <div class="labo-catalog-header">
+    <h2 id="laboCatalogHeading" tabindex="-1">Catalogue des outils et connecteurs</h2>
+    <button type="button" id="laboAdminRefresh" aria-describedby="laboCatalogLoad">Actualiser</button>
+  </div>
+  <dl id="laboCatalogFreshness" class="labo-catalog-freshness note">
+    <div><dt>Vérification officielle</dt><dd id="laboCatalogVerified">Non renseignée</dd></div>
+    <div><dt>Lecture du catalogue</dt><dd id="laboCatalogLoad" role="status">Pas encore chargé</dd></div>
+  </dl>
+  <details><summary>Sources et couverture</summary><p id="laboCatalogRegistry" class="note">Registre : non renseigné.</p><ul id="laboCatalogSources" class="labo-admin-list"></ul></details>
+  <form id="laboCatalogFilters" class="labo-fields">
+    <label>Recherche <input name="query" type="search" maxlength="100" placeholder="Nom, éditeur ou description"></label>
+    <label>IA <select name="platform"><option value="">Toutes</option></select></label>
+    <details class="labo-filters-advanced"><summary>Plus de filtres</summary><div class="labo-fields">
+    <label>Catégorie <select name="category"><option value="">Toutes</option></select></label>
+    <label>Prix <select name="price"><option value="">Tous</option></select></label>
+    <label>Licence <select name="license"><option value="">Toutes</option></select></label>
+    <label>Compatibilité commerciale <select name="commercial"><option value="">Toutes</option></select></label>
+    </div></details>
+  </form>
+  <div class="labo-filters-meta"><p id="laboCatalogStatus" class="note" role="status">Catalogue partiel. Sources non chargées.</p><button id="laboCatalogReset" type="button" disabled>Effacer les filtres</button></div>
+  <div id="laboCatalogEntries" class="labo-grid"></div>
+  <div class="labo-catalog-end"><button type="button" id="laboCatalogMore" hidden>Afficher plus</button></div>
+</section>
+</details>
 </section>
 </main>
 
@@ -554,6 +667,6 @@ $('#bRec').onclick = () => { if(running) stop(); else if(!R || R.step === 'fini'
 try{ const last = localStorage.getItem('labo-last'); if(last){ $('#rep').value = last; } }catch(e){}
 bkScan();
 </script>
-<script src="labo-admin.js?v=97d09ba4dd7c" defer></script>
+<script src="labo-admin.js?v=d37b83d8f716" defer></script>
 </body>
 </html>
