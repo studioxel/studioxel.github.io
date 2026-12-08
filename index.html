@@ -1239,7 +1239,7 @@ var SXCM=(()=>{var Mn=Object.defineProperty;var Ca=Object.getOwnPropertyDescript
 try{ if(/studioxel-v\d+\.html$/.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/studioxel-v\d+\.html$/, '')); }catch(e){}
 const $ = s => document.querySelector(s);
 const APP_VER = 234; // numéro interne (jamais affiché)
-const APP_PUB = '2.25.2';
+const APP_PUB = '2.25.3';
 /* le numéro affiché dans Réglages vient toujours d'ici (il était resté écrit en dur sur 2.8.4) */
 try{ document.addEventListener('DOMContentLoaded', () => { const v = document.getElementById('ver'); if(v) v.textContent = 'Version ' + APP_PUB + ' · Bêta'; }); const v0 = document.getElementById('ver'); if(v0) v0.textContent = 'Version ' + APP_PUB + ' · Bêta'; }catch(e){}
 /* Statistiques anonymes (GoatCounter, sans cookies) */
@@ -7147,7 +7147,6 @@ function renderProjets(){
 }
 function fmtDate(d){ try{ return new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day:'numeric', month:'short', year:'numeric' }); }catch(e){ return d; } }
 $('#pjNew').onclick = () => {
-  pushUndoNoop();
   const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: '', artist: '', type: 'Single', date: '', label: '', notes: '', cover: null,
     tracks: [{ title: '', st: 0, feat: '', prod: '' }] };
   projects.unshift(p); pjSave(); pjOpen = p.id; renderProjets();
@@ -7199,7 +7198,6 @@ $('#pjCoverFile').addEventListener('change', e => {
 });
 
 /* ---------- Sessions sauvegardées dans le téléphone (IndexedDB) ---------- */
-function pushUndoNoop(){}
 let sessReady = false, saveTimer = null, saveTask = null, queuedSave = null;
 let sess = { id: null, name: '', link: '', created: 0 };
 let sessIndex = [];
@@ -11871,7 +11869,7 @@ function mount(host,opt){
         +`<path d="M200 214L120 136h160z" fill="#fff" opacity=".06"/>`
         +H('proj','Créer mon Reel',`<rect x="160" y="200" width="80" height="44" rx="8" fill="#2a2a2e" stroke="#0a0a0c" stroke-width="3"/><circle cx="200" cy="222" r="13" fill="#9fd0ff"/><circle cx="174" cy="196" r="12" fill="#1a1a1e" stroke="#55606d" stroke-width="3"/><circle cx="226" cy="196" r="12" fill="#1a1a1e" stroke="#55606d" stroke-width="3"/><rect x="152" y="252" width="96" height="26" rx="7" fill="#ff6a9a"/><text id="xpProjT" x="200" y="269" text-anchor="middle" font-size="11" font-weight="900" fill="#121214">🎬 CRÉER</text>`)
         +H('son','Exporter mon son',`<circle cx="66" cy="196" r="34" fill="#2a2a2e" stroke="#0a0a0c" stroke-width="3"/>${[0,1,2,3,4,5].map(k=>`<circle cx="${66+Math.cos(k*1.047)*20}" cy="${196+Math.sin(k*1.047)*20}" r="7" fill="#1a0f14"/>`).join('')}<circle cx="66" cy="196" r="6" fill="#ffcf5a"/><rect x="28" y="240" width="76" height="26" rx="7" fill="#ffcf5a"/><text id="xpSonT" x="66" y="257" text-anchor="middle" font-size="11" font-weight="900" fill="#121214">MON SON</text>`)
-        +H('partage','Partager',`<rect x="300" y="160" width="68" height="96" rx="6" fill="#ff2a1f" stroke="#7a1510" stroke-width="3"/><text x="334" y="196" text-anchor="middle" font-size="20">📤</text><text x="334" y="222" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">PARTAGER</text><text id="xpShT" x="334" y="242" text-anchor="middle" font-size="9" font-weight="700" fill="#ffe0dc">rien à envoyer</text>`)
+        +H('partage','Partager',`<rect x="296" y="160" width="76" height="96" rx="6" fill="#ff2a1f" stroke="#7a1510" stroke-width="3"/><text x="334" y="196" text-anchor="middle" font-size="20">📤</text><text x="334" y="222" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">PARTAGER</text><text id="xpShT" x="334" y="242" text-anchor="middle" font-size="9" font-weight="700" fill="#ffe0dc">rien à envoyer</text>`)
         +H('lien','Faire tourner le lien de l’appli',`<rect x="26" y="20" width="62" height="76" rx="6" fill="#3a1f2a" stroke="#c9a26b" stroke-width="3"/><text x="57" y="48" text-anchor="middle" font-size="18">🔗</text><text x="57" y="70" text-anchor="middle" font-size="9" font-weight="900" fill="#f5e9d6">GUICHET</text><text x="57" y="84" text-anchor="middle" font-size="8" font-weight="700" fill="#e8c9d4">le lien</text>`)
         +H('avis','Donner mon avis',`<rect x="312" y="34" width="60" height="62" rx="6" fill="#c9a26b" stroke="#5a3a1a" stroke-width="3"/><rect x="326" y="44" width="32" height="6" rx="3" fill="#2c1a0c"/><text x="342" y="72" text-anchor="middle" font-size="9" font-weight="900" fill="#2c1a0c">TON AVIS</text><text x="342" y="86" text-anchor="middle" font-size="8" font-weight="700" fill="#2c1a0c">idées</text>`),
       act:{ecran:()=>{ xpGo('#vPartager .reelstudio'); q('#rsPlay')?.click(); },proj:()=>{ xpGo('#bVideo'); q('#bVideo')?.click(); },son:()=>{ xpGo('#bMaster'); q('#bMaster')?.click(); },
