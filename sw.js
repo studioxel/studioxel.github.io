@@ -1,6 +1,8 @@
 /* Le réseau fournit la version courante. Une copie typée sert de repli hors ligne. */
 const CACHE = 'studioxel-v2';
-const CORE = ['./', 'manifest.webmanifest', 'rimes.txt', 'icon-192.png', 'icon-512.png'];
+const CORE = ['./', 'manifest.webmanifest', 'rimes.txt', 'icon-192.png', 'icon-512.png',
+  'fonts/fonts.css', 'fonts/archivo-v25-latin.woff2',
+  'fonts/ibmplexmono-v23-400-latin.woff2', 'fonts/ibmplexmono-v23-500-latin.woff2'];
 const ROOT = self.registration.scope;
 const ASSETS = CORE.map(name => new Request(new URL(name, ROOT), { cache: 'reload' }));
 const APP_ROUTES = new Set([ROOT, new URL('index.html', ROOT).href]);
